@@ -1,0 +1,44 @@
+# Diagnostica predittiva di un cuscinetto a rotolamento SKF 6205
+
+Progetto di meccatronica: modello Simscape Multibody di un sistema rotante con cuscinetto SKF 6205 (guasto sull'anello esterno, frequenza BPFO), generazione di un dataset di vibrazioni simulate, estrazione di feature e machine learning (classificazione sano / lieve / grave e stima del RUL con LSTM).
+
+- Modello fisico e dataset: Lorenzo
+- Estrazione delle feature e pipeline ML: Sirio
+
+## Struttura del repository
+
+| Cartella / file | Contenuto |
+|---|---|
+| `setup_progetto.m` | Da lanciare all'inizio di ogni sessione MATLAB (path e cache) |
+| `modello/` | Modelli `.slx`, parametri `params_*.m` e script `build_*.m` che li ricostruiscono |
+| `script/` | Simulazione, generazione del dataset, baseline e verifiche |
+| `report/` | Report di consegna, registro delle decisioni, diario delle modifiche, note tecniche, figure |
+| `planning/` | Piani delle fasi 0-5 |
+
+## Come partire
+
+1. Clonare il repository.
+2. Aprire MATLAB (R2025b) nella cartella del progetto e lanciare `setup_progetto`.
+3. Scaricare il dataset (vedi sotto) e metterlo in `dati/dataset/`.
+
+## Dataset
+
+Il dataset **non e' nel repository** (e' troppo pesante: Git conserva ogni versione dei file). Si scarica dalla sezione **Releases** di GitHub, una release per ogni versione (`dataset-v1`, `dataset-v2`, ...).
+
+Link: _da aggiungere dopo la pubblicazione della release `dataset-v1`._
+
+Per sapere con quali dati si e' lavorato, annotare sempre la versione del dataset usata.
+
+### Formato dei dati
+
+Ogni prova e' un file `.mat` con `t`, `acc_x`, `acc_y`, `acc_y_mis`, `Fs` e la struttura `info` (etichette `classe`, `severity`, `rpm`, `run`, `seed`). Accelerazioni in m/s^2, 20 kHz, 2 s. Nome file: `<classe>_sev<SSS>_<rpm>rpm_run<NN>.mat`. L'elenco completo e' in `dataset_indice.csv`.
+
+Il formato e' il punto di contatto tra la parte di modellazione e la parte ML: si cambia solo dopo averne parlato, registrando una nuova decisione in `report/registro_decisioni.md`.
+
+## Come lavoriamo
+
+- Un solo ramo, `main`.
+- A inizio sessione: **Pull**. A fine sessione: **Commit** con un messaggio chiaro e **Push**.
+- Ognuno lavora nelle proprie cartelle (modello e script da una parte, ML in una cartella separata, per esempio `ml/`) per evitare conflitti.
+- Il punto in cui si puo' sovrapporsi e' `report/diario_modifiche.md`: nuova voce sempre in cima.
+- Nel repository vanno solo codice e documentazione. Dati, cache e versioni archiviate restano fuori (vedi `.gitignore`).
