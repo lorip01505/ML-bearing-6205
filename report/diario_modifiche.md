@@ -1,0 +1,303 @@
+# Diario delle modifiche
+
+Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, script, decisioni, struttura dei file. **La voce più recente sta in alto.**
+
+**Come aggiungere una voce:** data, poi *Cosa* (cosa è cambiato), *Perché* (motivazione), *File* (file toccati) ed eventuali *Aperti* (cose rimaste in sospeso). Ogni modifica che cambia i risultati va riportata anche nel report (`report_progetto_meccatronica.md`). I dettagli tecnici vanno in `note_tecniche/faseN_note_tecniche.md`.
+
+---
+
+## 29/09/2026 — Spiegazioni da zero, fonti e verifica di k_ax
+
+**Cosa**
+- Nuovo documento `report/spiegazioni_da_zero.md`: tutto il progetto spiegato per chi parte da zero, con i calcoli di ogni numero (Hertz passo per passo, sbilanciamento, spostamenti, modi propri, guasto, rumore, campionamento, dataset, struttura `info`, ML, verifiche, limiti, glossario, fonti).
+- Scaricate nella cartella le fonti degli smorzamenti: `documentazione/Irvine_2010_damping_bolted_welded_joints.pdf` (ζ = 3 %, D18) e `documentazione/ROSS_BallBearingElement_Friswell_damping.html` (regola di Friswell per c_rad, D12).
+- Verificato che k_ax e c_ax non influenzano il segnale (×0,1 e ×10: `acc_y` identico, sano e guasto); registrato come D38.
+- Report: nota sui valori assiali, nuovo documento nell'appendice. LEGGIMI e STATO aggiornati.
+
+**Perché**: l'utente vuole capire ogni parte del progetto e saperla presentare; le spiegazioni devono stare nella cartella, separate dal report di consegna; ogni valore deve avere fonte, calcolo o verifica.
+
+**File**
+- nuovi: `report/spiegazioni_da_zero.md`, i due file di fonti in `report/documentazione/`
+- modificati: `report/registro_decisioni.md`, `report/report_progetto_meccatronica.md`, `STATO_PROGETTO.md`, `LEGGIMI_PER_CLAUDE.md`
+- temporanei: `_cache/test_kax.m` e il suo log
+
+**Aperti**: legge di crescita del difetto per il RUL (inizio Fase 4); controllo dell'albero rigido con trave di Timoshenko (facoltativo).
+
+---
+
+## 27/09/2026 — Fase 2: modello del guasto, prova pilota e dataset
+
+**Cosa**
+- Decise con l'utente e registrate le scelte del guasto (**D28–D37**):
+  - colpo a semi-sinusoide, coppia di forze −y sul supporto A / +y sul perno A;
+  - severity = larghezza del difetto / 0,533 mm;
+  - durata = larghezza / velocità del contatto sulla pista esterna;
+  - ampiezza = s·72,8 N;
+  - jitter dell'1 %; variazione casuale delle ampiezze del 13,7 %, misurata sul CWRU;
+  - classi lieve ≤ 0,5 < grave; griglia 180 file bilanciati;
+  - rumore σ = 0,652 m/s², misurato sul CWRU sano;
+  - solutore ode4 a passo fisso 5 µs.
+- Scaricati in `dati/cwru/` i file CWRU sani (97–100) e con guasto all'anello esterno a ore 6 (130, 197, 234). Misurati: fondo del sano, jitter e variazione dei colpi.
+- Nuovi file:
+  - `modello/params_guasto.m` e `modello/build_modello_guasto.m` → `modello_guasto.slx`, creato da quello sano senza modificarlo;
+  - `script/genera_impulsi_guasto.m`, `script/simula_prova_guasto.m`, `script/prova_pilota_guasto.m`, `script/genera_dataset.m`, `script/crea_indice_dataset.m`.
+- Prova pilota superata:
+  - impulso trasmesso entro 0,01 %, intervallo medio = 1/BPFO, picchi a BPFO netti nell'inviluppo;
+  - sano: 1× entro 0,03 % dalla teoria;
+  - rms a s = 0,33 = 5,5 m/s² contro 6,56 del CWRU 130.mat (−16 %), senza taratura.
+- **Generato il dataset** in `dati/dataset/`: 180 file (60 sani, 60 lievi, 60 gravi) + `dataset_indice.csv`, in 25 minuti con 2 processi MATLAB in background, nessun errore.
+- Osservato e spiegato: a 1500 rpm l'rms non cresce in modo monotono con la severità, perché i colpi lunghi eccitano meno i modi a 3,3 kHz (note tecniche Fase 2 §8).
+- Aggiornati: registro decisioni (sezione Fase 2 + decisione aperta A02), nuove note tecniche della Fase 2, report (nuovo §6, sezioni successive rinumerate), piano della Fase 2 (checklist), nuovo upgrade U02, `STATO_PROGETTO.md`, `LEGGIMI_PER_CLAUDE.md`.
+
+**Perché**: la Fase 2 introduce il guasto e produce il dataset per la pipeline ML. Ogni numero del modello del guasto viene da una formula, da una fonte o da una misura sui dati CWRU, come richiesto dall'utente.
+
+**File**
+- nuovi: quelli elencati sopra; `report/note_tecniche/fase2_note_tecniche.md`; `report/upgrade_futuri/U02_rumore_fondo_reale.md`; `dati/cwru/*.mat`; `dati/pilota/*`; `dati/dataset/*`; `report/figure/pilota_guasto_sev033_1800rpm.png`, `report/figure/dataset_rms_severita.png`
+- modificati: `report/registro_decisioni.md`, `report/report_progetto_meccatronica.md`, `planning/fase2_guasto_dataset.md`, `STATO_PROGETTO.md`, `LEGGIMI_PER_CLAUDE.md`
+- temporanei (ignorabili): `_cache/test_tempi_guasto.m`, `_cache/test_tempi_passofisso.m` e i loro log
+
+**Aperti**
+- **A02**: includere o no la modulazione periodica a 1× misurata sul CWRU (21,7 %).
+- Kurtosis del modello (17) più alta di quella del CWRU (7,7) a parità di difetto: da approfondire nel confronto finale (Fase 5).
+- Revisione del modello del guasto da parte dell'utente.
+
+---
+
+## 27/09/2026 — Passaggio a una nuova chat
+
+**Cosa**: creato `STATO_PROGETTO.md` nella cartella principale (stato del progetto, modello in una tabella, file principali, decisioni da prendere per la Fase 2, cose pratiche imparate). `LEGGIMI_PER_CLAUDE.md` ora dice di leggerlo per primo.
+**Perché**: si continua il lavoro in una nuova chat, che non ricorda questa.
+**File**: nuovo `STATO_PROGETTO.md`; modificato `LEGGIMI_PER_CLAUDE.md` (anche la copia nel Project)
+
+---
+
+## 27/09/2026 — Formato dei dati definito e applicato
+
+**Cosa**
+- Deciso il **formato dei file** di tutte le prove (D21–D27):
+  - canali `acc_x` e `acc_y` del supporto A; il ML usa `acc_y`;
+  - unità m/s²;
+  - 20 kHz, **2 s** di regime per prova;
+  - etichette dentro `info` (classe, severity, rpm, run, seed);
+  - nomi `<classe>_sev<SSS>_<rpm>rpm_run<NN>.mat`;
+  - un file per prova più `dataset_indice.csv`;
+  - rumore aggiunto dopo la simulazione (`acc_y_mis`).
+- Nuova funzione **`script/salva_prova.m`**: unico punto di salvataggio, controlla le etichette obbligatorie.
+- `params_modello_sano.m`: T_sim da 1,2 a **2,2 s** (2 s salvati).
+- Baseline a 1500, 1800, 2000 e 3000 rpm **rigenerate** nel nuovo formato: stessi risultati (errori < 0,1 %, pendenza 4,001).
+- Aggiornati:
+  - report: nuova sezione §4.4 "Formato dei dati prodotti", tempi, stato della Fase 1 chiusa;
+  - note tecniche della Fase 1: nuova §9, tempi, checklist;
+  - registro decisioni: nuova sezione "Formato dei dati";
+  - `planning/fase2_guasto_dataset.md`: nota con le decisioni già prese;
+  - `LEGGIMI_PER_CLAUDE.md` (convenzione sul formato) e U01.
+- **Correzione dei tempi di calcolo**: ~9 s per prova da 2,2 s con il modello già compilato. I 22,6 s annotati in precedenza includevano la prima compilazione. 150 prove ≈ 25 minuti.
+
+**Perché**: fissare il formato prima di generare il dataset della Fase 2 evita di dover rifare le simulazioni. Le scelte sono state discusse e approvate con l'utente.
+
+**File**
+- nuovi: `script/salva_prova.m`
+- modificati: `modello/params_modello_sano.m`, `script/run_baseline_sano.m`, `dati/baseline_sano_*.mat` (rigenerati), figure delle baseline, report, note, registro, `planning/fase2_guasto_dataset.md`, `LEGGIMI_PER_CLAUDE.md`, U01
+
+**Aperti**
+- Fase 1 chiusa, salvo la revisione del modello da parte dell'utente. Prossimo passo: Fase 2 (forza del guasto, classi di severità, livello di rumore, generazione del dataset).
+
+---
+
+## 27/09/2026 — Supporti con massa, accelerometro sul supporto, baseline a tutte le velocità
+
+**Cosa**
+- **Supporti con massa** (chiusa la decisione aperta A01):
+  - ogni cuscinetto sta in un supporto di **1,45 kg** (SKF SNL 505) collegato al telaio da un *Cartesian Joint*, che permette solo traslazioni;
+  - il collegamento ha molla **k_p = 5·10⁸ N/m** e smorzamento **ζ = 3 %** (c_p = 1616 N·s/m);
+  - decisioni D16–D18.
+- **Accelerometro spostato sul supporto A**, cioè sulla carcassa come nella realtà (D19).
+- **Verifiche**:
+  - abbassamento statico: supporto 0,3285 µm (atteso 0,3284), cuscinetto 2,737 µm;
+  - modi in fase: 2060 e 3220 Hz simulati, contro 2060 e 3255 Hz calcolati;
+  - 1× sul supporto a 1800 rpm: 9,035·10⁻⁶ m/s² (atteso 9,033·10⁻⁶).
+- **Baseline a 1500, 1800, 2000 e 3000 rpm**: errori sotto lo 0,1 %; pendenza log-log 4,001 (attesa 4). Nuovo script `script/run_baseline_tutte_velocita.m` con grafico di riepilogo.
+- **Problema risolto**: a 2000 rpm il picco FFT a 1× era il 17 % più basso per *leakage* spettrale (33,33 Hz tra due righe). Ora l'ampiezza a 1× si misura alla frequenza esatta su un numero intero di giri (D20).
+- **Tempo di calcolo**: 22,6 s per prova (≈ 1 ora per 150 prove).
+- **Aggiornati**: registro decisioni (D16–D20, A01 chiusa), report (§2, §4, §5 con tabella e figura delle velocità, §6–7), note tecniche della Fase 1, guida (supporti, esperimento D), schema fisico, U01, checklist.
+
+**Perché**
+- Nella realtà l'accelerometro si monta sulla carcassa, non sull'albero rotante. Con i supporti con massa il percorso guasto → sensore è quello reale, ed è importante per la Fase 2.
+- Correzione rispetto a quanto detto in chat: il livello del segnale sano sul supporto è **più basso** che sul perno (circa 9 volte), non più vicino ai livelli reali. Il vantaggio è la posizione del sensore e il percorso della vibrazione, non il livello.
+
+**File**
+- nuovi: `script/run_baseline_tutte_velocita.m`, `dati/baseline_sano_{1500,2000,3000}rpm.mat`, `dati/baseline_riepilogo.mat`, `report/figure/baseline_sano_{1500,2000,3000}rpm.png`, `report/figure/baseline_riepilogo_velocita.png`
+- modificati: `modello/params_modello_sano.m`, `modello/build_modello_sano.m`, `modello/modello_sano.slx`, `script/run_baseline_sano.m`, `dati/baseline_sano_1800rpm.mat`, figure, documenti
+
+**Aperti**
+- Revisione del modello da parte del gruppo, allineamento sul formato dei dati, poi Fase 2.
+
+---
+
+## 27/09/2026 — Carico di esercizio, rigidezza di Hertz, albero veramente rigido
+
+**Cosa**
+- **Problema 2 (carico e rigidezza):**
+  - carico di esercizio **150 N per cuscinetto** (regola SKF 0,01·C), applicato nel modello con un nuovo blocco *External Force and Torque* (294,7 N verso −y al centro dell'albero, più il peso);
+  - rigidezza **k_rad = 5,48·10⁷ N/m** ora *calcolata* in `params_modello_sano.m` con la formula di Hertz (prima era il valore fisso 5·10⁷ senza fonte);
+  - verifica: abbassamento statico simulato −2,737 µm contro 2,74 µm atteso.
+- **Problema 3 (albero rigido), opzione B:**
+  - albero **140 mm**, cuscinetti a **100 mm** (prima 250/200 mm);
+  - nuovo `script/verifica_albero_rigido.m`: trave FE su molle contro corpo rigido. Errore 4,4 % sul 1° modo (prima 37 %) → ipotesi verificata; figura `report/figure/verifica_albero_rigido.png`.
+- **Baseline rigenerata**:
+  - 1× = 8,242·10⁻⁵ m/s² (atteso 8,241·10⁻⁵, errore 0,02 %);
+  - f_n = 2260 Hz (attesa 2269);
+  - ζ = 6,5 %;
+  - 12,6 s di calcolo per prova.
+- **Nuova cartella `report/upgrade_futuri/`** con `README.md` e `U01_albero_flessibile.md` (albero flessibile: cosa, perché rimandato, come si farebbe e come si verifica, costi e rischi).
+- **Nuovo `report/registro_decisioni.md`**: tutte le decisioni tecniche D01–D15 con alternative, motivazioni e fonti, più le decisioni aperte (A01 supporto).
+- Aggiornati:
+  - report (§2, §4, §5, figure rinumerate);
+  - note tecniche della Fase 1 (§2, §4, §5, §6, checklist);
+  - guida (numeri e carico);
+  - scheda del cuscinetto (scelta adottata, confronti di rigidezza, smorzamento);
+  - schema fisico (nuove misure e carico);
+  - figura della rigidezza di Hertz (valore adottato 150 N);
+  - `LEGGIMI_PER_CLAUDE.md` (registro decisioni e upgrade futuri nelle regole).
+
+**Perché**
+- 5·10⁷ N/m non aveva una fonte, e con il solo peso dell'albero il cuscinetto sarebbe stato sotto il carico minimo SKF.
+- L'albero lungo 250 mm non si comportava da rigido (errore 37 %). Si è scelto di rendere l'ipotesi vera invece di tollerarla, e l'albero flessibile è rimandato come upgrade.
+
+**File**
+- nuovi: `script/verifica_albero_rigido.m`, `dati/verifica_albero_rigido.mat`, `report/figure/verifica_albero_rigido.png`, `report/registro_decisioni.md`, `report/upgrade_futuri/README.md`, `report/upgrade_futuri/U01_albero_flessibile.md`
+- modificati: `modello/params_modello_sano.m`, `modello/build_modello_sano.m`, `modello/modello_sano.slx` (rigenerato), `script/rigidezza_hertz_6205.m`, `dati/baseline_sano_1800rpm.mat`, figure, report, note, guida, scheda del cuscinetto, `planning/fase1_modello_sano.md`, `LEGGIMI_PER_CLAUDE.md`
+
+**Aperti**
+- A01: supporto rigido o con massa (prima della Fase 2).
+- Baseline alle altre velocità.
+
+---
+
+## 27/09/2026 — Fonti SKF verificate (catalogo e scheda del 6205)
+
+**Cosa**
+- Aggiunti in `report/documentazione/` la scheda SKF del 6205 e il catalogo SKF *Rolling bearings* (17000/1 EN, 2018).
+- Verificati sui PDF e citati con pagina:
+  - C = 14,8 kN, C₀ = 7,8 kN, P_u = 0,335 kN (p. 272);
+  - k_r = 0,03 (scheda; il catalogo 2018 a p. 273 dà 0,025, vale il dato più recente);
+  - carico minimo 0,01·C (p. 106) e formula F_rm (p. 254);
+  - classi di carico leggero / normale / pesante (p. 148);
+  - "stationary outer ring load" (p. 142).
+- `cuscinetto_SKF6205.md`: nuovo §2.4, *Come si sceglie il carico di esercizio*. Rinominata la rigidezza in `k_rad` per non confonderla con il k_r di SKF.
+
+**Perché**: la rigidezza del cuscinetto (5·10⁷ N/m) era un "valore tipico" senza fonte. Ora la scelta è una catena documentata: regole SKF → carico di esercizio → calcolo di Hertz → k_rad.
+
+**File**
+- nuovi: `report/documentazione/SKF_6205_scheda.pdf`, `report/documentazione/SKF_rolling_bearings_catalogue.pdf` (caricati dall'utente)
+- modificati: `report/documentazione/cuscinetto_SKF6205.md`, `report/note_tecniche/fase1_note_tecniche.md`
+
+**Aperti**
+- Confermare il carico di esercizio proposto: 150 N per cuscinetto (≈ 0,01·C) → k_rad ≈ 5,5·10⁷ N/m. Poi aggiornare parametri, modello e report.
+
+---
+
+## 27/09/2026 — Geometria del cuscinetto allineata al CWRU (d_m = 39,04 mm)
+
+**Cosa**
+- Diametro primitivo da 38,5 mm a **39,04 mm** (1,537") e diametro sfere scritto come 0,3126", entrambi dalla pagina ufficiale CWRU.
+- Ora le frequenze calcolate coincidono con quelle ufficiali CWRU: BPFO = 3,5848·f_r (prima 3,572). A 1800 rpm BPFO = 107,5 Hz (prima 107,2) e BPFI = 162,5 Hz (prima 162,8).
+- Rigenerati `dati/bearing_fault_freqs.mat`, `dati/baseline_sano_1800rpm.mat` e `report/figure/baseline_sano_1800rpm.png`. La baseline non cambia (il 38,5 non entrava nel modello Simulink), cambiano solo le linee BPFO/BPFI nel grafico.
+- Tolti da tutti i documenti i valori vecchi: ogni dato del cuscinetto ha ora una sola fonte (misure esterne normalizzate, geometria interna CWRU, carichi SKF).
+
+**Perché**: il valore 38,5 mm non veniva né da SKF né da CWRU. Per confrontarci con il dataset reale servono esattamente le sue frequenze.
+
+**File**
+- modificati: `script/bearing_params.m`, `script/run_baseline_sano.m`, `report/report_progetto_meccatronica.md` (§3), `report/documentazione/cuscinetto_SKF6205.md` (§1 riscritto), `report/note_tecniche/fase0_note_tecniche.md`, `report/note_tecniche/fase1_note_tecniche.md`
+- rigenerati: i file `.mat` e `.png` elencati sopra
+
+---
+
+## 27/09/2026 — Guida al modello, scheda del cuscinetto, rigidezza di Hertz
+
+**Cosa**
+- Nuova `report/guida_modello_sano.md`: spiegazione da zero del modello, con schema fisico, "perché un cuscinetto è una molla" (concetto chiave), corrispondenza tra disegno e blocchi, tre esperimenti guidati e domande di verifica.
+- Nuovo `report/documentazione/cuscinetto_SKF6205.md`: scheda del 6205 (dati CWRU), significato fisico di molla e smorzatore, calcolo di Hertz, valori di smorzamento dalla letteratura, riferimenti.
+- Scaricati in `report/documentazione/` la pagina CWRU *Bearing information* e un articolo open access sui dati CWRU.
+- Nuovo `script/rigidezza_hertz_6205.m`: K_n = 8,76e9 N/m^1,5. Risulta che k = 5e7 N/m corrisponde a circa 114 N per cuscinetto. Figura `report/figure/rigidezza_hertz_6205.png`.
+- Report: fonti per k_rad e c_rad (Fig. 2) e ipotesi sull'albero rigido aggiornate.
+
+**Perché**
+- Rendere il modello comprensibile anche a chi parte da zero.
+- Giustificare con fonti e calcoli i parametri del cuscinetto.
+
+**File**
+- nuovi: `report/guida_modello_sano.md`, `report/figure/schema_fisico_modello_sano.{svg,png}`, `report/documentazione/cuscinetto_SKF6205.md`, `report/documentazione/CWRU_bearing_information.html`, `report/documentazione/Statistical_batch_bearing_fault_detection_arXiv2024_CWRU.pdf`, `script/rigidezza_hertz_6205.m`, `report/figure/rigidezza_hertz_6205.png`
+- modificati: `report/report_progetto_meccatronica.md`, `report/note_tecniche/fase1_note_tecniche.md`
+
+**Aperti**
+- ~~Diametro primitivo diverso dal CWRU~~: risolto, vedi voce successiva.
+- Nel modello il carico radiale è solo il peso (4,7 N): aggiungere circa 100 N statici oppure dichiarare l'ipotesi?
+- Il primo modo flessionale dell'albero (circa 1,26 kHz) è sotto il modo sui cuscinetti: da dichiarare nel report.
+- Da scaricare a mano: scheda SKF 6205, Randall & Antoni 2011, Smith & Randall 2015.
+
+---
+
+## 27/09/2026 — Regole di lavoro scritte in un file
+
+**Cosa**: creato `LEGGIMI_PER_CLAUDE.md` nella cartella principale, con struttura delle cartelle, regole di aggiornamento della documentazione, convenzioni tecniche e modo di lavorare. Una copia è anche nei documenti del Project "diagnostica +AI" su claude.ai.
+**Perché**: le nuove chat con Claude non ricordano le conversazioni precedenti; così ogni chat riparte con le stesse regole.
+**File**: nuovo `LEGGIMI_PER_CLAUDE.md`
+
+---
+
+## 26–27/09/2026 — Fase 1: modello sano funzionante, riordino del progetto
+
+**Cosa**
+- Analisi di `versione_sana.slx` (primo tentativo). Non simulava per questi motivi:
+  - Revolute Joint con moto imposto ma senza coppia calcolata (errore Simscape "fewer DOF with computed torque than with motion inputs");
+  - costante 188,5 interpretata come angolo invece che come velocità, quindi l'albero sarebbe rimasto fermo;
+  - un solo Bushing Joint, con traslazione assiale e inclinazioni libere;
+  - cilindro di R = 0,1 m, L = 2,5 m e densità 1000 invece delle dimensioni previste;
+  - gravità non definita esplicitamente (nessun blocco Mechanism Configuration).
+- Nuovo modello `modello_sano.slx`, generato da script:
+  - due Bushing Joint (radiale 5e7 N/m, 500 N·s/m; assiale 1e7 N/m);
+  - motore come velocità imposta su Rz del Bushing A;
+  - albero Ø25×250 mm in acciaio;
+  - sbilanciamento residuo G2.5;
+  - accelerometro sul perno A;
+  - acquisizione a 20 kHz.
+- Baseline sana a 1800 rpm simulata e salvata. Le verifiche analitiche tornano (1× errore 0,03 %, f_n 1620 Hz contro 1622 attesi).
+- Riordino in sottocartelle (`modello/`, `script/`, `dati/`, `report/figure/`, `report/note_tecniche/`, `_archivio/`, `_cache/`) e nuovo `setup_progetto.m`.
+- `bearing_params.m`: ora salva `bearing_fault_freqs.mat` in `dati/`.
+- Documentazione divisa in: report di consegna, questo diario, note tecniche per fase.
+
+**Perché**
+- Lo schema "Revolute + Bushing" del piano Fase 1 vincola l'albero due volte quando i cuscinetti sono due, quindi il motore è stato spostato sulla rotazione del Bushing.
+- Lo sbilanciamento residuo è stato inserito per avere una baseline realistica, con la componente a 1× presente in ogni macchina reale (scelta concordata).
+- Il modello è generato da script per essere riproducibile e parametrico, così in Fase 2 basta un ciclo `sim()` con `setVariable`.
+
+**File**
+- nuovi: `modello/modello_sano.slx`, `modello/params_modello_sano.m`, `modello/build_modello_sano.m`, `script/run_baseline_sano.m`, `setup_progetto.m`, `dati/baseline_sano_1800rpm.mat`, `report/figure/baseline_sano_1800rpm.png`, `report/diario_modifiche.md`, `report/note_tecniche/fase0_note_tecniche.md`, `report/note_tecniche/fase1_note_tecniche.md`
+- modificati: `script/bearing_params.m` (percorso di salvataggio), `report/report_progetto_meccatronica.md` (riscritto come report di consegna), `planning/fase1_modello_sano.md` (checklist)
+- spostati: `versione_sana.slx` → `_archivio/`
+
+**Aperti**
+- Baseline a 1500 / 2000 / 3000 rpm.
+- Fonte bibliografica per k_rad e c_rad.
+- Decidere se aggiungere la massa del supporto (vedi note tecniche Fase 1, §6).
+
+---
+
+## 21/09/2026 — Primo modello Simulink e script delle frequenze
+
+**Cosa**
+- Creato `bearing_params.m` (geometria del SKF 6205; BPFO, BPFI, BSF e FTF a 1500 / 1800 / 2000 / 3000 rpm) e il file `bearing_fault_freqs.mat`.
+- Creato il primo tentativo `versione_sana.slx`.
+- Aggiornato il report con le decisioni su cuscinetto, geometria e posizione del guasto.
+
+**File**
+- `bearing_params.m`, `bearing_fault_freqs.mat`, `versione_sana.slx`, `report/report_progetto_meccatronica.md`
+
+---
+
+## 20/09/2026 — Fase 0: setup e piano
+
+**Cosa**
+- Definito lo scope: guasto al cuscinetto, classificazione + RUL, 6–8 settimane, toolbox verificati.
+- Scritti i piani operativi `planning/fase0` … `fase5`.

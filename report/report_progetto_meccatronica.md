@@ -1,0 +1,245 @@
+# Diagnostica predittiva di un cuscinetto a rotolamento mediante modello Simscape e Machine Learning
+
+*Report di progetto — AI/controlli in meccatronica*
+*Ultimo aggiornamento: 27/09/2026 — stato: Fase 2 completata (modello del guasto verificato, dataset di 180 prove generato)*
+
+> Documento di consegna, da mantenere "pulito". Tutte le scelte tecniche, con alternative e motivazioni, sono in `registro_decisioni.md`; lo storico delle modifiche è in `diario_modifiche.md`; i dettagli tecnici, i calcoli e i problemi incontrati sono in `note_tecniche/`; i miglioramenti valutati e rimandati sono in `upgrade_futuri/`.
+
+---
+
+## 1. Obiettivo del progetto
+
+Il progetto riguarda la diagnostica predittiva di un cuscinetto a rotolamento. Un modello fisico in Simscape Multibody simula un sistema rotante in cui viene introdotto un guasto progressivo. Una pipeline estrae feature dal segnale di vibrazione e dei modelli di Machine Learning:
+
+- **(a)** classificano lo stato di salute del sistema (sano / guasto lieve / guasto grave);
+- **(b)** stimano la vita utile residua (*Remaining Useful Life*, RUL).
+
+Il progetto unisce le competenze dei due membri del gruppo: la modellazione fisica e il controllo (meccanica) da una parte, la pipeline ML e il training (AI/robotica) dall'altra.
+
+## 2. Decisioni di progetto
+
+Le principali scelte sono riassunte qui; l'elenco completo (con ID, alternative scartate e fonti) è nel registro delle decisioni.
+
+| Decisione | Scelta | Motivazione |
+|---|---|---|
+| Tipo di guasto | Cuscinetto a rotolamento | Applicazione realistica, con molta letteratura e dataset di confronto |
+| Componente | SKF 6205 (foro 25 mm) | È lo stesso cuscinetto del CWRU Bearing Dataset, quindi il confronto con dati reali è diretto |
+| Posizione del guasto | Anello esterno (BPFO) | È il difetto più comune: la zona di carico resta fissa sull'anello esterno, che accumula più fatica. È anche più semplice da modellare, perché il difetto non ruota con l'albero |
+| Modellazione del cuscinetto | Vincolo elastico (Bushing Joint: rigidezza e smorzamento), senza CAD né contatti | Simulare i contatti reali richiederebbe ore per ogni prova, impraticabile per un dataset di centinaia di simulazioni. L'impulso periodico del guasto emerge comunque (è l'approccio standard in letteratura) |
+| Attuazione del motore | Velocità imposta sulla rotazione assiale (Rz) di uno dei due Bushing Joint | Un Revolute Joint verso il telaio in parallelo ai due Bushing Joint vincolerebbe l'albero due volte |
+| Sbilanciamento residuo | Presente, di grado ISO 21940 G2.5 | Un rotore reale "sano" non è mai perfettamente equilibrato: la componente a 1× rende la baseline realistica |
+| Velocità di riferimento | 1800 rpm (fr = 30 Hz), tutto parametrizzato | È la velocità di riferimento del report ed è vicina a quelle del dataset CWRU |
+| Carico di esercizio del cuscinetto | 150 N per cuscinetto, applicato nel modello | Regola SKF del carico minimo 0,01·C = 148 N (catalogo SKF 17000, p. 106): con il solo peso dell'albero le sfere striscerebbero |
+| Rigidezza del cuscinetto | 5,48·10⁷ N/m, dalla teoria di Hertz al carico di esercizio | La rigidezza di un cuscinetto a sfere dipende dal carico (Harris & Kotzalas) |
+| Supporti dei cuscinetti | Con massa (1,45 kg, supporto SKF SNL 505) su molle verso il telaio; accelerometro sul supporto | Nella realtà il sensore si monta sulla carcassa, non sull'albero rotante; il percorso della vibrazione guasto → sensore diventa realistico |
+| Geometria dell'albero | Ø 25 mm, lungo 140 mm, cuscinetti a 100 mm | Scelta perché l'albero sia davvero rigido: verifica agli elementi finiti con errore 4,4 % sul primo modo (contro 37 % con 250/200 mm) |
+| Modello del guasto | Coppia di forze impulsive a semi-sinusoide alla frequenza BPFO; ampiezza e durata legate alla larghezza del difetto | Ogni valore viene da una formula, da una fonte o da una misura sui dati CWRU; la severità in mm permette il confronto diretto con il CWRU |
+| Rumore di misura | Bianco gaussiano, σ = 0,652 m/s² | Rappresenta le sorgenti di vibrazione non modellate con l'intensità misurata su un banco reale con cuscinetto sano (CWRU) |
+| Classi | sano (s = 0), lieve (s ≤ 0,5), grave (s > 0,5) | La classe lieve comprende il difetto CWRU più piccolo (0,18 mm) |
+| Obiettivo ML | Classificazione (SVM / random forest) + RUL (LSTM) | La classificazione è la base solida; il RUL è l'estensione |
+| Tempistiche | 6 settimane, con margine fino a 8 | — |
+| Toolbox | Simscape (+ Multibody, Driveline), Signal Processing, Statistics and ML, Deep Learning, Predictive Maintenance | Tutti disponibili con la licenza universitaria (MATLAB R2025b) |
+
+## 3. Cuscinetto SKF 6205 e frequenze caratteristiche di guasto
+
+| Parametro | Simbolo | Valore |
+|---|---|---|
+| Numero di sfere | n | 9 |
+| Diametro sfere | d | 7,94 mm (0,3126") |
+| Diametro primitivo | D | 39,04 mm (1,537") |
+| Angolo di contatto | β | 0° |
+
+Fonte della geometria interna: CWRU Bearing Data Center, *Bearing information* (SKF non pubblica la geometria interna). Dettagli e fonti in `documentazione/cuscinetto_SKF6205.md`.
+
+Le frequenze caratteristiche, con f_r = frequenza di rotazione dell'albero, sono:
+
+- BPFO = (n/2)·f_r·(1 − (d/D)·cos β): passaggio delle sfere su un punto dell'anello esterno
+- BPFI = (n/2)·f_r·(1 + (d/D)·cos β): passaggio delle sfere su un punto dell'anello interno
+- BSF = (D/2d)·f_r·(1 − (d/D)²·cos²β): rotazione della sfera su sé stessa
+- FTF = (f_r/2)·(1 − (d/D)·cos β): rotazione della gabbia
+
+| rpm | f_r [Hz] | BPFO [Hz] | BPFI [Hz] | BSF [Hz] | FTF [Hz] |
+|---|---|---|---|---|---|
+| 1500 | 25,0 | 89,6 | 135,4 | 58,9 | 10,0 |
+| **1800** | **30,0** | **107,5** | **162,5** | **70,7** | **11,9** |
+| 2000 | 33,3 | 119,5 | 180,5 | 78,6 | 13,3 |
+| 3000 | 50,0 | 179,2 | 270,8 | 117,8 | 19,9 |
+
+*(calcolate con `script/bearing_params.m`. In multipli di f_r: BPFO = 3,5848, BPFI = 5,4152, FTF = 0,3983, 2·BSF = 4,7134, coincidenti con i valori ufficiali CWRU)*
+
+## 4. Modello fisico del sistema sano (Fase 1)
+
+### 4.1 Struttura
+
+Il sistema è composto da un albero rigido d'acciaio, sostenuto da due cuscinetti alloggiati in due supporti con massa, a loro volta imbullonati al telaio. L'albero è caricato da una forza radiale costante e fatto ruotare a velocità costante da un motore ideale. L'asse z coincide con l'asse dell'albero e la gravità agisce lungo −y (albero orizzontale).
+
+![Schema fisico del modello](figure/schema_fisico_modello_sano.png)
+
+*Figura 1 — Schema fisico del modello: albero appoggiato su due cuscinetti (molla + smorzatore), alloggiati in due supporti con massa montati sul telaio (molla + smorzatore); motore, massa di sbilanciamento, carico radiale e accelerometro sul supporto A.*
+
+- **Supporti**: ogni cuscinetto sta in un supporto di massa 1,45 kg, collegato al telaio da una molla e uno smorzatore (bulloni e telaio) che permettono solo traslazioni.
+- **Cuscinetti**: ogni Bushing Joint ha una molla e uno smorzatore radiali (direzioni x, y) e una molla assiale (z). Le rotazioni Rx e Ry sono libere: l'inclinazione dell'albero è contrastata dalle molle radiali dei due supporti.
+- **Motore**: sulla rotazione Rz del cuscinetto A viene imposto l'angolo θ = ω·t; Simscape calcola la coppia motrice necessaria.
+- **Carico radiale**: una forza costante verso il basso al centro dell'albero (294,7 N) che, con il peso, porta ogni cuscinetto al carico di esercizio di 150 N.
+- **Sbilanciamento residuo**: una massa puntiforme a distanza r dall'asse genera una forza rotante F = U·ω².
+- **Sensore**: un Transform Sensor misura l'accelerazione radiale del **supporto A**, come un accelerometro montato sulla carcassa. È il cuscinetto su cui verrà introdotto il guasto, lato motore, come il drive-end del dataset CWRU.
+
+### 4.2 Parametri
+
+| Grandezza | Valore | Note |
+|---|---|---|
+| Albero: diametro × lunghezza | 25 mm × 140 mm | Diametro pari al foro del 6205; lunghezza scelta per l'albero rigido (§4.3) |
+| Albero: materiale / massa | acciaio, 7850 kg/m³ / 0,539 kg | Inerzia calcolata da Simscape |
+| Interasse dei cuscinetti | 100 mm | Simmetrico rispetto al baricentro |
+| Carico radiale per cuscinetto | 150 N (in totale 300 N: peso 5,3 N + forza esterna 294,7 N) | Carico minimo SKF 0,01·C = 148 N (catalogo 17000, p. 106); classe leggera P ≤ 0,05·C (p. 148) |
+| Rigidezza radiale (per cuscinetto) | 5,48·10⁷ N/m | Teoria di Hertz sulla geometria del 6205 a 150 N (Harris & Kotzalas); vedi Fig. 2 |
+| Smorzamento radiale (per cuscinetto) | 500 N·s/m | Dentro l'intervallo c = (0,25–2,5)·10⁻⁵·k = 137–1370 N·s/m (Friswell et al., 2010); ζ ≈ 6,5 % |
+| Rigidezza / smorzamento assiale | 10⁷ N/m / 200 N·s/m | Valori di comodo: nel modello non ci sono forze assiali; verificato che variarli di ×0,1 o ×10 non cambia il segnale |
+| Massa del supporto (ciascuno) | 1,45 kg | Supporto SKF SNL 505, sede per cuscinetti con D = 52 mm (scheda SKF) |
+| Rigidezza del montaggio supporto-telaio | 5·10⁸ N/m (x, y, z) | Scelta di progetto: supporto da solo a ≈ 3 kHz; plausibile rispetto ai due bulloni M12 (≈ 1,2·10⁹ N/m) |
+| Smorzamento del montaggio | ζ = 3 % (1616 N·s/m) | Valore tipico dei giunti bullonati in acciaio (2–5 %) |
+| Sbilanciamento residuo | U = 7,15 g·mm (G2.5 a 1800 rpm) | Massa di 0,72 g a r = 10 mm → F = 0,25 N |
+| Frequenza di campionamento / durata | 20 kHz / 2 s salvati per prova | Riferimento CWRU: 12 / 48 kHz |
+| Solutore | daessc, passo variabile, passo massimo 25 µs, RelTol 10⁻⁶, AbsTol 10⁻¹² | Tolleranza assoluta molto piccola perché gli spostamenti sono dell'ordine dei nanometri |
+
+![Rigidezza di Hertz del 6205](figure/rigidezza_hertz_6205.png)
+
+*Figura 2 — Rigidezza radiale del 6205 calcolata con la teoria di Hertz in funzione del carico (gioco nullo). Il punto rosso è il valore adottato: 150 N di carico di esercizio → 5,48·10⁷ N/m.*
+
+### 4.3 Ipotesi semplificative
+
+1. **Albero rigido — verificata.** Le frequenze del modello rigido sono state confrontate con quelle di una trave di Eulero-Bernoulli a elementi finiti sulle stesse molle. Con la geometria adottata (140/100 mm) l'errore è del 4,4 % sul primo modo e dell'1,8 % sul secondo, sotto la soglia del 5 %. Con la geometria iniziale (250/200 mm) l'errore sarebbe stato del 37 %, per questo la geometria è stata cambiata (Fig. 3). L'albero flessibile è descritto come possibile estensione in `upgrade_futuri/U01_albero_flessibile.md`.
+2. Supporti modellati come corpi rigidi che possono solo traslare, su molle lineari verso un telaio fisso. Le deformazioni proprie del supporto e del telaio sono trascurate.
+3. Cuscinetto lineare, senza gioco e con rigidezza costante, pari alla rigidezza di Hertz al carico di esercizio (Fig. 2). La rigidezza reale varia leggermente con la posizione delle sfere.
+4. Motore ideale: velocità perfettamente costante, senza ondulazioni di coppia.
+5. Nessun rumore di misura nel modello sano: verrà aggiunto in Fase 2.
+
+![Verifica dell'albero rigido](figure/verifica_albero_rigido.png)
+
+*Figura 3 — Errore del modello ad albero rigido rispetto alla trave flessibile (FE), al variare di lunghezza dell'albero e interasse dei cuscinetti. La configurazione adottata è 140/100 mm.*
+
+### 4.4 Formato dei dati prodotti
+
+Ogni simulazione produce un file `.mat` con un formato fisso, pensato per l'uso diretto nella pipeline di machine learning (decisioni D21–D27 del registro). Il salvataggio passa sempre da un'unica funzione (`script/salva_prova.m`), che controlla che le etichette obbligatorie siano presenti.
+
+| Contenuto | Scelta |
+|---|---|
+| Segnali | `acc_x`, `acc_y`: accelerazione orizzontale e verticale del supporto A; il canale di riferimento per il ML è `acc_y` (direzione del carico) |
+| Unità | m/s² (indicata nel file) |
+| Campionamento e durata | 20 kHz, 2 s di regime per prova (40 001 campioni) |
+| Etichette | nel file (`info`): classe (sano / lieve / grave), severità (0–1), velocità, numero di ripetizione, seme del rumore, tutti i parametri fisici |
+| Rumore di misura | aggiunto dopo la simulazione: nel file ci sono sia il segnale pulito (`acc_y`) sia quello con rumore (`acc_y_mis`) |
+| Organizzazione | un file per prova, nome `<classe>_sev<SSS>_<rpm>rpm_run<NN>.mat`, più un indice `dataset_indice.csv` |
+
+## 5. Risultati: segnale di riferimento (baseline) sano
+
+Simulazioni di 2,2 s; i primi 0,2 s di transitorio sono stati scartati e sono stati salvati 2 s di regime. Il segnale è l'accelerazione radiale del supporto A.
+
+| Verifica (1800 rpm) | Atteso (calcolo analitico) | Simulato | Esito |
+|---|---|---|---|
+| Abbassamento statico dei cuscinetti | 2·F_load/(2·k_rad) = 2,737 µm | 2,737 µm | ✔ |
+| Abbassamento statico del supporto | (F_load + m_h·g)/k_p = 0,328 µm | 0,3285 µm | ✔ |
+| Ampiezza a 1× sul supporto | a = ω²·(U·ω²/2)/k_p = 9,03·10⁻⁶ m/s² | 9,035·10⁻⁶ m/s² | ✔ errore 0,03 % |
+| Modi propri in fase (eccitati dal carico) | 2060 e 3255 Hz (modello a 2 gradi di libertà) | 2060 e 3220 Hz (transitorio) | ✔ |
+| Picchi a BPFO / BPFI | assenti (cuscinetto sano) | assenti | ✔ |
+| Tempo di calcolo | — | circa 9 s per prova (2,2 s simulati, modello già compilato) | ~25 min per 150 prove |
+
+![Baseline sano 1800 rpm](figure/baseline_sano_1800rpm.png)
+
+*Figura 4 — Accelerazione radiale del supporto A in condizioni sane, a 1800 rpm. In alto: le componenti x e y sono sinusoidi a 30 Hz sfasate di 90°, cioè la forza rotante dello sbilanciamento. In basso: lo spettro contiene solo il picco a 1×, senza componenti a BPFO o BPFI; le linee verdi indicano i modi propri.*
+
+**Baseline a tutte le velocità.** L'ampiezza a 1× segue la legge teorica a ∝ ω⁴ (la forza di sbilanciamento cresce con ω², l'accelerazione con un altro ω²): la pendenza in scala logaritmica è 4,001, con errori sotto lo 0,1 % a ogni velocità.
+
+| rpm | f_r [Hz] | BPFO [Hz] | 1× teorico [m/s²] | 1× simulato [m/s²] | Errore |
+|---|---|---|---|---|---|
+| 1500 | 25,0 | 89,6 | 4,356·10⁻⁶ | 4,357·10⁻⁶ | 0,02 % |
+| 1800 | 30,0 | 107,5 | 9,033·10⁻⁶ | 9,035·10⁻⁶ | 0,03 % |
+| 2000 | 33,3 | 119,5 | 1,377·10⁻⁵ | 1,377·10⁻⁵ | 0,04 % |
+| 3000 | 50,0 | 179,2 | 6,970·10⁻⁵ | 6,976·10⁻⁵ | 0,08 % |
+
+![Baseline alle quattro velocità](figure/baseline_riepilogo_velocita.png)
+
+*Figura 5 — Ampiezza a 1× sul supporto A in funzione della velocità: simulazione e legge teorica U·ω⁴/(2k_p).*
+
+Il livello assoluto del segnale sano è molto basso (≈ 10⁻⁵ m/s²), perché l'unica eccitazione è uno sbilanciamento residuo di rotore ben equilibrato (G2.5) e il supporto è molto più rigido del cuscinetto. Per il confronto tra sano e guasto conta il livello relativo. In Fase 2 si aggiungerà il rumore di misura.
+
+## 6. Modello del guasto e dataset (Fase 2)
+
+### 6.1 Modello del difetto sull'anello esterno
+
+Il difetto è un avvallamento di larghezza w sulla pista dell'anello esterno, a ore 6, cioè al centro della zona di carico, come i difetti "centrati" del CWRU. Ogni passaggio di una sfera sul difetto genera un colpo tra sfera e anello, alla frequenza BPFO = 3,5848·f_r. Il colpo è modellato come una **coppia di forze impulsive** uguali e opposte (forza interna al cuscinetto): verso il basso sul supporto A e verso l'alto sul perno A. Il modello `modello_guasto.slx` è generato da script a partire da quello sano, che resta invariato.
+
+| Grandezza | Modello | Valore / fonte |
+|---|---|---|
+| Forma del colpo | semi-sinusoide F(t) = A·sin(π t/Δt) | senza discontinuità; modelli a impulsi (McFadden & Smith) |
+| Severità | s = w / 0,533 mm | 0,533 mm = difetto CWRU più grande (0,021"); 0,007" → s = 0,33 |
+| Durata | Δt = w / v, v = 2π·FTF·r_pista | r_pista = 23,49 mm; a 1800 rpm Δt = 101–302 µs per i difetti CWRU |
+| Ampiezza | A = s·Q_max, Q_max = F_r/(Z·J_r) = 72,8 N | carico sulla sfera più caricata (Stribeck, gioco nullo, coerente con la rigidezza di Hertz) |
+| Intervallo tra i colpi | 1/BPFO con variazione casuale dell'1 % | slittamento delle sfere, 1–2 % (Randall & Antoni 2011); 1,4 % misurato sul CWRU |
+| Variazione delle ampiezze | gaussiana, deviazione standard 13,7 % | misurata sul CWRU (130.mat) togliendo la modulazione periodica a 1× |
+| Rumore di misura | bianco gaussiano, σ = 0,652 m/s² | rms del canale DE del CWRU con cuscinetto sano (97–100.mat, 0,0664 g); il fondo reale ha kurtosis ≈ 3 |
+| Solutore | ode4 a passo fisso, h = 5 µs | ~7 volte più veloce del passo variabile, stesso risultato (rms entro 0,01 %) |
+
+L'area di un colpo cresce con s² (larghezza e ampiezza crescono entrambe con il difetto). Con il difetto sull'anello esterno fermo, i colpi non sono modulati dalla zona di carico.
+
+### 6.2 Verifica (prova pilota)
+
+| Prova | rms con rumore [m/s²] | Kurtosis | SNR | Picco a BPFO nello spettro d'inviluppo |
+|---|---|---|---|---|
+| sano, 1800 rpm | 0,652 | 2,99 | — | assente (2,1× il fondo) |
+| s = 0,2, 3000 rpm | 1,90 | 9,0 | 8,7 dB | 101× il fondo |
+| s = 0,33, 1800 rpm | 5,52 | 17,2 | 18,5 dB | 106× il fondo |
+| s = 1, 1800 rpm | 20,4 | 19,3 | 29,9 dB | 105× il fondo |
+
+- L'impulso trasmesso al modello coincide con quello imposto (errore < 0,01 %), l'intervallo medio tra i colpi con 1/BPFO (errore < 0,02 %) e, nel sano, l'ampiezza a 1× con la teoria (+0,03 %).
+- **Confronto con dati reali**: per lo stesso difetto (0,18 mm a ore 6, 1800 rpm) il banco CWRU (130.mat) dà un rms di 6,56 m/s², il modello 5,52 m/s² (−16 %), senza nessuna taratura sui dati CWRU. La kurtosis del modello è più alta (17 contro 7,7): il segnale simulato è più impulsivo di quello reale.
+
+![Prova pilota](figure/pilota_guasto_sev033_1800rpm.png)
+
+### 6.3 Dataset
+
+| Classe | severity | Prove |
+|---|---|---|
+| sano | 0 | 60 (4 velocità × 15 realizzazioni del rumore) |
+| lieve | 0,2 · 0,33 · 0,5 | 60 (3 × 4 velocità × 5 ripetizioni) |
+| grave | 0,67 · 0,83 · 1 | 60 (3 × 4 velocità × 5 ripetizioni) |
+
+Velocità 1500, 1800, 2000, 3000 rpm. Le ripetizioni con guasto differiscono per istanti e ampiezze dei colpi e per il rumore; ogni prova è riproducibile dal seed salvato nel file. Ogni prova è salvata nel formato di §4.4 in `dati/dataset/`, con l'indice `dataset_indice.csv`.
+
+Il dataset è stato generato senza errori (errore massimo sull'impulso trasmesso 0,016 %). L'rms del segnale misurato va da 0,65 m/s² (sano) a 1,9–2,4 m/s² (s = 0,2) e fino a 30 m/s² (s = 1 a 3000 rpm); la kurtosis va da 3,0 (sano) a 9–23 (guasto).
+
+![rms del dataset](figure/dataset_rms_severita.png)
+
+A 1500 rpm l'rms non cresce in modo monotono con la severità (s = 1 dà meno di s = 0,83). A bassa velocità il colpo del difetto più grande dura 363 µs, un tempo paragonabile al periodo delle risonanze della struttura (0,3–0,5 ms): pur avendo un'area maggiore, eccita meno i modi a 3,3–3,4 kHz, che dominano l'accelerazione del supporto (verifica con lo spettro della semi-sinusoide ai modi propri). Anche nei dati CWRU il difetto da 0,014" produce un segnale più debole di quello da 0,007". Per la classificazione della severità l'rms da solo non è quindi sufficiente.
+
+
+## 7. Struttura del progetto e stato di avanzamento
+
+| Fase | Contenuto | Stato |
+|---|---|---|
+| 0 | Setup e scope: decisioni, toolbox, geometria del cuscinetto | ✔ completata (restano aperti i riferimenti CWRU e l'esempio MATLAB) |
+| 1 | Modello Simscape sano e baseline | ✔ modello completo e verificato (carico, rigidezza di Hertz, albero rigido, supporti con massa); baseline a 1500–3000 rpm; formato dei dati definito |
+| 2 | Guasto (impulsi a BPFO) e generazione del dataset | ✔ modello del guasto completo e verificato (prova pilota, confronto con il CWRU); dataset di 180 prove generato (resta aperta la decisione A02) |
+| 3 | Estrazione delle feature nel tempo e in frequenza | da iniziare |
+| 4 | Modelli ML: classificazione + LSTM per il RUL | da iniziare |
+| 5 | Validazione su condizioni non viste e report finale | da iniziare |
+
+## 8. Prossimi passi
+
+1. Fase 2: decidere se includere la modulazione a 1× osservata sul CWRU (A02; in caso affermativo il dataset va rigenerato).
+2. Fase 3: estrazione delle feature nel tempo e in frequenza (inviluppo) dai segnali del dataset.
+
+---
+
+### Appendice A — Organizzazione dei file
+
+| Cartella | Contenuto |
+|---|---|
+| `setup_progetto.m` | Da lanciare all'inizio di ogni sessione MATLAB (imposta il path e la cache) |
+| `modello/` | `modello_sano.slx`, `params_modello_sano.m` (parametri), `build_modello_sano.m` (ricostruisce il modello); `modello_guasto.slx`, `params_guasto.m`, `build_modello_guasto.m` (modello con guasto) |
+| `script/` | `bearing_params.m` (frequenze di guasto), `rigidezza_hertz_6205.m` (rigidezza del cuscinetto), `verifica_albero_rigido.m` (verifica FE), `run_baseline_sano.m` (simulazione e salvataggio della baseline), `run_baseline_tutte_velocita.m` (baseline a tutte le velocità e riepilogo), `salva_prova.m` (salvataggio nel formato dati standard), `genera_impulsi_guasto.m` (treno di impulsi del guasto), `simula_prova_guasto.m` (una prova con guasto), `prova_pilota_guasto.m` (verifica del modello con guasto), `genera_dataset.m` e `crea_indice_dataset.m` (dataset) |
+| `dati/` | File `.mat` generati: frequenze, baseline, `cwru/` (file del dataset CWRU usati come riferimento), `pilota/` (prova pilota), `dataset/` (dataset della Fase 2 con `dataset_indice.csv`) |
+| `report/` | Questo report, `registro_decisioni.md` (tutte le scelte tecniche), `diario_modifiche.md` (storico), `guida_modello_sano.md` (spiegazione da zero del modello sano), `spiegazioni_da_zero.md` (tutto il progetto spiegato con i calcoli, per chi parte da zero), `note_tecniche/`, `documentazione/` (scheda del 6205, catalogo e scheda SKF, pagina CWRU), `upgrade_futuri/` (miglioramenti rimandati), `figure/` |
+| `planning/` | Piani operativi delle fasi 0–5 |
+| `_archivio/` | Versioni superate (es. `versione_sana.slx`) |
+| `_cache/` | File temporanei di Simulink (si possono cancellare) |
