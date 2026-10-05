@@ -19,15 +19,17 @@ Progetto di meccatronica: modello Simscape Multibody di un sistema rotante con c
 
 1. Clonare il repository.
 2. Aprire MATLAB (R2025b) nella cartella del progetto e lanciare `setup_progetto`.
-3. Scaricare il dataset (vedi sotto) e metterlo in `dati/dataset/`.
+3. Scaricare `dati.zip` dalla release (vedi sotto) e scompattarlo nella cartella del progetto: crea da solo la cartella `dati/`.
 
 ## Dataset
 
-Il dataset **non e' nel repository** (e' troppo pesante: Git conserva ogni versione dei file). Si scarica dalla sezione **Releases** di GitHub, una release per ogni versione (`dataset-v1`, `dataset-v2`, ...).
+La cartella `dati/` (dataset, dati CWRU, prove pilota) **non e' nel repository**: e' troppo pesante e Git conserva ogni versione dei file. Si scarica dalla sezione **Releases** di GitHub, una release per ogni versione (`dati-v1`, `dati-v2`, ...).
 
-Link: _da aggiungere dopo la pubblicazione della release `dataset-v1`._
+Release attuale: [dati-v1](https://github.com/PazzaInterAmala/Erasmus_Project/releases/tag/dati-v1)
 
-Per sapere con quali dati si e' lavorato, annotare sempre la versione del dataset usata.
+Scaricare **`dati.zip`** (non i file "Source code" che GitHub aggiunge da solo: [download diretto](https://github.com/PazzaInterAmala/Erasmus_Project/releases/download/dati-v1/dati.zip)), poi scompattarlo nella cartella del progetto. Dentro c'e' la cartella `dati/` con `dataset/` (180 prove e `dataset_indice.csv`), `cwru/` e `pilota/`.
+
+Per sapere con quali dati si e' lavorato, annotare sempre la versione usata (per ora `dati-v1`). Quando il dataset viene rigenerato si pubblica una nuova release e quelle vecchie restano disponibili.
 
 ### Formato dei dati
 
