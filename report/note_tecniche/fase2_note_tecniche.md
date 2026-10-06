@@ -74,7 +74,7 @@ File CWRU scaricati il 27/09 in `dati/cwru/`: sani 97–100.mat (0–3 hp); anel
   - un residuo **casuale del 13,7 %** (11,6 % togliendo anche il 2×), con distribuzione vicina alla gaussiana (asimmetria −0,21, kurtosis 3,6).
   - La sensibilità alla banda del filtro è piccola: CoV totale 19,9–25,9 %.
   - Adottato: **gaussiana con σ = 13,7 %, troncata a ±3σ**. È un limite superiore, perché comprende il rumore di fondo (~3 % dei picchi).
-- **La modulazione a 1× non è inclusa** (`m_1x = 0` in `params_guasto.m`): nel banco CWRU viene da qualcosa che il nostro modello non contiene (per esempio un carico rotante dovuto a disallineamento; il nostro sbilanciamento G2.5 fa variare il carico solo dello 0,2 %). Resta una decisione aperta (A02): il parametro c'è già.
+- **La modulazione a 1× non è inclusa** (`m_1x = 0` in `params_guasto.m`): nel banco CWRU viene da qualcosa che il nostro modello non contiene (per esempio un carico rotante dovuto a disallineamento; il nostro sbilanciamento G2.5 fa variare il carico solo dello 0,2 %). **Decisione A02 chiusa il 06/10/2026 con D39: non inclusa.** Due motivi oltre alla mancanza della causa nel modello: in teoria la modulazione a 1× è la firma del difetto sull'anello **interno** (che ruotando attraversa la zona di carico), mentre il difetto sull'anello **esterno** con carico stazionario resta fisso nella zona di carico e non è modulato; e includerla imporrebbe di rigenerare tutto il dataset. Il parametro c'è già e la modulazione sarà usata in **Fase 5** come prova di robustezza su prove extra: scheda `report/upgrade_futuri/U03_modulazione_1x.md`.
 
 ## 4. Classi e griglia (D34, D35)
 
@@ -148,7 +148,9 @@ Il passo massimo non conta: è il controllo dell'errore a comandare. **Scelto od
 | Verifica impulso trasmesso, intervallo tra i colpi, BPFO nell'inviluppo, 1× nel sano | fatto (prova pilota) |
 | Confronto con CWRU 130.mat | fatto (rms −16 %, kurtosis più alta) |
 | Dataset 180 file + `dataset_indice.csv` | fatto (27/09, 22:14–22:39, nessun errore; §8) |
-| Decisione A02 (modulazione a 1×) | aperta |
+| Decisione A02 (modulazione a 1×) | **chiusa il 06/10 con D39**: non inclusa; ripresa come upgrade U03 |
+| Revisione del modello del guasto da parte dell'utente | da fare |
+| Consegna del dataset al collega (Fase 3) | da fare |
 
 ## 8. Risultati del dataset
 

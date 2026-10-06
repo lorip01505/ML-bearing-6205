@@ -51,3 +51,8 @@ Un insieme di file `.mat` (o una struttura dati equivalente) organizzati per sev
 - [x] Rumore di misura aggiunto al sensore (dopo la simulazione, σ = 0,652 m/s² dal CWRU, D27/D36)
 - [x] Dataset generato per tutte le combinazioni severita'/velocita'/run (180 prove, `dati/dataset/`, 27/09)
 - [x] File salvati con naming coerente e verificabile (D25, etichette in `info`, `dataset_indice.csv`)
+- [x] Decisione aperta A02 (modulazione a 1×) chiusa il 06/10/2026 con **D39**: non inclusa, ripresa come upgrade **U03**
+- [ ] Revisione del modello del guasto da parte dell'utente (note tecniche Fase 2 §2)
+- [ ] Dataset consegnato al collega per la Fase 3
+
+**Fase 2 chiusa dal punto di vista del modello e dei dati il 06/10/2026.** Restano solo le due voci di revisione e consegna qui sopra, che non modificano il dataset.

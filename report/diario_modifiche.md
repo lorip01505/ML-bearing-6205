@@ -6,6 +6,49 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 06/10/2026 — Guida al dataset per la Fase 3 e documento di passaggio
+
+**Cosa**
+- Nuovo **`report/istruzioni_dataset_fase3.md`**: guida operativa al dataset per chi sviluppa la pipeline ML. Contenuto: cosa contengono le 180 prove, codice di lettura in MATLAB e in Python, elenco e significato di tutte le variabili e di tutti i campi di `info`, colonne di `dataset_indice.csv`, tabella delle frequenze caratteristiche (BPFO/BPFI/BSF/FTF alle quattro velocità), catena di calcolo dello spettro d'inviluppo, otto avvertenze (fra cui l'rms non monotono a 1500 rpm, la kurtosis che dipende dalla velocità, lo split per velocità invece che casuale, l'obbligo di usare `acc_y_mis`), cosa deve produrre la Fase 3.
+- Nuovo **`report/avvio_fase3.md`**: documento di passaggio di conoscenza per aprire la Fase 3 in una nuova chat (progetto, regole di lavoro, stato, numeri chiave, feature previste, trappole pratiche, primi passi suggeriti, voci rimaste in sospeso). Copiato anche fra i documenti del Project come `claude/AVVIO_FASE3.md`.
+
+**Perché**: la Fase 3 è in carico soprattutto al collega e verrà seguita in una chat separata. Serviva un documento autosufficiente per lui (formato dei dati e insidie, così non deve chiedere nulla) e uno per la nuova chat, perché il contesto non si trasferisce da sola fra conversazioni.
+
+**File**
+- nuovi: `report/istruzioni_dataset_fase3.md`, `report/avvio_fase3.md`, documento di Project `claude/AVVIO_FASE3.md`
+- modificati: `STATO_PROGETTO.md`, `report/diario_modifiche.md`
+
+**Aperti**: nessuna nuova voce; restano quelli della voce precedente (revisioni dell'utente, consegna al collega, legge di crescita del difetto per la Fase 4).
+
+---
+
+## 06/10/2026 — Chiusura della decisione A02 e della Fase 2
+
+**Cosa**
+- Decisione aperta **A02** (modulazione periodica a 1× dell'ampiezza dei colpi, 21,7 % misurato sul CWRU 130.mat) **chiusa**: la modulazione **non** viene inclusa. `m_1x` resta a 0 in `modello/params_guasto.m`; **il dataset non va rigenerato**.
+- Registrata la nuova decisione **D39** con le tre motivazioni: (1) nel modello manca la causa fisica (il nostro sbilanciamento G2.5 fa variare il carico sul cuscinetto solo dello 0,2 %, non del 21,7 %); (2) in teoria la modulazione a 1× è la firma del difetto sull'anello **interno**, mentre il difetto sull'anello **esterno** con carico stazionario resta fisso nella zona di carico e non è modulato — il 21,7 % del CWRU è attribuibile al loro montaggio; (3) includerla costerebbe la rigenerazione di tutto il dataset senza un guadagno difendibile.
+- Nuova scheda **`report/upgrade_futuri/U03_modulazione_1x.md`** con il valore misurato, le tre strade per includerla (fenomenologica, con la causa fisica, prova di robustezza) e le verifiche. In **Fase 5** si useranno 10–20 prove extra con `m_1x = 0,217` come set di test mai visto, senza toccare il dataset principale.
+- Aggiunte a `report/upgrade_futuri/README.md` le righe mancanti di U02 e la nuova U03.
+- **Fase 2 chiusa** per quanto riguarda modello e dati: nessuna decisione aperta nel registro. Restano solo la revisione del modello da parte dell'utente e la consegna del dataset al collega.
+
+**Perché**: A02 era l'ultimo punto bloccante della Fase 2 (se inclusa, il dataset andava rigenerato). Scelta dell'utente dopo il confronto delle tre opzioni, coerente con la regola del progetto: nessun parametro imposto senza una causa nel modello. Il valore misurato non va perso, quindi finisce in un upgrade documentato invece che in chat.
+
+**File**
+- nuovo: `report/upgrade_futuri/U03_modulazione_1x.md`
+- modificati: `report/registro_decisioni.md` (D39, A02 spostata tra le chiuse, legenda), `report/note_tecniche/fase2_note_tecniche.md` (§3 e checklist §7), `report/report_progetto_meccatronica.md` (§6.2, §7, §8, data), `report/spiegazioni_da_zero.md` (4 punti), `report/upgrade_futuri/README.md`, `planning/fase2_guasto_dataset.md` (chiusura), `STATO_PROGETTO.md`, `report/diario_modifiche.md`
+
+**Aperti**: revisione del modello del guasto da parte dell'utente (note tecniche Fase 2 §2) e revisione del modello sano (`report/guida_modello_sano.md`); consegna di `dati/dataset/` al collega per la Fase 3; legge di crescita del difetto per il RUL (inizio Fase 4).
+
+---
+
+## 06/10/2026 — Legenda e spiegazione della figura nel §6.2 del report
+
+**Cosa**: aggiunta nel §6.2 una legenda delle colonne della tabella (rms, kurtosis, SNR, picco a BPFO nello spettro d'inviluppo) e, sotto la figura della prova pilota, un paragrafo "Come leggere la figura" che spiega i tre grafici e che cos'è lo spettro d'inviluppo.
+**Perché**: richiesta dell'utente, per rendere leggibile la tabella a chi non conosce queste grandezze.
+**File**: modificato `report/report_progetto_meccatronica.md` (§6.2 e data di aggiornamento); modificato `report/diario_modifiche.md`.
+
+---
+
 ## 29/09/2026 — Spiegazioni da zero, fonti e verifica di k_ax
 
 **Cosa**
