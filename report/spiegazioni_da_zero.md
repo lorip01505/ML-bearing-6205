@@ -53,7 +53,7 @@
 |---|---|---|
 | 0 | Scelte di base | fatta |
 | 1 | Modello del sistema sano e sua verifica | fatta |
-| 2 | Guasto e dataset | fatta (resta la decisione A02) |
+| 2 | Guasto e dataset | fatta (decisione A02 chiusa il 06/10 con D39) |
 | 3 | Feature: numeri riassuntivi calcolati dai segnali | prossima |
 | 4 | Machine learning: classificazione + RUL | — |
 | 5 | Validazione, anche su dati CWRU veri; report finale | — |
@@ -451,7 +451,7 @@ Più veloce gira l'albero, più breve è il colpo.
 ### F.5 Le irregolarità: jitter e variabilità
 
 - **Jitter dell'1 %.** Le sfere slittano un po', quindi l'intervallo tra un colpo e l'altro varia leggermente. L'intervallo è 1/BPFO × (1 + 0,01·n), con n numero casuale gaussiano. Fonte: Randall & Antoni (2011) indicano 1–2 %; sul CWRU 130.mat si è misurato 1,4 %.
-- **Variabilità della forza: 13,7 %.** Ogni colpo è un po' più forte o più debole, con deviazione 13,7 %. È **misurata** sul CWRU 130.mat: si è preso l'inviluppo del segnale, un picco per colpo, e si è calcolato quanto variano (20,5 % in totale). Di questo 20,5 %, una parte è periodica a ogni giro (21,7 % di modulazione, non inclusa: decisione aperta A02) e il resto, **13,7 %**, è casuale.
+- **Variabilità della forza: 13,7 %.** Ogni colpo è un po' più forte o più debole, con deviazione 13,7 %. È **misurata** sul CWRU 130.mat: si è preso l'inviluppo del segnale, un picco per colpo, e si è calcolato quanto variano (20,5 % in totale). Di questo 20,5 %, una parte è periodica a ogni giro (21,7 % di modulazione, **non inclusa**: decisione A02 chiusa con D39, vedi upgrade U03) e il resto, **13,7 %**, è casuale.
 
 **Come nasce la tabella dei colpi** (`genera_impulsi_guasto.m`):
 1. il primo colpo arriva in un istante casuale entro il primo periodo;
@@ -721,7 +721,7 @@ L'rms cresce con la severità, con un'eccezione: **a 1500 rpm il difetto più gr
 
 1. **Il segnale simulato è più "a picchi" del reale** (kurtosis 17 contro 7,7), anche se l'rms è vicino. Da approfondire nel confronto finale (Fase 5).
 2. **Il rumore è bianco** (uguale a tutte le frequenze), mentre quello vero no. Miglioramento possibile: upgrade U02.
-3. **Modulazione a 1×** misurata sul CWRU (21,7 %) non inclusa: decisione aperta A02.
+3. **Modulazione a 1×** misurata sul CWRU (21,7 %) non inclusa: decisione A02 chiusa con D39. Nel modello manca la causa (qualcosa che gira con l'albero e cambia il carico sul difetto: il nostro sbilanciamento lo fa variare solo dello 0,2 %), e in teoria il difetto sull'anello esterno con carico fermo non è modulato: la modulazione a 1× è la firma del difetto sull'anello interno. Scheda `report/upgrade_futuri/U03_modulazione_1x.md`.
 4. **Il guasto non peggiora durante una prova.** Ogni prova è una **fotografia di 2 s** con il difetto di dimensione fissa. In 2 s un difetto reale non cresce in modo misurabile: la crescita di una scheggiatura richiede ore, giorni o settimane di funzionamento. Nella realtà però il difetto **cresce** con l'uso: la sfera che urta il bordo lo sgretola, il difetto si allarga e i colpi diventano più forti. Nel progetto:
    - le **diverse severità** rappresentano **momenti diversi della vita** del cuscinetto (0,11 mm → 0,53 mm);
    - per il **RUL** (Fase 4) queste fotografie andranno messe **in fila nel tempo**, secondo una **legge di crescita del difetto** (per esempio una crescita esponenziale, comune in letteratura), da scegliere con una fonte. Si ottiene una "storia" dal nuovo al guasto, su cui l'LSTM impara a prevedere quanto manca;
@@ -881,7 +881,7 @@ Esempio con le 9 sfere vere, una in fondo:
 
 **Perché i colpi non sono uguali.** Il velo di lubrificante, le piccole differenze tra le sfere, lo slittamento, il carico che oscilla, la campanellata precedente non ancora spenta: ogni passaggio avviene in condizioni un po' diverse.
 
-**Da dove viene il numero.** Il CWRU registra accelerazioni, non forze. Ma in un sistema lineare un colpo il doppio più forte produce una campanellata il doppio più alta: la dispersione delle **altezze delle campanellate** misura la dispersione delle **forze dei colpi**. Sul file CWRU 130.mat (buca 0,18 mm, 1094 colpi): filtro 1000–5500 Hz → inviluppo → altezza di ogni gobba → dispersione **20,5 %**. Di questa, una parte si ripete uguale a ogni giro dell'albero (21,7 % di modulazione, correlazione 0,72 con l'angolo dell'albero: non inclusa, decisione aperta A02); tolta questa, resta la parte casuale: **13,7 %**.
+**Da dove viene il numero.** Il CWRU registra accelerazioni, non forze. Ma in un sistema lineare un colpo il doppio più forte produce una campanellata il doppio più alta: la dispersione delle **altezze delle campanellate** misura la dispersione delle **forze dei colpi**. Sul file CWRU 130.mat (buca 0,18 mm, 1094 colpi): filtro 1000–5500 Hz → inviluppo → altezza di ogni gobba → dispersione **20,5 %**. Di questa, una parte si ripete uguale a ogni giro dell'albero (21,7 % di modulazione, correlazione 0,72 con l'angolo dell'albero: non inclusa, decisione A02 chiusa con D39 — upgrade U03); tolta questa, resta la parte casuale: **13,7 %**.
 
 **Verifica del metodo (29/09/2026).** Applicando lo stesso metodo al nostro segnale simulato (`lieve_sev033_1800rpm_run02.mat`), in cui le forze imposte ai 215 colpi hanno dispersione del 14,3 %, le altezze delle campanellate hanno dispersione **14,3 %** (14,4 % con il rumore). Il metodo "altezze → forze" funziona: ciò che si misura sulle campanellate è proprio la variabilità dei colpi.
 

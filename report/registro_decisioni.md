@@ -4,7 +4,7 @@ Ogni scelta tecnica del progetto, con le alternative considerate, il motivo e la
 
 **Regola**: ogni nuova scelta tecnica si aggiunge qui (nuovo ID, mai cancellare). Se una decisione viene cambiata, si segna *Superata da DNN* e si aggiunge la nuova.
 
-*Legenda dei documenti*: **R** = `report/report_progetto_meccatronica.md` · **S** = `report/documentazione/cuscinetto_SKF6205.md` · **N0/N1/N2** = `report/note_tecniche/fase0|fase1|fase2_note_tecniche.md` · **U01** = `report/upgrade_futuri/U01_albero_flessibile.md`
+*Legenda dei documenti*: **R** = `report/report_progetto_meccatronica.md` · **S** = `report/documentazione/cuscinetto_SKF6205.md` · **N0/N1/N2** = `report/note_tecniche/fase0|fase1|fase2_note_tecniche.md` · **U01–U03** = schede in `report/upgrade_futuri/`
 
 ---
 
@@ -77,10 +77,14 @@ Scelte discusse e approvate con l'utente il 27/09/2026. Principio: **legare il g
 
 **Fonti salvate nella cartella (29/09/2026)**: per D12 (smorzamento del cuscinetto, Friswell et al. 2010, pp. 182–185) la pagina della documentazione ROSS che riporta la regola, `report/documentazione/ROSS_BallBearingElement_Friswell_damping.html`; per D18 (ζ = 3 % dei giunti bullonati) il documento di T. Irvine, `report/documentazione/Irvine_2010_damping_bolted_welded_joints.pdf` (US NRC RG 1.61: 3 %; AS/NZS 1170.2: 5 %; prove sperimentali: 3,9 % medio). Elenco completo delle fonti: `report/spiegazioni_da_zero.md` §N.
 
+### Aggiunta del 06/10/2026
+
+| ID | Data | Decisione | Alternative considerate | Motivazione | Fonte / dettagli |
+|---|---|---|---|---|---|
+| D39 | 06/10 | **La modulazione periodica a 1× dell'ampiezza dei colpi NON è inclusa** (`m_1x = 0` in `params_guasto.m`): chiude la decisione aperta A02. Il valore misurato (21,7 %) e i modi per includerla restano documentati nell'upgrade **U03** | (b) includerla con `m_1x = 0,217`, il valore misurato sul CWRU 130.mat; (c) introdurre nel modello la causa fisica (carico radiale rotante / disallineamento) e tararla per ottenere ~21,7 % | Tre motivi. (1) **Nel modello manca la causa**: una modulazione a 1× viene da qualcosa che gira con l'albero e cambia il carico sul difetto (disallineamento, albero storto, carico rotante del banco); il nostro sbilanciamento G2.5 (D07) fa variare il carico solo dello **0,2 %**. Porre `m_1x = 0,217` sarebbe imporre un numero per somigliare al banco CWRU, cioè tarare sul risultato. (2) **Teoria**: la modulazione a 1× è la firma del difetto sull'anello **interno**, che ruotando attraversa la zona di carico; il difetto sull'anello **esterno** con carico stazionario resta fisso nella zona di carico e non è modulato. Il 21,7 % del CWRU è attribuibile a un difetto di montaggio del loro banco. (3) **Costo**: includerla imporrebbe di rigenerare le 180 prove, la pilota, le tabelle §8 e la figura, senza un guadagno difendibile. La modulazione sarà usata in **Fase 5** come prova di robustezza su prove extra (U03, opzione C), senza toccare il dataset principale | N2 §3, U03 |
+
 ## Decisioni aperte
 
-| ID | Argomento | Opzioni | Quando decidere |
-|---|---|---|---|
-| A02 | Modulazione periodica a 1× dell'ampiezza dei colpi, misurata sul CWRU 130.mat (21,7 %; causa probabile: carico rotante del banco CWRU, assente nel nostro modello) | (a) non inclusa (attuale: `m_1x = 0` in `params_guasto.m`); (b) inclusa con il valore misurato | Prima del confronto finale con il CWRU (Fase 5). Se inclusa, il dataset va rigenerato |
+Nessuna decisione aperta.
 
-**Chiuse**: A01 (supporto rigido o con massa) → chiusa il 27/09 con D16–D18.
+**Chiuse**: A01 (supporto rigido o con massa) → chiusa il 27/09 con D16–D18; A02 (modulazione a 1×) → chiusa il 06/10 con D39 (non inclusa; ripresa come upgrade U03).

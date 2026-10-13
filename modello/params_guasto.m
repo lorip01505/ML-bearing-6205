@@ -39,8 +39,12 @@ jitter_std = 0.01;
 % Distribuzione gaussiana, troncata a +-3 sigma.
 amp_std    = 0.137;
 amp_tronca = 3;
-% Modulazione periodica a 1x misurata sul CWRU (21,7 %): NON inclusa
-% (decisione aperta A02). Parametro previsto ma spento.
+% Modulazione periodica a 1x misurata sul CWRU (21,7 %): NON inclusa.
+% Decisione A02 chiusa il 06/10/2026 con D39: nel modello manca la causa
+% fisica (lo sbilanciamento G2.5 fa variare il carico solo dello 0,2 %) e il
+% difetto sull'anello esterno con carico stazionario non e' modulato a 1x.
+% Parametro previsto ma spento: per la prova di robustezza della Fase 5
+% (upgrade U03) si pone m_1x = 0.217 su prove extra, senza toccare il dataset.
 m_1x = 0;
 
 %% Forma dell'impulso (D28): semi-sinusoide, durata = w / v (D30)

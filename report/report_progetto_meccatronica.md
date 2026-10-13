@@ -1,7 +1,7 @@
 # Diagnostica predittiva di un cuscinetto a rotolamento mediante modello Simscape e Machine Learning
 
 *Report di progetto — AI/controlli in meccatronica*
-*Ultimo aggiornamento: 27/09/2026 — stato: Fase 2 completata (modello del guasto verificato, dataset di 180 prove generato)*
+*Ultimo aggiornamento: 06/10/2026 — stato: Fase 2 chiusa (modello del guasto verificato, dataset di 180 prove generato, nessuna decisione aperta)*
 
 > Documento di consegna, da mantenere "pulito". Tutte le scelte tecniche, con alternative e motivazioni, sono in `registro_decisioni.md`; lo storico delle modifiche è in `diario_modifiche.md`; i dettagli tecnici, i calcoli e i problemi incontrati sono in `note_tecniche/`; i miglioramenti valutati e rimandati sono in `upgrade_futuri/`.
 
@@ -167,7 +167,7 @@ Il livello assoluto del segnale sano è molto basso (≈ 10⁻⁵ m/s²), perch�
 
 ### 6.1 Modello del difetto sull'anello esterno
 
-Il difetto è un avvallamento di larghezza w sulla pista dell'anello esterno, a ore 6, cioè al centro della zona di carico, come i difetti "centrati" del CWRU. Ogni passaggio di una sfera sul difetto genera un colpo tra sfera e anello, alla frequenza BPFO = 3,5848·f_r. Il colpo è modellato come una **coppia di forze impulsive** uguali e opposte (forza interna al cuscinetto): verso il basso sul supporto A e verso l'alto sul perno A. Il modello `modello_guasto.slx` è generato da script a partire da quello sano, che resta invariato.
+Il difetto è un avvallamento di larghezza w sulla pista dell'anello esterno, a ore 6, cioè al centro della zona di carico, come i difetti "centrati" del CWRU. Ogni passaggio di una sfera sul difetto genera un colpo tra sfera e anello, alla frequenza BPFO = 3,5848·f_r. Il colpo è modellato come una **coppia di forze impulsive** uguali e opposte (forza interna al cuscinetto): verso il basso sul supporto A e verso l'alto sul perno A. 
 
 | Grandezza | Modello | Valore / fonte |
 |---|---|---|
@@ -184,6 +184,8 @@ L'area di un colpo cresce con s² (larghezza e ampiezza crescono entrambe con il
 
 ### 6.2 Verifica (prova pilota)
 
+serve a dimostrare che il modello del guasto funziona come deve prima di generare il dataset. Fa tre cose: prova che il modello fa quello che gli abbiamo detto, prova che il guasto si vede nel segnale, e lo confronta con dati reali.
+
 | Prova | rms con rumore [m/s²] | Kurtosis | SNR | Picco a BPFO nello spettro d'inviluppo |
 |---|---|---|---|---|
 | sano, 1800 rpm | 0,652 | 2,99 | — | assente (2,1× il fondo) |
@@ -191,10 +193,24 @@ L'area di un colpo cresce con s² (larghezza e ampiezza crescono entrambe con il
 | s = 0,33, 1800 rpm | 5,52 | 17,2 | 18,5 dB | 106× il fondo |
 | s = 1, 1800 rpm | 20,4 | 19,3 | 29,9 dB | 105× il fondo |
 
+**Legenda delle colonne**
+
+- **Prova**: caso simulato, con severità *s* e velocità di rotazione. "Sano" è il modello con s = 0.
+- **rms con rumore [m/s²]**: valore efficace dell'accelerazione misurata sul supporto A, cioè l'intensità media della vibrazione, con il rumore di misura già aggiunto.
+- **Kurtosis**: misura di quanto il segnale è "a picchi". Un segnale gaussiano (solo rumore) ha kurtosis 3; più i colpi del difetto emergono, più il valore sale.
+- **SNR**: rapporto segnale/rumore, 20·log₁₀(rms del segnale pulito / rms del rumore). Per s = 0,33 a 1800 rpm: 20·log₁₀(5,48/0,652) = 18,5 dB.
+- **Picco a BPFO nello spettro d'inviluppo**: si calcola l'inviluppo del segnale (che evidenzia i colpi) e se ne fa lo spettro. Se i colpi si ripetono con periodo 1/BPFO, compare un picco alla frequenza BPFO; "105× il fondo" significa che è 105 volte più alto del livello medio dello spettro attorno ad esso. Con picco a circa 2× il fondo il picco è assente.
+
 - L'impulso trasmesso al modello coincide con quello imposto (errore < 0,01 %), l'intervallo medio tra i colpi con 1/BPFO (errore < 0,02 %) e, nel sano, l'ampiezza a 1× con la teoria (+0,03 %).
 - **Confronto con dati reali**: per lo stesso difetto (0,18 mm a ore 6, 1800 rpm) il banco CWRU (130.mat) dà un rms di 6,56 m/s², il modello 5,52 m/s² (−16 %), senza nessuna taratura sui dati CWRU. La kurtosis del modello è più alta (17 contro 7,7): il segnale simulato è più impulsivo di quello reale.
 
 ![Prova pilota](figure/pilota_guasto_sev033_1800rpm.png)
+
+**Come leggere la figura.** I tre grafici mostrano lo stesso difetto (0,18 mm a ore 6, s = 0,33, 1800 rpm).
+
+- **In alto, segnale nel tempo (modello).** Accelerazione del supporto A in 50 ms, senza rumore (blu) e con rumore (grigio, quasi coperto dal blu). Ogni gruppo di oscillazioni è la risposta della struttura a un colpo del difetto: i gruppi sono distanziati di circa 9,3 ms, cioè 1/BPFO, e si smorzano tra un colpo e il successivo.
+- **Al centro, spettro d'inviluppo (modello).** Lo spettro d'inviluppo indica con quale frequenza si ripetono i colpi. Si ottiene in tre passi: (1) filtro passa-banda 1–5,5 kHz, che tiene la zona delle risonanze della struttura, dove i colpi si vedono meglio, ed elimina le componenti lente (come la rotazione a 1×); (2) calcolo dell'inviluppo con la trasformata di Hilbert, cioè della curva che segue l'ampiezza delle oscillazioni: ogni colpo diventa un singolo "gobbo" lento al posto di un'oscillazione veloce; (3) trasformata di Fourier dell'inviluppo. Un picco a una certa frequenza significa che i gobbi, cioè i colpi, si ripetono con quella frequenza. Un difetto sull'anello esterno dà picchi alla BPFO e ai suoi multipli (linee rosse tratteggiate); per gli altri difetti i picchi compaiono alle rispettive frequenze caratteristiche. Lo spettro normale del segnale non è adatto, perché mostra l'energia delle risonanze (2–3 kHz) ma non il ritmo di ripetizione dei colpi.
+- **In basso, spettro d'inviluppo del CWRU 130.mat.** Stesso calcolo sul segnale reale. I picchi alla BPFO e alle sue armoniche compaiono alle stesse frequenze e con altezze dello stesso ordine di grandezza (le unità dei due assi non sono confrontabili in valore assoluto). Il CWRU mostra in più picchi minori a bassa frequenza, tra cui uno a circa 30 Hz (velocità di rotazione, 1×), dovuti a modulazione a 1× e ad altre sorgenti della macchina reale che il modello non contiene (decisione A02, chiusa con D39: la modulazione non è inclusa, perché nel modello manca la causa fisica e il difetto sull'anello esterno con carico stazionario non è modulato; ripresa come upgrade U03): il fondo del modello è invece piatto, perché il rumore aggiunto è bianco.
 
 ### 6.3 Dataset
 
@@ -219,15 +235,16 @@ A 1500 rpm l'rms non cresce in modo monotono con la severità (s = 1 dà meno di
 |---|---|---|
 | 0 | Setup e scope: decisioni, toolbox, geometria del cuscinetto | ✔ completata (restano aperti i riferimenti CWRU e l'esempio MATLAB) |
 | 1 | Modello Simscape sano e baseline | ✔ modello completo e verificato (carico, rigidezza di Hertz, albero rigido, supporti con massa); baseline a 1500–3000 rpm; formato dei dati definito |
-| 2 | Guasto (impulsi a BPFO) e generazione del dataset | ✔ modello del guasto completo e verificato (prova pilota, confronto con il CWRU); dataset di 180 prove generato (resta aperta la decisione A02) |
+| 2 | Guasto (impulsi a BPFO) e generazione del dataset | ✔ completata: modello del guasto verificato (prova pilota, confronto con il CWRU); dataset di 180 prove generato; decisione A02 chiusa con D39 |
 | 3 | Estrazione delle feature nel tempo e in frequenza | da iniziare |
 | 4 | Modelli ML: classificazione + LSTM per il RUL | da iniziare |
 | 5 | Validazione su condizioni non viste e report finale | da iniziare |
 
 ## 8. Prossimi passi
 
-1. Fase 2: decidere se includere la modulazione a 1× osservata sul CWRU (A02; in caso affermativo il dataset va rigenerato).
-2. Fase 3: estrazione delle feature nel tempo e in frequenza (inviluppo) dai segnali del dataset.
+1. Fase 3: estrazione delle feature nel tempo e in frequenza (inviluppo) dai segnali del dataset.
+2. Fase 4: legge di crescita del difetto per costruire le sequenze del RUL.
+3. Fase 5: prove di robustezza, fra cui il set con modulazione a 1× previsto dall'upgrade U03.
 
 ---
 
