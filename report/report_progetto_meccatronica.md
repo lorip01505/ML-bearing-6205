@@ -1,7 +1,7 @@
 # Diagnostica predittiva di un cuscinetto a rotolamento mediante modello Simscape e Machine Learning
 
 *Report di progetto — AI/controlli in meccatronica*
-*Ultimo aggiornamento: 06/10/2026 — stato: Fase 2 chiusa (modello del guasto verificato, dataset di 180 prove generato, nessuna decisione aperta)*
+*Ultimo aggiornamento: 06/10/2026 — stato: Fase 3 in corso (tabella delle feature costruita e verificata, D40–D44)*
 
 > Documento di consegna, da mantenere "pulito". Tutte le scelte tecniche, con alternative e motivazioni, sono in `registro_decisioni.md`; lo storico delle modifiche è in `diario_modifiche.md`; i dettagli tecnici, i calcoli e i problemi incontrati sono in `note_tecniche/`; i miglioramenti valutati e rimandati sono in `upgrade_futuri/`.
 
@@ -229,22 +229,44 @@ Il dataset è stato generato senza errori (errore massimo sull'impulso trasmesso
 A 1500 rpm l'rms non cresce in modo monotono con la severità (s = 1 dà meno di s = 0,83). A bassa velocità il colpo del difetto più grande dura 363 µs, un tempo paragonabile al periodo delle risonanze della struttura (0,3–0,5 ms): pur avendo un'area maggiore, eccita meno i modi a 3,3–3,4 kHz, che dominano l'accelerazione del supporto (verifica con lo spettro della semi-sinusoide ai modi propri). Anche nei dati CWRU il difetto da 0,014" produce un segnale più debole di quello da 0,007". Per la classificazione della severità l'rms da solo non è quindi sufficiente.
 
 
-## 7. Struttura del progetto e stato di avanzamento
+## 7. Estrazione delle feature (Fase 3)
+
+Ogni prova del dataset (canale `acc_y_mis`, con rumore) è ridotta a una riga di 19 feature (D40), calcolate usando solo il segnale e la velocità di rotazione:
+
+| Gruppo | Feature |
+|---|---|
+| Nel tempo | rms, kurtosis, skewness, fattore di cresta, picco-picco |
+| Energia in banda (D43) | rms in 1–5,5 kHz; frazione della potenza in 1–2, 2–3, 3–4, 4–5,5 kHz |
+| Inviluppo (D41, D42) | ampiezza a 1×, 2×, 3× BPFO, assoluta e divisa per l'rms del segnale filtrato |
+| Picchi dell'inviluppo (D44) | larghezza media a metà altezza, intervallo medio, dispersione degli intervalli |
+| Condizione di funzionamento | velocità (rpm) |
+
+L'inviluppo è ottenuto con un filtro passa-banda Butterworth fisso 1–5,5 kHz a fase nulla, che contiene i modi del supporto, seguito dal modulo della trasformata di Hilbert. Le ampiezze a k·BPFO sono misurate alla frequenza esatta su un numero intero di periodi (D20). La tabella (180 × 24, con le etichette) è in `dati/feature/` nei formati `.mat` e `.csv`.
+
+**Verifiche.** Su segnali sintetici con risposta nota la catena restituisce i valori attesi (ampiezza di modulazione esatta; potenza del rumore bianco in banda entro lo 0,6 %; costante di decadimento del modo entro il 4 %). Sul dataset, l'ampiezza relativa dell'inviluppo a BPFO vale in media 0,011 sui sani e 0,92 sui guasti, con il guasto più debole 21 volte sopra il sano più alto; la stessa misura a BPFI e BSF resta al livello del rumore. L'ampiezza assoluta a BPFO cresce con la severità a 1800, 2000 e 3000 rpm. La dispersione misurata degli intervalli fra i colpi (1,03 %) coincide con il jitter del modello (1,00 %).
+
+**Dati reali.** La stessa catena applicata al CWRU individua BPFO come riga principale dell'inviluppo nei file 130 (0,007") e 234 (0,021"), ma con un'ampiezza relativa circa dieci volte inferiore a quella del modello: nel segnale reale la banda contiene, oltre ai colpi, altri contributi del banco. Il file 197 (0,014") non mostra BPFO.
+
+![Feature](figure/fase3_scatter_feature.png)
+
+Sani e guasti sono separati da più di un ordine di grandezza. Lieve e grave sono separabili combinando l'ampiezza assoluta a BPFO con la frazione di energia in 3–4 kHz, che diminuisce nei casi gravi a bassa velocità, dove l'rms e l'ampiezza a BPFO non crescono in modo monotono con la severità (§6.3). Una scelta adattiva della banda dell'inviluppo (kurtogramma) è stata valutata e rimandata (upgrade U04).
+
+## 8. Struttura del progetto e stato di avanzamento
 
 | Fase | Contenuto | Stato |
 |---|---|---|
 | 0 | Setup e scope: decisioni, toolbox, geometria del cuscinetto | ✔ completata (restano aperti i riferimenti CWRU e l'esempio MATLAB) |
 | 1 | Modello Simscape sano e baseline | ✔ modello completo e verificato (carico, rigidezza di Hertz, albero rigido, supporti con massa); baseline a 1500–3000 rpm; formato dei dati definito |
 | 2 | Guasto (impulsi a BPFO) e generazione del dataset | ✔ completata: modello del guasto verificato (prova pilota, confronto con il CWRU); dataset di 180 prove generato; decisione A02 chiusa con D39 |
-| 3 | Estrazione delle feature nel tempo e in frequenza | da iniziare |
+| 3 | Estrazione delle feature nel tempo e in frequenza | in corso: tabella di 19 feature costruita e verificata (D40–D44); da consegnare per la Fase 4 |
 | 4 | Modelli ML: classificazione + LSTM per il RUL | da iniziare |
 | 5 | Validazione su condizioni non viste e report finale | da iniziare |
 
-## 8. Prossimi passi
+## 9. Prossimi passi
 
-1. Fase 3: estrazione delle feature nel tempo e in frequenza (inviluppo) dai segnali del dataset.
+1. Fase 4: classificazione sano/lieve/grave sulla tabella delle feature, con validazione per velocità non vista (*leave-one-speed-out*).
 2. Fase 4: legge di crescita del difetto per costruire le sequenze del RUL.
-3. Fase 5: prove di robustezza, fra cui il set con modulazione a 1× previsto dall'upgrade U03.
+3. Fase 5: prove di robustezza, fra cui il set con modulazione a 1× (U03) e la banda dell'inviluppo adattiva (U04).
 
 ---
 
@@ -254,8 +276,8 @@ A 1500 rpm l'rms non cresce in modo monotono con la severità (s = 1 dà meno di
 |---|---|
 | `setup_progetto.m` | Da lanciare all'inizio di ogni sessione MATLAB (imposta il path e la cache) |
 | `modello/` | `modello_sano.slx`, `params_modello_sano.m` (parametri), `build_modello_sano.m` (ricostruisce il modello); `modello_guasto.slx`, `params_guasto.m`, `build_modello_guasto.m` (modello con guasto) |
-| `script/` | `bearing_params.m` (frequenze di guasto), `rigidezza_hertz_6205.m` (rigidezza del cuscinetto), `verifica_albero_rigido.m` (verifica FE), `run_baseline_sano.m` (simulazione e salvataggio della baseline), `run_baseline_tutte_velocita.m` (baseline a tutte le velocità e riepilogo), `salva_prova.m` (salvataggio nel formato dati standard), `genera_impulsi_guasto.m` (treno di impulsi del guasto), `simula_prova_guasto.m` (una prova con guasto), `prova_pilota_guasto.m` (verifica del modello con guasto), `genera_dataset.m` e `crea_indice_dataset.m` (dataset) |
-| `dati/` | File `.mat` generati: frequenze, baseline, `cwru/` (file del dataset CWRU usati come riferimento), `pilota/` (prova pilota), `dataset/` (dataset della Fase 2 con `dataset_indice.csv`) |
+| `script/` | `bearing_params.m` (frequenze di guasto), `rigidezza_hertz_6205.m` (rigidezza del cuscinetto), `verifica_albero_rigido.m` (verifica FE), `run_baseline_sano.m` (simulazione e salvataggio della baseline), `run_baseline_tutte_velocita.m` (baseline a tutte le velocità e riepilogo), `salva_prova.m` (salvataggio nel formato dati standard), `genera_impulsi_guasto.m` (treno di impulsi del guasto), `simula_prova_guasto.m` (una prova con guasto), `prova_pilota_guasto.m` (verifica del modello con guasto), `genera_dataset.m` e `crea_indice_dataset.m` (dataset), `estrai_feature.m`, `costruisci_tabella_feature.m` e `verifica_feature.m` (feature, con i parametri in `modello/params_feature.m`) |
+| `dati/` | File `.mat` generati: frequenze, baseline, `cwru/` (file del dataset CWRU usati come riferimento), `pilota/` (prova pilota), `dataset/` (dataset della Fase 2 con `dataset_indice.csv`), `feature/` (tabella delle feature della Fase 3) |
 | `report/` | Questo report, `registro_decisioni.md` (tutte le scelte tecniche), `diario_modifiche.md` (storico), `guida_modello_sano.md` (spiegazione da zero del modello sano), `spiegazioni_da_zero.md` (tutto il progetto spiegato con i calcoli, per chi parte da zero), `note_tecniche/`, `documentazione/` (scheda del 6205, catalogo e scheda SKF, pagina CWRU), `upgrade_futuri/` (miglioramenti rimandati), `figure/` |
 | `planning/` | Piani operativi delle fasi 0–5 |
 | `_archivio/` | Versioni superate (es. `versione_sana.slx`) |

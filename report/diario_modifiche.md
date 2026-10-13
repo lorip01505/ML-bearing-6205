@@ -6,6 +6,65 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 13/10/2026 — Commenti estesi negli script delle feature
+
+**Cosa**
+- Commenti molto più dettagliati in `script/estrai_feature.m`, `modello/params_feature.m` e `script/costruisci_tabella_feature.m`: idea fisica di ogni gruppo di feature, perché l'inviluppo, perché la frequenza esatta invece del massimo della FFT, formula dell'interpolazione parabolica, significato e valori tipici di ogni feature, formule di BPFO/BPFI/BSF. **Nessuna modifica al codice.**
+- Verifica: tabella rigenerata identica a quella precedente (differenza massima 0, stesse colonne e righe).
+
+**Perché**
+Richiesta dell'utente, per capire meglio la catena di estrazione.
+
+**File**
+- Modificati: i tre script sopra. Versioni precedenti e tabella di confronto in `_archivio/fase3_prima_dei_commenti_20261013/`.
+
+---
+
+## 13/10/2026 — Confronto con l'estrazione delle feature del collega
+
+**Cosa**
+- Codice del collega salvato (calcoli invariati) in `script/confronto_feature/feature_collega.m` ed eseguito sulle 180 prove; tabella in `dati/feature/feature_collega_confronto.mat`.
+- Verifiche: inviluppo a BPFO separa sani/guasti come la nostra catena (rapporto 21); `amp_1x` è solo rumore (0,007 m/s² atteso, 1× teorico 100–1600 volte sotto); manca un'ampiezza assoluta per la severità; percorso del dataset sbagliato se lo script sta in `script/`.
+- Prova indicativa con bagged trees, *leave-one-speed-out*, 10 inizializzazioni: 1500 rpm 100 % contro 96,7 %; 3000 rpm 95,6 % contro 89,3 % (nostra contro collega).
+- Dettagli e proposte: note tecniche Fase 3 §10.
+
+**Perché**
+Richiesta dell'utente: capire quale delle due estrazioni è migliore e cosa migliorare.
+
+**File**
+- Nuovi: `script/confronto_feature/feature_collega.m`, `dati/feature/feature_collega_confronto.mat`.
+- Modificati: `report/note_tecniche/fase3_note_tecniche.md` (§10), questo diario.
+
+**Aperti**
+- Decidere con il collega quale tabella usare in Fase 4 e se adottare la ricerca del picco in finestra (variante per i dati reali).
+
+---
+
+## 06/10/2026 — Fase 3 avviata: estrazione delle feature, tabella e verifiche
+
+**Cosa**
+- Decisioni **D40–D44** (concordate con l'utente): cinque gruppi di feature (19 colonne), banda dell'inviluppo fissa 1–5,5 kHz, armoniche 1×–3× BPFO, frazioni di energia in 4 sottobande, statistiche dei picchi dell'inviluppo con dispersione robusta.
+- Nuovi `modello/params_feature.m`, `script/estrai_feature.m`, `script/costruisci_tabella_feature.m`, `script/verifica_feature.m`.
+- Tabella **`dati/feature/feature_tabella.mat` / `.csv`**: 180 × 24, classi 60/60/60, nessun valore mancante, ~10–15 s di calcolo.
+- Verifiche superate: segnali sintetici (ampiezza a BPFO esatta, potenza in banda del rumore bianco entro lo 0,6 %, decadimento del modo +4 %); il guasto più debole sta 21× sopra il sano più alto; controlli BPFI/BSF al livello del rumore; ampiezza a BPFO monotona con la severità a 1800/2000/3000 rpm (non a 1500, come l'rms: fisica nota); dispersione degli intervalli 0,0103 contro 0,0100 vero.
+- Stessa catena sul CWRU: BPFO è la riga più forte dell'inviluppo nel 130 e nel 234; ampiezza relativa ~10× più bassa che nel modello; 197.mat senza BPFO.
+- Figura `report/figure/fase3_scatter_feature.png`: sani/guasti separati; lieve/grave separabili con ampiezza assoluta a BPFO e frazione di energia in 3–4 kHz.
+- Upgrade **U04** (banda adattiva con il kurtogramma), su richiesta dell'utente.
+
+**Perché**
+Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è l'input della Fase 4.
+
+**File**
+- Nuovi: `modello/params_feature.m`, `script/estrai_feature.m`, `script/costruisci_tabella_feature.m`, `script/verifica_feature.m`, `dati/feature/` (tabella, log), `report/figure/fase3_scatter_feature.png`, `report/note_tecniche/fase3_note_tecniche.md`, `report/upgrade_futuri/U04_banda_inviluppo_adattiva.md`.
+- Modificati: `report/registro_decisioni.md`, `report/upgrade_futuri/README.md`, `planning/fase3_estrazione_feature.md`, `report/report_progetto_meccatronica.md` (§7 nuovo, rinumerati §8–9), `report/spiegazioni_da_zero.md` (sezione P), `STATO_PROGETTO.md`.
+
+**Aperti**
+- Consegna della tabella al collega; revisione dell'utente.
+- (Opzionale) confronto con il Diagnostic Feature Designer.
+- Da verificare nella letteratura (Smith & Randall 2015) se CWRU 197.mat è noto come poco diagnosticabile.
+
+---
+
 ## 06/10/2026 — Guida al dataset per la Fase 3 e documento di passaggio
 
 **Cosa**

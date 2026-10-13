@@ -23,6 +23,7 @@
 - M. Glossario
 - N. Fonti e dove si trovano
 - O. Domande e risposte (acc_x/acc_y, vibrazione, §5 e §6 passo passo, modi propri, Q_max, kurtosis/SNR/inviluppo, variabilità dei colpi)
+- P. Le feature (Fase 3): da 40 000 numeri a 19
 
 ---
 
@@ -886,3 +887,24 @@ Esempio con le 9 sfere vere, una in fondo:
 **Verifica del metodo (29/09/2026).** Applicando lo stesso metodo al nostro segnale simulato (`lieve_sev033_1800rpm_run02.mat`), in cui le forze imposte ai 215 colpi hanno dispersione del 14,3 %, le altezze delle campanellate hanno dispersione **14,3 %** (14,4 % con il rumore). Il metodo "altezze → forze" funziona: ciò che si misura sulle campanellate è proprio la variabilità dei colpi.
 
 **Cosa sappiamo e cosa no.** Dai dati sappiamo **quanto sono irregolari** i colpi di un cuscinetto vero (13,7 % casuale), non la loro forza assoluta: 73 N per s = 1 è la scala scelta per il colpo medio (D31), e un colpo dinamico può superare il carico statico della sfera. Il 13,7 % è un limite superiore (comprende ~3 % di rumore) e viene da un solo file CWRU.
+
+---
+
+## P. Le feature (Fase 3): da 40 000 numeri a 19
+
+**Perché servono.** Una prova sono 40 000 valori di accelerazione (2 s a 20 kHz). Un classificatore classico non sa cosa farne: gli servono pochi numeri che riassumano lo stato del cuscinetto. Ogni prova diventa così una riga con 19 numeri, le **feature**. La tabella con le 180 righe è in `dati/feature/feature_tabella.csv`.
+
+**Le cinque famiglie, in parole semplici.**
+1. **Quanto vibra e quanto è "a colpi"** (rms, kurtosis, fattore di cresta…): le statistiche del segnale grezzo. Facili da calcolare, ma l'rms a 1500 rpm non ordina la severità (§I) e la kurtosis cambia molto con la velocità.
+2. **Dove sta l'energia** (frazioni in 1–2, 2–3, 3–4, 4–5,5 kHz): ogni colpo fa "suonare" i modi del supporto. Un colpo lungo (difetto grande a bassa velocità) suona meno i modi alti a 3,3 kHz, quindi l'energia si sposta: la frazione in 3–4 kHz scende da 0,68 (s = 0,33) a 0,36 (s = 1) a 1500 rpm. È lo stesso fenomeno che "inganna" l'rms, ma qui diventa un'informazione.
+3. **Il ritmo dei colpi** (inviluppo a 1×, 2×, 3× BPFO): si tiene solo la banda in cui suonano i modi (1–5,5 kHz), se ne prende il contorno (inviluppo, con la trasformata di Hilbert) e si misura quanto questo contorno pulsa alla frequenza BPFO. Sui sani vale circa 0,011, sui guasti circa 0,9: la feature più diagnostica.
+4. **La forma e la regolarità dei colpi** (larghezza dei picchi dell'inviluppo, dispersione degli intervalli): sui guasti gli intervalli variano dell'1,03 %, e il jitter messo nel modello è l'1,00 %. La feature "ritrova" un parametro del modello senza conoscerlo: buona prova che misura la cosa giusta.
+5. **La velocità**, perché quasi tutto il resto dipende da lei.
+
+**Perché due versioni dell'ampiezza a BPFO.** Quella *relativa* (divisa per l'rms del segnale filtrato) risponde alla domanda "c'è un guasto?": vale circa 0,9 per qualunque guasto. Quella *assoluta* (m/s²) risponde a "quanto è grave?": a 3000 rpm cresce da 1,5 a 25,8 m/s² passando da s = 0,2 a s = 1.
+
+**Come si sa che sono giuste.** Prima di usarle sul dataset le feature sono state provate su segnali inventati di cui si conosce la risposta (una sinusoide modulata del 50 % deve dare esattamente 0,5, e dà 0,5000). Poi sul dataset: la stessa misura fatta alle frequenze di **altri** difetti (anello interno, sfera), che nel modello non esistono, deve dare rumore, e lo dà. Dettagli: note tecniche Fase 3 §4.
+
+**Il confronto con il cuscinetto vero.** Applicata ai file CWRU, la stessa catena trova BPFO come pulsazione principale nei file 130 e 234, ma con un'ampiezza relativa circa dieci volte più bassa: il nostro modello produce un guasto "più pulito" del reale, perché contiene quasi solo i colpi, mentre il banco vero ha anche altre sorgenti di vibrazione. È coerente con la kurtosis più alta del modello vista in Fase 2, ed è un limite da dichiarare all'esame.
+
+**La banda fissa e il kurtogramma.** La banda 1–5,5 kHz è stata scelta guardando i modi del *nostro* modello. Su una macchina vera le risonanze non si conoscono in anticipo: si cerca la banda in cui il segnale è più "a colpi" con il **kurtogramma** (Antoni 2006). Non l'abbiamo adottato adesso perché sul nostro dataset la banda fissa funziona già benissimo e mantiene le feature confrontabili fra le prove; è documentato come upgrade U04.

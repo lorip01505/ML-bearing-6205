@@ -15,6 +15,21 @@ Progetto di meccatronica: modello Simscape Multibody di un sistema rotante con c
 | `report/` | Report di consegna, registro delle decisioni, diario delle modifiche, note tecniche, figure |
 | `planning/` | Piani delle fasi 0-5 |
 
+## Requisiti
+
+MATLAB R2025b con questi prodotti:
+
+| Prodotto | A cosa serve |
+|---|---|
+| Simulink | Esecuzione dei modelli `.slx` e script `build_*.m` |
+| Simscape e Simscape Multibody | Modello fisico (albero, cuscinetti, supporti): servono solo per ri-simulare o modificare il modello, non per usare il dataset |
+| Signal Processing Toolbox | Filtri, inviluppo (`hilbert`), kurtogramma, estrazione delle feature |
+| Statistics and Machine Learning Toolbox | Statistiche delle feature e classificazione (fase 4) |
+| Deep Learning Toolbox | Rete LSTM per il RUL (fase 4, non ancora usata) |
+| Predictive Maintenance Toolbox | Facoltativo: confronto con il Diagnostic Feature Designer |
+
+Simscape e Simscape Multibody servono solo a chi ricostruisce o modifica il modello: per lavorare sul dataset e sulle feature non servono. Il comando `ver` mostra cosa e' installato.
+
 ## Come partire
 
 1. Clonare il repository.

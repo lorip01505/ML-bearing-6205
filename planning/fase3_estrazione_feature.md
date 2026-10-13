@@ -34,9 +34,11 @@ Questa tabella e' l'input diretto della Fase 4 (modello ML).
 
 ## Checklist di chiusura Fase 3
 
-- [ ] Feature nel dominio del tempo calcolate per tutti i segnali
-- [ ] Feature nel dominio della frequenza calcolate (incluse ampiezze a BPFO/BPFI)
-- [ ] Feature tempo-frequenza calcolate, se necessario
+- [x] Feature nel dominio del tempo calcolate per tutti i segnali (06/10/2026)
+- [x] Feature nel dominio della frequenza calcolate (inviluppo a 1-3x BPFO, bande di energia; BPFI/BSF usate come controlli, D40) (06/10/2026)
+- [x] Feature tempo-frequenza: non necessarie, la velocita' e' costante in ogni prova (statistiche dei picchi dell'inviluppo al loro posto, D44)
 - [ ] (Opzionale) Diagnostic Feature Designer usata per validare le feature scelte
-- [ ] Tabella feature finale costruita e salvata (es. `.mat` o `.csv`)
-- [ ] Prima analisi visiva fatta (es. scatter plot di 2 feature colorate per severita')
+- [x] Tabella feature finale costruita e salvata: `dati/feature/feature_tabella.mat` e `.csv`, 180 x 24 (06/10/2026)
+- [x] Prima analisi visiva fatta: `report/figure/fase3_scatter_feature.png` (06/10/2026)
+- [x] Verifiche: segnali sintetici, sani/guasti, controlli BPFI/BSF, monotonia, jitter, CWRU (`script/verifica_feature.m`, note tecniche Fase 3 §4)
+- [ ] Consegna della tabella al collega e revisione dell'utente

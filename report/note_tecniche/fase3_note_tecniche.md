@@ -135,3 +135,34 @@ Con `kurtogram(x, Fs, 6)` (Signal Processing Toolbox), la banda di massima kurto
 - W.A. Smith, R.B. Randall, *Rolling element bearing diagnostics using the Case Western Reserve University data: A benchmark study*, MSSP 64–65 (2015) 100–131: analisi sistematica dei file CWRU (da consultare per 197.mat).
 - P.J. Rousseeuw, C. Croux, *Alternatives to the median absolute deviation*, J. Am. Stat. Assoc. 88 (1993) 1273–1283: MAD e fattore 1,4826.
 - J.O. Smith, *Spectral Audio Signal Processing*, cap. "Quadratic interpolation of spectral peaks": interpolazione parabolica di un massimo campionato.
+
+## 10. Confronto con l'estrazione del collega (13/10/2026)
+
+Il collega ha scritto un'estrazione indipendente (copiata senza modifiche ai calcoli in `script/confronto_feature/feature_collega.m`; tabella in `dati/feature/feature_collega_confronto.mat`). Feature: rms, kurtosis, skewness, crest, picco-picco, `amp_1x` (spettro grezzo con finestra di Hann), e il rapporto picco/fondo dell'inviluppo a 1×–5× BPFO: banda 1,5–5 kHz, massimo dello spettro d'inviluppo entro ±3 % da k·BPFO diviso per la mediana dello spettro fra 10 e 600 Hz. Target anche come regressione sulla severity.
+
+**Verifiche fatte sulle sue feature.**
+- Inviluppo a BPFO: sani 1,98 in media (massimo 3,1), guasti 94,5 (minimo 66,7) → rapporto **21**, uguale alla catena D41–D42. Sui sani vale ~2 e non ~1 perché si prende il massimo fra decine di bin di rumore: è un effetto atteso, non un errore.
+- Come le nostre `_rel`, il rapporto **non cresce con la severità** (74–117 per tutti i guasti): manca un'ampiezza assoluta dell'inviluppo.
+- `amp_1x` è **solo rumore**: vale 0,004–0,011 m/s² in tutte le prove, sane o guaste. Rumore atteso in un bin con finestra di Hann: 2σ·√(1,5/N)·√π/2 = 0,0071 m/s². L'1× teorico dello sbilanciamento G2.5 è 4·10⁻⁶–7·10⁻⁵ m/s² (formula della Fase 1), cioè 100–1600 volte sotto.
+- Filtro in forma `[b,a]` invece che `sos`: differenza 0,07 % dell'rms, trascurabile a quest'ordine.
+- Percorsi: `fullfile(root,'..','dati','dataset')` con `root` = cartella del progetto (script in `script/`) punta fuori dal progetto (cartella inesistente); la cartella di uscita `dataset_features` non viene creata. BPFO è letta da `info` (non applicabile a dati senza `info`, come il CWRU); se manca `acc_y_mis` ripiega in silenzio su `acc_y` (senza rumore, trappola n. 4).
+
+**Prova con un classificatore** (indicativa, non è la Fase 4). Bagged trees (100 alberi), split *leave-one-speed-out*, 10 inizializzazioni; stessa procedura per le due tabelle (entrambe con `rpm`):
+
+| Velocità di test | Tabella D40–D44 | Tabella del collega |
+|---|---|---|
+| 1500 rpm | 100 % (100–100) | 96,7 % (93,3–100) |
+| 3000 rpm | 95,6 % (88,9–100) | 89,3 % (88,9–91,1) |
+| 1800, 2000 rpm (una inizializzazione) | 100 % | 100 % / 100 % |
+
+Regressione della severity (bagged trees, una inizializzazione), RMSE medio sulle 4 velocità: 0,085 contro 0,096. LDA: 91 % contro 94 % (le nostre frazioni di banda e le versioni assolute/relative sono correlate fra loro, cosa che penalizza un modello lineare). Gli errori sono sempre gravi classificati come lievi alla velocità mai vista. Le feature più importanti: collega rms, picco-picco, kurtosis; nostra rms, rms in banda, `frac_2_3k`, `env_bpfo_1x`. Un'esecuzione singola non basta: riordinando solo le righe l'accuratezza a 3000 rpm passava da 97,8 % a 88,9 % (45 prove di test: un errore = 2,2 punti).
+
+**Cosa prendere dalla sua versione.**
+1. **Ricerca del picco in una finestra** (±3 %) invece della frequenza esatta: su una macchina vera la velocità non è nota esattamente e c'è slittamento; è più robusta. Da valutare come variante in Fase 5 (dati reali).
+2. **Rapporto picco/fondo** (mediana dello spettro): normalizzazione standard e interpretabile come SNR.
+3. **Regressione sulla severity** accanto alla classificazione.
+4. Armoniche 4× e 5×: aggiunte alla nostra tabella non cambiano i risultati (stesse accuratezze, RMSE 0,084).
+
+**Cosa correggere nella sua versione** (se si tiene): togliere `amp_1x`; aggiungere l'ampiezza assoluta a BPFO e le frazioni di energia in banda; BPFO da `k_BPFO·rpm/60`; errore esplicito se manca `acc_y_mis`; percorsi dalla root e `mkdir` dell'uscita.
+
+**Cosa migliorare in entrambe** (Fase 4): gli errori stanno alla velocità fuori dall'intervallo di addestramento, perché alberi e soglie non estrapolano. Servono feature meno dipendenti dalla velocità (per esempio ampiezze divise per una legge in funzione di rpm da ricavare dai dati, rapporti fra feature) e la verifica dell'effetto con lo stesso protocollo a più inizializzazioni.
