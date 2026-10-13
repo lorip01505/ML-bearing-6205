@@ -11,12 +11,12 @@
 % mfilename('fullpath') = .../script/costruisci_tabella_feature
 % due fileparts risalgono a .../progetto diagnostica+AI
 root = fileparts(fileparts(mfilename('fullpath')));
-dir_in  = fullfile(root,'dati','dataset');
-dir_out = fullfile(root,'dati','feature');  if ~exist(dir_out,'dir'), mkdir(dir_out); end
+dir_in  = fullfile(root,'dati',['dataset']);
+dir_out = fullfile(root,'dati','dataset_features');  if ~exist(dir_out,'dir'), mkdir(dir_out); end
 flog = fullfile(dir_out,'feature_log.txt');
 
 %% Parametri e lista dei file
-params_feature;                          % crea la struttura PF
+params_feature;                         % crea la struttura PF
 L = dir(fullfile(dir_in,'*.mat'));       % le 180 prove (dataset_indice.csv non e' .mat)
 fid = fopen(flog,'w');
 fprintf(fid,'Estrazione feature - %s - %d file\n', string(datetime('now')), numel(L));
