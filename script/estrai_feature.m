@@ -74,8 +74,23 @@ F.rms_banda_inv = sqrt(P_tot);
 % lungo (fino a 363 us) che eccita poco i modi alti (3,3 kHz), quindi
 % l'energia si sposta verso il basso (frac_3_4k scende da 0,68 a 0,36 a
 % 1500 rpm passando da s = 0,33 a s = 1).
+% Le frazioni si calcolano da UN SOLO spettro di potenza (periodogramma con
+% finestra di Hamming, la stessa che usa bandpower) e con bande che NON si
+% sovrappongono: ogni riga dello spettro sta in una sola banda, [f1, f2)
+% aperta a destra, l'ultima chiusa a 5,5 kHz. Cosi' le frazioni sommano
+% esattamente a 1. (Fino al 13/10/2026 si usava bandpower banda per banda:
+% le righe a 2, 3 e 4 kHz erano contate due volte e la somma arrivava a
+% 1,0007 in media, 1,0038 al massimo. Trovato dal controllo di
+% esporta_ml_ready.m.)
+[pxx, fp] = periodogram(x, hamming(N), N, Fs);
+in_tot = fp >= PF.banda_inv(1) & fp <= PF.banda_inv(2);
 for b = 1:size(PF.bande,1)
-    F.(PF.nomi_bande{b}) = bandpower(x, Fs, PF.bande(b,:))/P_tot;
+    if b < size(PF.bande,1)
+        in_b = fp >= PF.bande(b,1) & fp <  PF.bande(b,2);
+    else
+        in_b = fp >= PF.bande(b,1) & fp <= PF.bande(b,2);
+    end
+    F.(PF.nomi_bande{b}) = sum(pxx(in_b))/sum(pxx(in_tot));
 end
 
 %% 3) Inviluppo (D41): passa-banda -> Hilbert -> modulo

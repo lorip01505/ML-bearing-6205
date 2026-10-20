@@ -1,7 +1,7 @@
 # Diagnostica predittiva di un cuscinetto a rotolamento mediante modello Simscape e Machine Learning
 
 *Report di progetto — AI/controlli in meccatronica*
-*Ultimo aggiornamento: 06/10/2026 — stato: Fase 3 in corso (tabella delle feature costruita e verificata, D40–D44)*
+*Ultimo aggiornamento: 20/10/2026 — stato: Fase 4 in corso (dataset ampliato a 480 prove, D50–D51; ML in Python, D49)*
 
 > Documento di consegna, da mantenere "pulito". Tutte le scelte tecniche, con alternative e motivazioni, sono in `registro_decisioni.md`; lo storico delle modifiche è in `diario_modifiche.md`; i dettagli tecnici, i calcoli e i problemi incontrati sono in `note_tecniche/`; i miglioramenti valutati e rimandati sono in `upgrade_futuri/`.
 
@@ -214,17 +214,30 @@ serve a dimostrare che il modello del guasto funziona come deve prima di generar
 
 ### 6.3 Dataset
 
+Il dataset (versione `dati-v2`, D35, D50, D51) è diviso in tre gruppi, salvati in cartelle separate: uno per l'allenamento e due usati solo per la verifica finale.
+
+**Gruppo principale** (allenamento e validazione, `dati/dataset/`, 280 prove), velocità 1500, 1800, 2000, 3000 rpm:
+
 | Classe | severity | Prove |
 |---|---|---|
 | sano | 0 | 60 (4 velocità × 15 realizzazioni del rumore) |
-| lieve | 0,2 · 0,33 · 0,5 | 60 (3 × 4 velocità × 5 ripetizioni) |
-| grave | 0,67 · 0,83 · 1 | 60 (3 × 4 velocità × 5 ripetizioni) |
+| lieve | 0,1 · 0,2 · 0,33 · 0,4 · 0,5 | 100 (5 livelli × 4 velocità × 5 ripetizioni) |
+| grave | 0,6 · 0,67 · 0,75 · 0,83 · 0,9 · 1 | 120 (6 livelli × 4 velocità × 5 ripetizioni) |
 
-Velocità 1500, 1800, 2000, 3000 rpm. Le ripetizioni con guasto differiscono per istanti e ampiezze dei colpi e per il rumore; ogni prova è riproducibile dal seed salvato nel file. Ogni prova è salvata nel formato di §4.4 in `dati/dataset/`, con l'indice `dataset_indice.csv`.
+**Gruppi di verifica**, mai usati per l'addestramento:
 
-Il dataset è stato generato senza errori (errore massimo sull'impulso trasmesso 0,016 %). L'rms del segnale misurato va da 0,65 m/s² (sano) a 1,9–2,4 m/s² (s = 0,2) e fino a 30 m/s² (s = 1 a 3000 rpm); la kurtosis va da 3,0 (sano) a 9–23 (guasto).
+| Gruppo | Contenuto | Prove | Cosa verifica |
+|---|---|---|---|
+| `dati/dataset_test_severita/` | s = 0,27 e 0,79 alle 4 velocità del principale × 5 ripetizioni | 40 | la stima di severità mai viste (fra un livello e l'altro dell'allenamento) |
+| `dati/dataset_test_velocita/` | tutti i 13 livelli a 2500 e 4000 rpm × 5 ripetizioni, più 15 sani per velocità | 160 | la generalizzazione a una velocità interna (2500 rpm) ed esterna (4000 rpm) all'intervallo di allenamento |
+
+Le ripetizioni con guasto differiscono per istanti e ampiezze dei colpi e per il rumore; ogni prova è riproducibile dal seed salvato nel file. Ogni prova è salvata nel formato di §4.4, con un indice `dataset_indice.csv` per cartella.
+
+Le 480 prove sono state generate senza errori (errore massimo sull'impulso trasmesso 0,14 %). Per i colpi più corti (s = 0,1 a 4000 rpm, 13,6 µs) il passo del solutore è stato verificato contro un passo cinque volte più fine: le feature cambiano al massimo dello 0,08 %. L'rms del segnale misurato va da 0,65 m/s² (sano) a 0,76–0,91 m/s² (s = 0,1) e fino a 31 m/s² (s = 1 a 4000 rpm); la kurtosis va da 3,0 (sano) a 5–23 (guasto). Con s = 0,1 il segnale del guasto è più debole del rumore di misura (−3/−4 dB a 3000–4000 rpm): l'area di ogni colpo cresce come s², perché con la larghezza del difetto crescono sia la forza sia la durata.
 
 ![rms del dataset](figure/dataset_rms_severita.png)
+
+*La figura si riferisce alla prima versione del dataset (sei livelli di severità, 180 prove).*
 
 A 1500 rpm l'rms non cresce in modo monotono con la severità (s = 1 dà meno di s = 0,83). A bassa velocità il colpo del difetto più grande dura 363 µs, un tempo paragonabile al periodo delle risonanze della struttura (0,3–0,5 ms): pur avendo un'area maggiore, eccita meno i modi a 3,3–3,4 kHz, che dominano l'accelerazione del supporto (verifica con lo spettro della semi-sinusoide ai modi propri). Anche nei dati CWRU il difetto da 0,014" produce un segnale più debole di quello da 0,007". Per la classificazione della severità l'rms da solo non è quindi sufficiente.
 
@@ -241,9 +254,9 @@ Ogni prova del dataset (canale `acc_y_mis`, con rumore) è ridotta a una riga di
 | Picchi dell'inviluppo (D44) | larghezza media a metà altezza, intervallo medio, dispersione degli intervalli |
 | Condizione di funzionamento | velocità (rpm) |
 
-L'inviluppo è ottenuto con un filtro passa-banda Butterworth fisso 1–5,5 kHz a fase nulla, che contiene i modi del supporto, seguito dal modulo della trasformata di Hilbert. Le ampiezze a k·BPFO sono misurate alla frequenza esatta su un numero intero di periodi (D20). La tabella (180 × 24, con le etichette) è in `dati/feature/` nei formati `.mat` e `.csv`.
+L'inviluppo è ottenuto con un filtro passa-banda Butterworth fisso 1–5,5 kHz a fase nulla, che contiene i modi del supporto, seguito dal modulo della trasformata di Hilbert. Le ampiezze a k·BPFO sono misurate alla frequenza esatta su un numero intero di periodi (D20). Le tabelle (una riga per prova, 24 colonne con le etichette) sono in `dati/dataset_features/` per il gruppo principale (280 righe) e nelle sottocartelle `test_severita/` (40) e `test_velocita/` (160), nei formati `.mat` e `.csv`.
 
-**Verifiche.** Su segnali sintetici con risposta nota la catena restituisce i valori attesi (ampiezza di modulazione esatta; potenza del rumore bianco in banda entro lo 0,6 %; costante di decadimento del modo entro il 4 %). Sul dataset, l'ampiezza relativa dell'inviluppo a BPFO vale in media 0,011 sui sani e 0,92 sui guasti, con il guasto più debole 21 volte sopra il sano più alto; la stessa misura a BPFI e BSF resta al livello del rumore. L'ampiezza assoluta a BPFO cresce con la severità a 1800, 2000 e 3000 rpm. La dispersione misurata degli intervalli fra i colpi (1,03 %) coincide con il jitter del modello (1,00 %).
+**Verifiche.** Su segnali sintetici con risposta nota la catena restituisce i valori attesi (ampiezza di modulazione esatta; potenza del rumore bianco in banda entro lo 0,6 %; costante di decadimento del modo entro il 4 %). Sul gruppo principale, l'ampiezza relativa dell'inviluppo a BPFO vale in media 0,011 sui sani e 0,90 sui guasti; il guasto più debole (s = 0,1) resta almeno 14 volte sopra il sano più alto a ogni velocità, anche quando nel segnale grezzo è più debole del rumore. La stessa misura a BPFI e BSF resta al livello del rumore. L'ampiezza assoluta a BPFO cresce con la severità a 1800, 2000 e 2500 rpm; a 1500 rpm ha un massimo a s = 0,83 e a 3000 e 4000 rpm presenta piccole inversioni fra livelli vicini (s = 0,9 e 1 a 3000 rpm; 0,75 e 0,79 a 4000 rpm). La dispersione misurata degli intervalli fra i colpi (1,13 %) è vicina al jitter del modello (1,00 %).
 
 **Dati reali.** La stessa catena applicata al CWRU individua BPFO come riga principale dell'inviluppo nei file 130 (0,007") e 234 (0,021"), ma con un'ampiezza relativa circa dieci volte inferiore a quella del modello: nel segnale reale la banda contiene, oltre ai colpi, altri contributi del banco. Il file 197 (0,014") non mostra BPFO.
 
@@ -257,14 +270,14 @@ Sani e guasti sono separati da più di un ordine di grandezza. Lieve e grave son
 |---|---|---|
 | 0 | Setup e scope: decisioni, toolbox, geometria del cuscinetto | ✔ completata (restano aperti i riferimenti CWRU e l'esempio MATLAB) |
 | 1 | Modello Simscape sano e baseline | ✔ modello completo e verificato (carico, rigidezza di Hertz, albero rigido, supporti con massa); baseline a 1500–3000 rpm; formato dei dati definito |
-| 2 | Guasto (impulsi a BPFO) e generazione del dataset | ✔ completata: modello del guasto verificato (prova pilota, confronto con il CWRU); dataset di 180 prove generato; decisione A02 chiusa con D39 |
-| 3 | Estrazione delle feature nel tempo e in frequenza | in corso: tabella di 19 feature costruita e verificata (D40–D44); da consegnare per la Fase 4 |
-| 4 | Modelli ML: classificazione + LSTM per il RUL | da iniziare |
+| 2 | Guasto (impulsi a BPFO) e generazione del dataset | ✔ completata: modello del guasto verificato (prova pilota, confronto con il CWRU); dataset generato (280 prove di allenamento più 200 di verifica, D50–D51); decisione A02 chiusa con D39 |
+| 3 | Estrazione delle feature nel tempo e in frequenza | ✔ completata: 19 feature costruite e verificate (D40–D45), tabelle per il ML esportate per i tre gruppi |
+| 4 | Modelli ML: stima della severità, classificazione + LSTM per il RUL | in corso (in Python, D49): primi modelli lineari |
 | 5 | Validazione su condizioni non viste e report finale | da iniziare |
 
 ## 9. Prossimi passi
 
-1. Fase 4: classificazione sano/lieve/grave sulla tabella delle feature, con validazione per velocità non vista (*leave-one-speed-out*).
+1. Fase 4: stima della severità (obiettivo principale, D46) e classe ricavata, con validazione per velocità non vista (*leave-one-speed-out*) e verifica finale sui gruppi di test (severità e velocità mai viste).
 2. Fase 4: legge di crescita del difetto per costruire le sequenze del RUL.
 3. Fase 5: prove di robustezza, fra cui il set con modulazione a 1× (U03) e la banda dell'inviluppo adattiva (U04).
 

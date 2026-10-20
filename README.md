@@ -40,11 +40,26 @@ Simscape e Simscape Multibody servono solo a chi ricostruisce o modifica il mode
 
 La cartella `dati/` (dataset, dati CWRU, prove pilota) **non e' nel repository**: e' troppo pesante e Git conserva ogni versione dei file. Si scarica dalla sezione **Releases** di GitHub, una release per ogni versione (`dati-v1`, `dati-v2`, ...).
 
-Release attuale: [dati-v1](https://github.com/PazzaInterAmala/Erasmus_Project/releases/tag/dati-v1)
+Release attuale: [dati-v2](https://github.com/PazzaInterAmala/Erasmus_Project/releases/tag/dati-v2) (20/10/2026). La precedente, [dati-v1](https://github.com/PazzaInterAmala/Erasmus_Project/releases/tag/dati-v1), resta disponibile.
 
-Scaricare **`dati.zip`** (non i file "Source code" che GitHub aggiunge da solo: [download diretto](https://github.com/PazzaInterAmala/Erasmus_Project/releases/download/dati-v1/dati.zip)), poi scompattarlo nella cartella del progetto. Dentro c'e' la cartella `dati/` con `dataset/` (180 prove e `dataset_indice.csv`), `cwru/` e `pilota/`.
+Scaricare **`dati.zip`** (non i file "Source code" che GitHub aggiunge da solo: [download diretto](https://github.com/PazzaInterAmala/Erasmus_Project/releases/download/dati-v2/dati.zip)), poi scompattarlo nella cartella del progetto. Dentro c'e' la cartella `dati/` con:
 
-Per sapere con quali dati si e' lavorato, annotare sempre la versione usata (per ora `dati-v1`). Quando il dataset viene rigenerato si pubblica una nuova release e quelle vecchie restano disponibili.
+| Cartella | Contenuto |
+|---|---|
+| `dataset/` | gruppo principale, per l'allenamento: 280 prove (11 livelli di severita' + sani, 1500-3000 rpm) e `dataset_indice.csv` |
+| `dataset_test_severita/` | verifica finale su severita' mai viste (0,27 e 0,79): 40 prove |
+| `dataset_test_velocita/` | verifica finale su velocita' mai viste (2500 e 4000 rpm): 160 prove |
+| `dataset_features/` | tabelle delle feature dei tre gruppi e tabelle pronte per il ML in `ml_ready/` |
+| `cwru/`, `pilota/` | dati reali CWRU e prova pilota |
+
+Le cartelle di verifica non si usano mai per allenare: vedi `report/guida_preparazione_dati_ml.md` §1 e §7.
+
+| Versione | Data | Cosa contiene |
+|---|---|---|
+| `dati-v1` | 27/09/2026 | 180 prove (6 livelli di severita', 4 velocita'), CWRU, pilota |
+| `dati-v2` | 20/10/2026 | le stesse 180 prove (identiche) + 100 a nuovi livelli di severita' + 200 di verifica, tabelle delle feature (decisioni D50, D51) |
+
+Per sapere con quali dati si e' lavorato, annotare sempre la versione usata (ora `dati-v2`). Quando il dataset viene rigenerato si pubblica una nuova release e quelle vecchie restano disponibili.
 
 ### Formato dei dati
 

@@ -2,6 +2,8 @@
 
 *Scritta il 06/10/2026, alla chiusura della Fase 2. Destinatario: chi sviluppa la pipeline ML (feature + classificazione + RUL).*
 
+> **Aggiornamento del 20/10/2026 (dataset `dati-v2`)**: `dati/dataset/` contiene ora **280 prove** (aggiunti i livelli s = 0,1 · 0,4 · 0,6 · 0,75 · 0,9, D50) e ci sono due cartelle di verifica, `dati/dataset_test_severita/` (s = 0,27 e 0,79) e `dati/dataset_test_velocita/` (2500 e 4000 rpm, D51). Formato dei file, campi e avvertenze di questo documento valgono invariati per tutte le cartelle; i conteggi qui sotto si riferiscono alla prima versione (180 prove). Composizione aggiornata: `report/guida_preparazione_dati_ml.md` §1.
+
 Questo documento è autosufficiente: spiega cosa contiene il dataset, come si legge, cosa significa ogni campo e quali trappole evitare. Per il "perché" di ogni scelta: `report/registro_decisioni.md` (decisioni D21–D39) e `report/note_tecniche/fase2_note_tecniche.md`.
 
 ---
@@ -143,7 +145,7 @@ Il coefficiente BPFO 3,5848 coincide con il valore ufficiale pubblicato dal CWRU
 
 ## 8. Cosa deve produrre la Fase 3
 
-Una tabella con **una riga per prova (180)** e una colonna per feature, più le colonne di etichetta `classe`, `severity`, `rpm`, `run` e `file`. Salvarla in `dati/feature/` come `.mat` e `.csv`. È l'input diretto della Fase 4.
+Una tabella con **una riga per prova (180)** e una colonna per feature, più le colonne di etichetta `classe`, `severity`, `rpm`, `run` e `file`. Salvarla in `dati/dataset_features/` come `.mat` e `.csv`. È l'input diretto della Fase 4.
 
 Suggerimento sulle feature da includere, in ordine di utilità attesa: ampiezza dell'inviluppo a BPFO e alle prime 2–3 armoniche (normalizzata sull'rms del segnale, per non misurare solo l'intensità); energia in bande di frequenza (almeno 1–2, 2–3, 3–4, 4–5,5 kHz) e i loro rapporti; durata media dei picchi dell'inviluppo e intervallo medio fra i picchi; rms, kurtosis, crest factor, skewness, picco-picco; `rpm` come variabile esplicita.
 

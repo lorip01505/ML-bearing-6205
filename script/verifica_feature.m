@@ -9,11 +9,11 @@
 %  5) cv_intervallo sui guasti = dispersione vera degli intervalli (info.t_colpi)
 %  6) stessa catena sui dati reali CWRU (97 sano, 130/197/234 anello esterno)
 %  7) figura: report/figure/fase3_scatter_feature.png
-% Richiede dati/feature/feature_tabella.mat (costruisci_tabella_feature.m).
-% Log: dati/feature/verifica_feature_log.txt
+% Richiede dati/dataset_features/feature_tabella.mat (costruisci_tabella_feature.m).
+% Log: dati/dataset_features/verifica_feature_log.txt
 
 root = fileparts(fileparts(mfilename('fullpath')));
-dir_f = fullfile(root,'dati','feature');
+dir_f = fullfile(root,'dati','dataset_features');
 flog  = fullfile(dir_f,'verifica_feature_log.txt');
 fid = fopen(flog,'w');
 pr = @(varargin) fprintf(fid, varargin{:});

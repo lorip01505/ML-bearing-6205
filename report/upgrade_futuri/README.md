@@ -8,5 +8,14 @@ Miglioramenti del modello **valutati ma rimandati**: ognuno è una scelta consap
 | U02 | Rumore di fondo registrato / colorato (CWRU) al posto del rumore bianco | Rimandato il 27/09/2026 | Media (Fase 5) | [U02_rumore_fondo_reale.md](U02_rumore_fondo_reale.md) |
 | U03 | Modulazione periodica a 1× dell'ampiezza dei colpi (A02 / D39) | Rimandato il 06/10/2026 | Media (Fase 5, prova di robustezza) | [U03_modulazione_1x.md](U03_modulazione_1x.md) |
 | U04 | Banda dell'inviluppo scelta con il kurtogramma invece che fissa (D41) | Rimandato il 06/10/2026 | Media (Fase 5, insieme ai test sul CWRU) | [U04_banda_inviluppo_adattiva.md](U04_banda_inviluppo_adattiva.md) |
+| U05 | Feature meno dipendenti dalla velocità | Rimandato il 13/10/2026 | Alta (prima del ML definitivo) | [U05_feature_indipendenti_velocita.md](U05_feature_indipendenti_velocita.md) |
+| U06 | Robustezza delle feature al rumore | Rimandato il 13/10/2026 | Alta (Fase 5) | [U06_robustezza_rumore.md](U06_robustezza_rumore.md) |
+| U07 | Feature su finestre corte | Rimandato il 13/10/2026 | Media (con il RUL, Fase 4) | [U07_feature_su_finestre.md](U07_feature_su_finestre.md) |
+| U08 | Selezione delle feature | Rimandato il 13/10/2026 | Media | [U08_selezione_feature.md](U08_selezione_feature.md) |
+| U09 | Velocità nota con incertezza | Rimandato il 13/10/2026 | Bassa (Fase 5, dati reali) | [U09_velocita_incerta.md](U09_velocita_incerta.md) |
+| U10 | Confronto più ampio con il CWRU | Rimandato il 13/10/2026 | Bassa (Fase 5) | [U10_confronto_cwru_esteso.md](U10_confronto_cwru_esteso.md) |
+| U11 | Figure esplorative delle feature | Rimandato il 13/10/2026 | Bassa (report) | [U11_figure_esplorative.md](U11_figure_esplorative.md) |
+| U12 | Nuovi livelli di severità (allenamento su più livelli + verifica su severità mai viste) | **Fatto il 20/10/2026** (D50; verifica 0,27 e 0,79 invece di 0,27 e 0,85) | — | [U12_nuovi_livelli_severita.md](U12_nuovi_livelli_severita.md) |
+| U13 | Banco prova reale con l'ESP32-WROOM-32 (misure vere, dashboard dal vivo; alternative Raspberry Pi e scheda audio) | Rimandato il 19/10/2026 | Bassa (dopo la Fase 4; da concordare con collega e professore) | [U13_banco_prova_reale_esp32.md](U13_banco_prova_reale_esp32.md) |
 
 **Come aggiungere un upgrade**: nuova scheda `UNN_nome.md` con le sezioni *Cosa*, *Perché è rimandato*, *Cosa cambierebbe*, *Come si farebbe*, *Come si verifica*, *Costi e rischi*; una riga in questa tabella; una voce nel diario (`report/diario_modifiche.md`) e nel registro decisioni (`report/registro_decisioni.md`).

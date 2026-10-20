@@ -6,6 +6,175 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 20/10/2026 — Dataset `dati-v2`: nuovi livelli di severità e gruppi di verifica (D50, D51)
+
+**Cosa**
+- **D50** (chiude A05, fatto l'upgrade U12): nel gruppo principale si aggiungono i livelli s = 0,1 · 0,4 · 0,6 · 0,75 · 0,9 (100 simulazioni) → 280 prove; gruppo di verifica `dati/dataset_test_severita/` con s = 0,27 e **0,79** (40 prove). 0,79 al posto di 0,85: 0,85 dista solo 0,02 da 0,83 e il suo seme del rumore coincideva con il seme dei colpi di 0,9.
+- **D51**: gruppo di verifica `dati/dataset_test_velocita/` a 2500 e 4000 rpm con tutti i livelli più i sani (132 simulazioni, 160 prove), solo come test finale (scelta dell'utente).
+- Prima delle simulazioni, **verifica del passo del solutore** per i colpi più corti (s = 0,1 a 4000 rpm: 13,6 µs, 2,7 passi): con 5 µs contro 1 µs le feature cambiano al massimo dello 0,08 %. Il passo resta 5 µs.
+- 272 simulazioni in 5 processi paralleli (~40 min), nessun errore. Indici, feature ed esportazioni rifatti per i tre gruppi e verificati: le 180 prove di `dati-v1` hanno feature identiche; s = 0,1 è sotto il rumore nel segnale grezzo ma l'inviluppo lo separa dai sani di almeno 14 volte.
+- Script: `genera_dataset.m` con i gruppi; `costruisci_tabella_feature.m` ed `esporta_ml_ready.m` diventano funzioni con il gruppo come argomento (calcoli invariati, controlli adattati); nuovo `verifica_passo_colpi_corti.m`.
+- `dati.zip` (496 MB) per la release `dati-v2`, fuori dal repository in `C:\Users\lorip\Documents\LOLLO\release_dati-v2\`; README aggiornato con la nuova release e le cartelle.
+- **ML**: il notebook del collega (`ML/Reg_Class.ipynb`, ridge) replicato in MATLAB su tutti i fold: RMSE medio 0,027 contro 0,086 del riferimento bagged trees (`dati-v1`). Nuova copia `ML/Reg_Class_pesi_livelli.ipynb` con i pesi D47 e l'errore per livello di severità (l'originale non è toccato). Python non è installato sul PC: il notebook nuovo non è stato eseguito qui, ma contiene i valori attesi per controllarlo.
+
+**Perché**
+Proposta dell'utente e del collega (velocità nuove) e decisione A05; richieste dell'utente sui punti 2 e 4 della revisione del notebook.
+
+**File**
+- Nuovi: `script/verifica_passo_colpi_corti.m`, `ML/Reg_Class_pesi_livelli.ipynb`, `report/note_tecniche/fase4_note_tecniche.md`, `dati/dataset_test_severita/`, `dati/dataset_test_velocita/`, `dati/dataset_features/test_severita/`, `dati/dataset_features/test_velocita/`, `dati/dataset_features/ml_ready/test_*`, `dati/verifica_passo_colpi_corti.txt`.
+- Modificati: `script/genera_dataset.m`, `script/costruisci_tabella_feature.m`, `script/esporta_ml_ready.m`, `dati/dataset/` (+100 prove, indice), `dati/dataset_features/` (tabelle e log), `report/registro_decisioni.md` (D50, D51, A05 chiusa), `report/guida_preparazione_dati_ml.md` (§1, §4, §6, §7, §9, §11, §12), `report/note_tecniche/fase3_note_tecniche.md` (§11), `report/report_progetto_meccatronica.md` (§6.3, §7, §8, §9), `report/istruzioni_dataset_fase3.md`, `report/upgrade_futuri/README.md` e `U12`, `README.md`, `STATO_PROGETTO.md`.
+- Archiviati: `_archivio/dataset_v2_20261020/` (script, tabelle e indice della versione da 180 prove).
+
+**Aperti**
+- Caricare la release `dati-v2` e fare commit/push (utente).
+- Riferimento da battere da ricalcolare su `dati-v2`; banco di prova comune in Python da confermare.
+- La figura `report/figure/dataset_rms_severita.png` è ancora quella di `dati-v1`.
+
+---
+
+## 20/10/2026 — Linguaggio del ML: Python (D49)
+
+**Cosa**
+- **D49**: la Fase 4 si fa in Python (decisione dell'utente con il collega). Le tabelle restano i CSV di `ml_ready/`; il banco di prova comune (C1) sarà in Python.
+
+**Perché**
+Il ML è la parte del collega, che ha già iniziato in Python (`ML/`).
+
+**File**
+- Modificati: `report/registro_decisioni.md`, `STATO_PROGETTO.md`.
+
+**Aperti**
+- Proposta del collega e dell'utente: nuove simulazioni a 2500 e 4000 rpm (da definire come usarle).
+
+---
+
+## 19/10/2026 — Upgrade U13: banco prova reale con l'ESP32 (D48)
+
+**Cosa**
+- Valutato l'uso di ESP32, Arduino e Raspberry Pi per il progetto. Nuova scheda **U13** con:
+  - le opzioni possibili con l'ESP32-WROOM-32 dell'utente (solo PC; ESP32 + PC via USB, consigliata; ESP32 + PC via Wi-Fi; ESP32 autonomo; ESP32 come controllore del banco);
+  - i conti di dimensionamento: flusso sulla seriale, aliasing della risonanza del sensore dentro la banda 1–5,5 kHz se non si filtra, sovracampionamento, risoluzione, memoria;
+  - la lista dei componenti;
+  - le alternative: PC + scheda audio, Raspberry Pi 4 da 1 GB con prezzi di ottobre 2026, Arduino;
+  - verifiche, costi e rischi, fonti.
+- **D48**: rimandato; se si farà, configurazione di riferimento ESP32 + PC.
+
+**Perché**
+Domanda dell'utente; si valuterà più avanti, dopo la Fase 4 e sentiti collega e professore.
+
+**File**
+- Nuovo: `report/upgrade_futuri/U13_banco_prova_reale_esp32.md`.
+- Modificati: `report/upgrade_futuri/README.md`, `report/registro_decisioni.md` (D48, legenda), `planning/piano_finale_progetto.md` (§3 A), `STATO_PROGETTO.md`.
+
+**Aperti**
+- Chiedere al professore se c'è un banco in laboratorio e se una parte sperimentale è apprezzata.
+
+---
+
+## 19/10/2026 — Rimossi i file del confronto con il collega
+
+**Cosa**
+- Cancellati di proposito `script/confronto_feature/feature_collega.m` (dal collega, commit `4acb6b4`) e `dati/dataset_features/feature_collega_confronto.mat`: non servono più. Il confronto resta documentato nelle note tecniche della Fase 3 §10, con una nota sulla rimozione.
+
+**Perché**
+Scelta dell'utente: il confronto è concluso e i suoi risultati sono già registrati.
+
+**File**
+- Rimossi: i due file sopra (lo script resta recuperabile da git, commit `dfecee5`).
+- Modificati: `report/note_tecniche/fase3_note_tecniche.md` (§10).
+
+---
+
+## 14/10/2026 — Sbilanciamento delle severità: pesi (D47), livelli nuovi rimandati (U12)
+
+**Cosa**
+- **D47** (chiude A04): lo sbilanciamento delle severità (60 sani contro 20 per livello) si corregge con i pesi nell'addestramento, w = N_rif / N(s) calcolato sul train di ogni fold (sani 1/3). Codice MATLAB e Python nella guida al ML §6. Nessun dato cambiato.
+- Aperta **A05**, da decidere fra utente e collega: solo pesi o anche nuovi livelli. Nella guida al ML nuova **§12**, che spiega al collega da zero tutta la discussione (severità come obiettivo, sbilanciamento, pesi, livelli nuovi, costi, tempi).
+- Nuovo upgrade **U12**: nuovi livelli di severità (per esempio 0,1 · 0,4 · 0,6 · 0,75 · 0,9) per l'allenamento e una cartella separata di verifica a severità mai viste. Da fare prima dei risultati finali della Fase 4.
+
+**Perché**
+Discussione con l'utente sulle tre opzioni (pesi, meno sani, nuove simulazioni): pesi subito perché costano zero e non buttano dati; livelli nuovi più avanti.
+
+**File**
+- Nuovo: `report/upgrade_futuri/U12_nuovi_livelli_severita.md`.
+- Modificati: `report/registro_decisioni.md`, `report/guida_preparazione_dati_ml.md`, `report/upgrade_futuri/README.md`, `STATO_PROGETTO.md`.
+
+---
+
+## 13/10/2026 (sera) — Severità come obiettivo del ML, tolto `y_binario`, ampliamenti negli upgrade
+
+**Cosa**
+- **D46**: l'obiettivo principale del ML è la stima della severità (regressione); la classe si ricava dalla stima (soglia D34). Chiude A03; D02 superata per l'obiettivo principale.
+- Aperta **A04**: come correggere lo sbilanciamento delle severità (60 sani contro 20 per livello): pesi, sottocampionamento o nuove simulazioni.
+- Tolta `y_binario.csv` (sano/guasto è sempre al 100 %): modificati `script/esporta_ml_ready.m` e la guida, rilanciato lo script; vecchio file in `_archivio/ml_ready_y_binario_20261013/`.
+- Ampliamenti della Fase 3 rimandati: nuove schede **U05–U11** in `report/upgrade_futuri/` (velocità, rumore, finestre, selezione, velocità incerta, CWRU esteso, figure).
+
+**Perché**
+Decisioni dell'utente a chiusura della Fase 3.
+
+**File**
+- Nuovi: `report/upgrade_futuri/U05…U11`.
+- Modificati: `script/esporta_ml_ready.m`, `report/guida_preparazione_dati_ml.md`, `report/registro_decisioni.md`, `report/upgrade_futuri/README.md`, `planning/piano_finale_progetto.md`, `STATO_PROGETTO.md`.
+
+**Aperti**
+- A04; linguaggio del ML (MATLAB o Python).
+
+---
+
+## 13/10/2026 — Guida al ML rivista, script di esportazione, correzione delle frazioni di banda
+
+**Cosa**
+- **`report/guida_preparazione_dati_ml.md`** (prima versione del collega) rivista: composizione per severità del dataset, avvertenze sulle feature, variante con `rpm`, partizioni salvate in file, protocollo *leave-one-severity-out*, metriche per livello di severità, riferimento da battere, lettura in MATLAB e Python, regressione della severità proposta come obiettivo principale (A03). Versione originale in `_archivio/fase3_frazioni_banda_20261013/`.
+- Nuovo **`script/esporta_ml_ready.m`** (codice identico a quello della guida): controlli automatici e tabelle in `dati/dataset_features/ml_ready/` (`input/`, `target/`, `metadata/`, `split/fold_velocita.csv`). Lanciato e verificato: 180 righe ovunque, ID allineati, 45 prove per fold, nessun leakage, valori uguali alla tabella canonica.
+- **Correzione D45**: il controllo dello script ha trovato che le frazioni di banda sommavano fino a 1,0038 (bin a 2, 3, 4 kHz contati due volte da `bandpower`). Corretto `script/estrai_feature.m`: somma = 1 esatto, frazioni cambiate ≤ 1,4 %, altre feature identiche. Tabella rigenerata, `verifica_feature.m` rilanciato (risultati invariati), riferimento ML ricalcolato (3000 rpm: 93,3 %, prima 95,6 %, dentro la variabilità fra seed).
+- Decisione aperta **A03** (regressione della severità come obiettivo principale) nel registro.
+
+**Perché**
+Richiesta dell'utente: correggere la guida prima di consegnarla al collega; domanda sulla stima della severità.
+
+**File**
+- Nuovi: `script/esporta_ml_ready.m`, `dati/dataset_features/ml_ready/` (7 CSV).
+- Modificati: `report/guida_preparazione_dati_ml.md`, `script/estrai_feature.m`, `dati/dataset_features/feature_tabella.*` e log, `report/registro_decisioni.md` (D45, A03), `report/note_tecniche/fase3_note_tecniche.md` (§7, §10), `STATO_PROGETTO.md`.
+- Archiviati: `_archivio/fase3_frazioni_banda_20261013/` (estrai_feature e tabella precedenti, guida originale).
+
+**Aperti**
+- A03 da decidere con il collega.
+
+---
+
+## 13/10/2026 — Cartella delle feature rinominata: `dati/dataset_features/`
+
+**Cosa**
+- La cartella di uscita della Fase 3 passa da `dati/feature/` a **`dati/dataset_features/`** (scelta dell'utente). `costruisci_tabella_feature.m` era già stato cambiato dall'utente; allineati `verifica_feature.m` (percorso di lettura e del log) e il commento in testa a `costruisci_tabella_feature.m`. Nessun altro script usa quel percorso (`ML/classification.ipynb` non contiene percorsi).
+- Spostati nella cartella nuova `feature_collega_confronto.mat` e `verifica_feature_log.txt`; la cartella vecchia (copie della tabella e del log) archiviata in `_archivio/dati_feature_vecchia_20261013/`.
+- Verifiche: tabella nuova identica alla vecchia (differenza massima 0); `verifica_feature.m` rilanciato dalla cartella nuova con gli stessi risultati.
+- Documenti aggiornati al nuovo percorso: `STATO_PROGETTO.md`, `planning/fase3_estrazione_feature.md`, `report/avvio_fase3.md`, `report/istruzioni_dataset_fase3.md`, `report/report_progetto_meccatronica.md`, `report/spiegazioni_da_zero.md`, `report/note_tecniche/fase3_note_tecniche.md`; aggiornata la nota sul percorso in `report/guida_preparazione_dati_ml.md`. Le voci precedenti di questo diario restano con il nome vecchio (sono storia).
+
+**Perché**
+Nome più chiaro, coerente con `dati/dataset/`.
+
+**File**
+- Modificati: `script/verifica_feature.m`, `script/costruisci_tabella_feature.m` (commento), i documenti sopra.
+- Spostati: `dati/feature/` → `dati/dataset_features/` e `_archivio/dati_feature_vecchia_20261013/`.
+
+---
+
+## 13/10/2026 — Piano finale del progetto
+
+**Cosa**
+- Nuovo **`planning/piano_finale_progetto.md`**: cosa avremo alla fine del progetto; cosa si può generalizzare ad altri cuscinetti (fisica sì, analisi del segnale sì con accortezze, classificatore addestrato no); tre versioni di "strumento per tutti" (A dashboard di diagnosi senza ML, consigliata; B procedura documentata per adattare il progetto a un altro sistema; C classificatore applicato a chiunque, da evitare); messaggio per l'esame; proposte di ampliamento della Fase 3 e dell'ambiente ML; scelte aperte; ordine proposto per chiudere.
+
+**Perché**
+Discussione con l'utente su quale sia il risultato finale del progetto e su come renderlo usabile da altri.
+
+**File**
+- Nuovo: `planning/piano_finale_progetto.md`. Modificati: `STATO_PROGETTO.md` (rimando al piano), questo diario.
+
+**Aperti**
+- Le scelte del §6 del piano, da prendere con il collega.
+
+---
+
 ## 13/10/2026 — Commenti estesi negli script delle feature
 
 **Cosa**

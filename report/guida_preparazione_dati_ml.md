@@ -1,189 +1,320 @@
 # Guida operativa: dalle feature alle tabelle per il machine learning
 
-*Aggiornata il 13/10/2026. Questa guida accompagna la tabella già prodotta in Fase 3 e descrive come preparare input, target e metadati prima della classificazione. Per le scelte fisiche e i dettagli degli algoritmi di estrazione, fare riferimento alle note tecniche della Fase 3 e alle decisioni D40-D44.*
+*Prima versione del collega (13/10/2026), rivista il 13/10/2026 con verifica del codice in MATLAB e aggiornata il 20/10/2026 per il dataset `dati-v2` (§11). Accompagna la tabella prodotta in Fase 3 e descrive come preparare ingressi, obiettivi (target), metadati e partizioni prima della Fase 4. Per la fisica e gli algoritmi di estrazione: note tecniche della Fase 3 e decisioni D40–D44.*
 
 ## 1. Obiettivo e stato attuale
 
-Il dataset contiene 180 prove di vibrazione simulate: 60 sane, 60 lievi e 60 gravi. Ogni prova ha un file `.mat` con il segnale grezzo e i metadati. La Fase 3 ha già estratto 19 feature per prova e verificato la catena su segnali sintetici, sul dataset e su alcuni segnali CWRU.
+**Dal 20/10/2026 il dataset è la versione `dati-v2`** (release GitHub), in tre gruppi separati (D50, D51). Ogni prova è un file `.mat` con il segnale e i metadati. La Fase 3 ha estratto **19 feature per prova** e le ha verificate su segnali sintetici, sul dataset e su segnali reali CWRU.
 
-La tabella canonica attualmente disponibile è:
+| Gruppo | Cartella delle prove | Tabella delle feature | Prove | A cosa serve |
+|---|---|---|---|---|
+| **principale** | `dati/dataset/` | `dati/dataset_features/` | **280** | allenamento e validazione (*leave-one-speed-out*) |
+| **test_severita** | `dati/dataset_test_severita/` | `dati/dataset_features/test_severita/` | 40 | verifica finale su severità mai viste (0,27 e 0,79) |
+| **test_velocita** | `dati/dataset_test_velocita/` | `dati/dataset_features/test_velocita/` | 160 | verifica finale su velocità mai viste (2500 e 4000 rpm) |
 
-- `dati/dataset_features/feature_tabella.csv` per la lettura in Python o MATLAB;
-- `dati/dataset_features/feature_tabella.mat` per MATLAB, con tabella `T` e parametri `PF`;
-- `dati/dataset_features/feature_log.txt` per il log di costruzione.
+**I due gruppi di test non si usano mai per allenare né per scegliere modelli o parametri**: si usano una volta sola alla fine, con il modello allenato su tutto il gruppo principale. Sono in cartelle separate apposta.
 
-La tabella canonica ha 180 righe e 24 colonne: 19 feature più `file`, `classe`, `severity`, `rpm` e `run`. È utile conservarla integra come sorgente unica. Per il modello si generano tabelle derivate separate, evitando di confondere input, target e informazioni di controllo.
+**Tabella canonica** di ogni gruppo (sorgente unica, non va modificata a mano):
 
-> Alcuni documenti precedenti indicano `dati/feature/`; lo script attuale `script/costruisci_tabella_feature.m` scrive invece in `dati/dataset_features/`. Per questa procedura fa fede il percorso usato dallo script e presente nel workspace.
+- `feature_tabella.csv`: lettura in Python o in MATLAB;
+- `feature_tabella.mat`: tabella `T` e parametri di estrazione `PF`;
+- `feature_log.txt` (e, per il principale, `verifica_feature_log.txt`): log di costruzione e di verifica.
+
+Una riga per prova × 24 colonne: 19 feature più `file`, `classe`, `severity`, `rpm`, `run`. Per il modello si generano tabelle derivate (§2), senza toccare la tabella canonica.
+
+**Com'è composto il gruppo principale** (verificato sulla tabella):
+
+| | Prove | Per ogni velocità |
+|---|---|---|
+| sano (s = 0) | 60 | 15 |
+| lieve: s = 0,1 · 0,2 · 0,33 · 0,4 · 0,5 | 20 per livello, 100 in tutto | 5 per livello |
+| grave: s = 0,6 · 0,67 · 0,75 · 0,83 · 0,9 · 1 | 20 per livello, 120 in tutto | 5 per livello |
+| velocità 1500 · 1800 · 2000 · 3000 rpm | 70 per velocità | — |
+
+I livelli 0,2 · 0,33 · 0,5 · 0,67 · 0,83 · 1 sono quelli della prima versione (180 prove, `dati-v1`, feature identiche); 0,1 · 0,4 · 0,6 · 0,75 · 0,9 sono stati aggiunti il 20/10/2026 (D50). Le **severità** sono bilanciate fra i guasti (20 per livello), ma i sani sono 60: per la regressione s = 0 pesa tre volte ogni altro livello, e si correggono con i pesi (§6). Le **classi** non sono più bilanciate (60/100/120).
+
+**Gruppi di test**: `test_severita` = s 0,27 (lieve) e 0,79 (grave) alle 4 velocità del principale × 5 run, senza sani. `test_velocita` = tutti i 13 livelli (gli 11 del principale più 0,27 e 0,79) a 2500 e 4000 rpm × 5 run, più 15 sani per velocità.
+
+**Il caso più debole è s = 0,1**: nel segnale grezzo il guasto è più debole del rumore (rms misurato 0,77–0,91 m/s² contro 0,65 dei sani), ma l'inviluppo a BPFO lo separa ancora dai sani di almeno 14 volte a tutte le velocità (note tecniche Fase 3 §11).
+
+> Dal 13/10/2026 la cartella delle feature è `dati/dataset_features/` (prima `dati/feature/`, archiviata in `_archivio/dati_feature_vecchia_20261013/`). Script e documenti sono allineati; nel diario le voci precedenti a quella data riportano ancora il nome vecchio.
 
 ## 2. Ruolo delle tabelle
 
-Usare un identificativo stabile della prova (`sample_id`, copiato dal nome file) in tutte le tabelle. Serve per collegarle e rintracciare il `.mat`, ma non deve entrare come variabile del classificatore.
+Ogni tabella contiene un identificativo stabile della prova, `sample_id` (il nome del file). Serve per collegare le tabelle e risalire al `.mat`, ma **non entra nel modello**.
 
 | Tabella | Contenuto | Uso |
 |---|---|---|
-| `X_features.csv` | Solo feature numeriche del segnale; una riga per prova | Input del modello |
-| `y_classe.csv` | `sample_id` e classe `sano`, `lieve` o `grave` | Target della classificazione a tre classi |
-| `y_binario.csv` | `sample_id` e target `sano` o `guasto` | Esperimento binario secondario |
-| `y_severita.csv` | `sample_id` e severity numerica | Regressione opzionale, non classificazione |
-| `metadata/prove.csv` | File sorgente, rpm, run, etichette originali e altri metadati | Tracciabilità, controlli e suddivisione dei dati; mai input automatico |
-
-Percorso consigliato per queste esportazioni:
+| `input/X_features.csv` | `sample_id` + 19 feature del segnale | Ingresso del modello (senza `sample_id`) |
+| `input/X_features_con_rpm.csv` | come sopra + `rpm` | Variante con la velocità come ingresso (§3) |
+| `target/y_classe.csv` | `sample_id`, `classe` (sano/lieve/grave) | Classificazione a tre classi: confronto e controllo (§6) |
+| `target/y_severita.csv` | `sample_id`, `severity` (0–1) | **Obiettivo principale**: regressione della severità (§6, D46) |
+| `metadata/prove.csv` | `sample_id`, file, classe, severity, rpm, run | Controlli, partizioni, tracciabilità; **mai ingresso** |
+| `split/fold_velocita.csv` | `sample_id`, `rpm`, `fold` | Partizioni *leave-one-speed-out* fissate (§7) |
 
 ```text
 dati/dataset_features/
-  feature_tabella.csv
-  feature_tabella.mat
-  ml_ready/
+  feature_tabella.csv / .mat         <- tabella canonica
+  ml_ready/                          <- generata da script/esporta_ml_ready.m (§4)
     input/X_features.csv
+    input/X_features_con_rpm.csv
     target/y_classe.csv
-    target/y_binario.csv
     target/y_severita.csv
     metadata/prove.csv
+    split/fold_velocita.csv
 ```
 
-`feature_tabella.*` resta la tabella completa. Le esportazioni in `ml_ready/` sono viste per usi diversi e possono essere rigenerate dalla tabella canonica.
+Tutto `ml_ready/` si rigenera dalla tabella canonica: non si modifica a mano.
 
 ## 3. Cosa mettere in X
 
-Le 19 feature già estratte sono:
+Le 19 feature (definizioni, unità e valori tipici nelle note tecniche della Fase 3, §3):
 
-- statistiche temporali: `rms`, `kurtosis`, `skewness`, `crest`, `picco_picco`;
-- banda di risonanza: `rms_banda_inv` e le frazioni `frac_1_2k`, `frac_2_3k`, `frac_3_4k`, `frac_4_5k5`;
-- inviluppo a BPFO: `env_bpfo_1x`, `env_bpfo_1x_rel`, `env_bpfo_2x`, `env_bpfo_2x_rel`, `env_bpfo_3x`, `env_bpfo_3x_rel`;
-- forma e regolarità dei picchi: `dur_picco_ms`, `intervallo_rel`, `cv_intervallo`.
+- **nel tempo**: `rms`, `kurtosis`, `skewness`, `crest`, `picco_picco`;
+- **energia in banda**: `rms_banda_inv` e le frazioni `frac_1_2k`, `frac_2_3k`, `frac_3_4k`, `frac_4_5k5`;
+- **inviluppo a BPFO**: `env_bpfo_1x`, `env_bpfo_2x`, `env_bpfo_3x` (assolute, in m/s²) e le versioni `_rel` (adimensionali);
+- **picchi dell'inviluppo**: `dur_picco_ms`, `intervallo_rel`, `cv_intervallo`.
 
-`rpm` è nota durante l'uso e può essere aggiunta a X come esperimento separato. Conviene confrontare almeno `X` senza rpm e `X` con rpm: la velocità influenza molte feature e un modello potrebbe sfruttarla come scorciatoia. La tabella canonica conserva rpm fuori dal gruppo delle 19 feature per rendere esplicita questa scelta.
+Cosa sapere prima di usarle:
 
-### Colonne da non usare come input
+- le versioni `_rel` separano **sano/guasto** (circa 0,011 contro 0,9) ma valgono quasi uguale per tutti i guasti. Per la **severità** contano le assolute (`env_bpfo_1x`, `rms`) e le frazioni di banda;
+- `intervallo_rel` vale circa 1 ovunque: non è informativa;
+- molte feature sono **correlate** (assolute/relative, frazioni che sommano a 1): non è un problema per gli alberi, ma lo è per i modelli lineari (LDA, regressione logistica) senza regolarizzazione;
+- quasi tutte dipendono dalla **velocità**: è la causa degli errori a velocità non viste (§7).
 
-Non passare al modello:
+**`rpm`**: è nota durante l'uso (encoder) e può entrare come ingresso. Si confrontano sempre le due varianti, `X_features` e `X_features_con_rpm`: con la velocità come ingresso il modello può "spiegare" le differenze dovute alla velocità, ma a una velocità mai vista deve estrapolare.
 
-- `classe`, `severity` o target derivati da questi campi;
-- `file`, `sample_id`, `run`, `seed` o `seed_rumore`;
-- `n_colpi`, `w_difetto_mm`, `F_nom_N`, `dt_impulso_us` e altri parametri che descrivono direttamente la generazione del guasto;
-- colonne del dataset indice o del campo `info` non estratte dal segnale.
+### Colonne da non usare mai come ingresso
 
-Queste informazioni possono rivelare la risposta corretta o identificare le realizzazioni: includerle produrrebbe leakage e una stima di prestazioni non realistica. Conservarle nei metadati per verifiche e tracciabilità.
+- `classe`, `severity` e qualsiasi cosa derivata da esse;
+- `file`, `sample_id`, `run`, `seed`, `seed_rumore`;
+- le colonne di `dataset_indice.csv` e i campi di `info` che descrivono la generazione: `n_colpi`, `w_difetto_mm`, `F_nom_N`, `dt_impulso_us`, `sigma_rumore`, `err_impulso_pct`, gli istanti e le ampiezze dei colpi (`t_colpi`, `A_colpi`). `rms_mis` e `kurt_mis` duplicano feature già presenti in tabella.
 
-## 4. Preparare le esportazioni in MATLAB
+Queste colonne rivelano la risposta o identificano la singola realizzazione (*leakage*): con esse le prestazioni sembrerebbero migliori di quanto sono. Si tengono nei metadati.
 
-Aprire MATLAB nella root del progetto, lanciare `setup_progetto` e creare uno script di esportazione, oppure eseguire questo blocco. Non ricalcola le feature: divide la tabella canonica già esistente.
+## 4. Preparare le esportazioni: `script/esporta_ml_ready.m`
 
-```matlab
-T = readtable(fullfile('dati','dataset_features','feature_tabella.csv'));
-
-% Normalizza il formato delle etichette, indipendentemente da come readtable
-% le ha importate.
-T.classe = string(T.classe);
-sample_id = string(T.file);
-
-featureVars = {'rms','kurtosis','skewness','crest','picco_picco', ...
-    'rms_banda_inv','frac_1_2k','frac_2_3k','frac_3_4k','frac_4_5k5', ...
-    'env_bpfo_1x','env_bpfo_1x_rel','env_bpfo_2x','env_bpfo_2x_rel', ...
-    'env_bpfo_3x','env_bpfo_3x_rel','dur_picco_ms','intervallo_rel', ...
-    'cv_intervallo'};
-
-% X contiene un ID per collegamento: rimuoverlo prima del fit del modello.
-X = T(:, featureVars);
-X.sample_id = sample_id;
-X = movevars(X, 'sample_id', 'Before', 1);
-
-classe = T.classe;
-target_binario = repmat("guasto", height(T), 1);
-target_binario(classe == "sano") = "sano";
-Y_classe = table(sample_id, classe, ...
-    'VariableNames', {'sample_id','classe'});
-Y_binario = table(sample_id, target_binario, ...
-    'VariableNames', {'sample_id','target'});
-Y_severita = table(sample_id, T.severity, ...
-    'VariableNames', {'sample_id','severity'});
-
-Metadata = table(sample_id, string(T.file), classe, T.severity, T.rpm, T.run, ...
-    'VariableNames', {'sample_id','file','classe','severity','rpm','run'});
-
-outDir = fullfile('dati','dataset_features','ml_ready');
-inputDir = fullfile(outDir,'input');
-targetDir = fullfile(outDir,'target');
-metadataDir = fullfile(outDir,'metadata');
-if ~exist(inputDir,'dir'), mkdir(inputDir); end
-if ~exist(targetDir,'dir'), mkdir(targetDir); end
-if ~exist(metadataDir,'dir'), mkdir(metadataDir); end
-
-writetable(X, fullfile(inputDir,'X_features.csv'));
-writetable(Y_classe, fullfile(targetDir,'y_classe.csv'));
-writetable(Y_binario, fullfile(targetDir,'y_binario.csv'));
-writetable(Y_severita, fullfile(targetDir,'y_severita.csv'));
-writetable(Metadata, fullfile(metadataDir,'prove.csv'));
-```
-
-Per creare una variante con rpm, aggiungere `rpm` da `Metadata` a una copia di X e salvarla con un nome distinto, per esempio `X_features_con_rpm.csv`. Non sovrascrivere la versione senza rpm: sono due esperimenti differenti.
-
-## 5. Controlli prima del modello
-
-Eseguire i controlli sulla tabella canonica e sulle esportazioni:
-
-1. **Dimensioni e bilanciamento:** 180 prove totali e 60 esempi per ciascuna classe; controllare anche la distribuzione per rpm. Per ogni velocità ci si attende lo stesso numero di prove per classe.
-2. **Identificativi:** `sample_id` univoco, presente in X, target e metadata; le righe vanno associate tramite ID, non affidandosi all'ordine dei CSV.
-3. **Valori:** nessun `NaN`, `Inf` o feature costante; le quattro frazioni di potenza devono sommare circa a 1 per riga.
-4. **Provenienza:** verificare che il segnale usato sia `acc_y_mis`, con rumore, e che ogni riga si possa ricondurre al `.mat` originale.
-5. **Analisi esplorativa:** scatter plot e distribuzioni per classe e rpm. Verificare che le feature non separino le classi solo a una velocità specifica.
-6. **Feature ridondanti o poco informative:** la selezione si fa durante la validazione del modello, non guardando il test. Le note tecniche segnalano che `intervallo_rel` è poco discriminante e che le feature relative dell'inviluppo sono più adatte a sano/guasto che alla severità; non è necessario cancellarle dalla tabella canonica.
-
-Per rigenerare e riverificare la tabella delle feature, dopo aver avviato MATLAB nella root del progetto:
+Lo script **non ricalcola le feature**: divide la tabella canonica e salva le partizioni. Si lancia dalla root del progetto, dopo `setup_progetto`:
 
 ```matlab
 setup_progetto
-costruisci_tabella_feature
+% solo se le feature sono cambiate:
+costruisci_tabella_feature                    % gruppo principale (allenamento)
+costruisci_tabella_feature('test_severita')
+costruisci_tabella_feature('test_velocita')
 verifica_feature
+% tabelle per il ML:
+esporta_ml_ready                              % -> ml_ready/
+esporta_ml_ready('test_severita')             % -> ml_ready/test_severita/
+esporta_ml_ready('test_velocita')             % -> ml_ready/test_velocita/
 ```
 
-La procedura legge i `.mat` in `dati/dataset/`, usa `acc_y_mis` e salva gli output canonici in `dati/dataset_features/`. I `.mat` originali vanno mantenuti: sono necessari per ripetere l'estrazione o verificare una prova; il classificatore, invece, usa le feature tabellari.
+Dal 20/10/2026 `costruisci_tabella_feature` ed `esporta_ml_ready` sono **funzioni** con il gruppo come argomento (senza argomento: gruppo principale, come prima). Il codice sta solo nello script (`script/esporta_ml_ready.m`): non è più ricopiato qui, per evitare che le due versioni divergano. Cosa fa:
+
+1. legge la tabella canonica del gruppo;
+2. **controlli automatici** (si ferma se qualcosa non torna): numero di prove atteso, `sample_id` univoci, niente NaN/Inf, nessuna feature costante, frazioni di banda che sommano a 1, velocità e livelli di severità uguali a quelli della griglia, 5 prove per ogni coppia severità/velocità, 15 sani per velocità (dove ci sono), classe coerente con la severità (D34);
+3. scrive `input/X_features.csv` e `input/X_features_con_rpm.csv`, `target/y_classe.csv` e `target/y_severita.csv`, `metadata/prove.csv`;
+4. solo per il gruppo principale, `split/fold_velocita.csv` con le partizioni *leave-one-speed-out* (fold 1–4 = 1500, 1800, 2000, 3000 rpm). I gruppi di test non hanno partizioni: si usano interi, alla fine.
+
+Versione del 13/10/2026 (solo 180 prove, script): `_archivio/dataset_v2_20261020/esporta_ml_ready.m`.
+
+**Lettura in MATLAB**: usare `readtable(f, 'TextType','string', 'ReadVariableNames',true)`. Senza `'ReadVariableNames',true`, sui CSV fatti solo di testo (per esempio `y_classe.csv`) `readtable` può scambiare la prima riga di dati per l'intestazione e restituire 179 righe (verificato il 13/10/2026). In MATLAB è comunque più semplice partire da `feature_tabella.mat`.
+
+**Lettura in Python** (le righe si associano per `sample_id`, non per posizione):
+
+```python
+import pandas as pd
+d = "dati/dataset_features/ml_ready/"
+X = pd.read_csv(d + "input/X_features.csv").set_index("sample_id")
+y = pd.read_csv(d + "target/y_classe.csv").set_index("sample_id").loc[X.index, "classe"]
+folds = pd.read_csv(d + "split/fold_velocita.csv").set_index("sample_id").loc[X.index, "fold"]
+# es. test a 3000 rpm: train = folds != 4, test = folds == 4
+```
+
+## 5. Controlli prima del modello
+
+Lo script del §4 fa da solo i controlli 1–3 e si ferma se qualcosa non torna. Restano da fare a mano:
+
+4. **Provenienza:** il segnale usato è `acc_y_mis` (con rumore). È garantito da `costruisci_tabella_feature.m`: chi rifà l'estrazione per conto suo deve controllarlo.
+5. **Analisi esplorativa:** distribuzioni e scatter per classe **e per velocità**. Verificare che una feature non separi le classi solo a una velocità. Esempio già fatto: `report/figure/fase3_scatter_feature.png`.
+6. **Feature ridondanti:** la selezione si fa **dentro** la validazione (solo sul train di ogni fold), mai guardando il test. Le feature poco utili non si cancellano dalla tabella canonica.
 
 ## 6. Definire il problema ML
 
-Il risultato primario del progetto è la classificazione a tre classi (`sano`, `lieve`, `grave`), come definito nel registro decisioni. Una classificazione binaria (`sano` contro `guasto`) è una baseline utile, ma non sostituisce il problema a tre classi. La regressione su `severity` è un esperimento distinto con target numerico.
+| Problema | Target | Stato |
+|---|---|---|
+| **Regressione della severità** s ∈ [0, 1] | `y_severita` | **Obiettivo principale** (D46, 13/10/2026) |
+| Classificazione a tre classi sano/lieve/grave | `y_classe` | Si ricava dalla severità stimata (soglia s = 0,5, D34); il classificatore diretto serve da confronto |
+| RUL | — | Richiede dati diversi (§8) |
 
-Usare una tabella target alla volta. Prima di addestrare, controllare che X e y corrispondano tramite `sample_id`, quindi togliere `sample_id` dalla matrice effettivamente fornita al modello.
+**Perché la severità è l'obiettivo principale** (D46):
+1. dà più informazione delle tre classi, che si ricavano comunque dalla stima (soglia s = 0,5, D34);
+2. è il **ponte verso il RUL**: con la severità stimata oggi e una legge di crescita del difetto, la vita residua è il tempo che manca per arrivare alla soglia di fine vita;
+3. il gruppo principale ha 11 livelli di guasto con 20 prove ciascuno (D50).
 
-## 7. Suddivisione train/test e valutazione
+La classificazione binaria sano/guasto è stata **tolta** (13/10/2026): con le feature attuali è sempre al 100 % (con `dati-v2` il guasto più debole, s = 0,1, sta 14 volte sopra il sano più alto; con `dati-v1` erano 21) e si ricava da `y_classe`.
 
-Le prove con la stessa severità e velocità hanno condizioni molto simili. Uno split casuale può distribuire tra train e test realizzazioni quasi equivalenti e sovrastimare la generalizzazione. Il protocollo consigliato è **leave-one-speed-out**:
+**Accortezze per la regressione:**
+- **sbilanciamento delle severità → pesi (D47)**: i sani (s = 0) sono 60 contro 20 per ogni altro livello. In ogni fold, ogni prova del train ha peso w = N_rif / N(s), dove N(s) è il numero di prove del train con la sua severità e N_rif quello di un livello di guasto (oggi: sani 1/3, guasti 1). L'errore si valuta **per livello**, non solo in media. Codice:
 
-1. Selezionare una velocità come test, per esempio 3000 rpm.
-2. Usare le altre velocità per il train e per ogni scelta di preprocessing o iperparametri.
-3. Ripetere tenendo fuori a turno ciascuna delle quattro velocità; riportare i risultati di ogni fold e la media, non solo il caso migliore.
-4. Non usare il test per scegliere feature, soglie, normalizzazione o modello.
+  ```matlab
+  % MATLAB: s_tr = severita' del train del fold, X_tr = feature del train
+  [g, ~, idx] = unique(s_tr);  n = accumarray(idx, 1);
+  w = median(n(g > 0)) ./ n(idx);              % sani 1/3, guasti 1
+  mdl = fitrensemble(X_tr, s_tr, 'Method','Bag', 'Weights', w);
+  ```
 
-In ogni fold, tutte le prove della velocità tenuta fuori devono rimanere nel test. Se in futuro una singola prova viene suddivisa in finestre, tutte le finestre di quella prova devono restare nello stesso gruppo.
+  ```python
+  # Python: s_tr = severita' del train del fold
+  n = s_tr.map(s_tr.value_counts());  w = n[s_tr > 0].median() / n
+  model.fit(X_tr, s_tr, sample_weight=w)
+  ```
+- **livelli di severità nuovi: fatti** (A05 chiusa con D50, 20/10/2026). Il principale ha 11 livelli invece di 6; le severità mai viste 0,27 e 0,79 stanno nel gruppo `test_severita`: se il modello stima ~0,27 e ~0,79 ha imparato la relazione, se risponde 0,2/0,33 o 0,75/0,83 sta riconoscendo i livelli. Durante lo sviluppo resta utile anche il *leave-one-severity-out* sul principale (§7);
+- riportare anche la classe derivata dalla stima (s > 0,5 → grave) e confrontarla con il classificatore diretto.
 
-Calcolare normalizzazione, imputazione, riduzione dimensionale e selezione feature **solo sul training set** e applicarle poi al test con i parametri appresi dal train. Usare una pipeline per evitare contaminazioni. Per la classificazione riportare almeno confusion matrix, accuracy, balanced accuracy e recall/F1 per classe; con classi bilanciate l'accuracy è leggibile, ma non basta da sola. Se il training è stocastico, ripetere con più seed e riportare media e variabilità.
+Si usa un target alla volta. Prima di addestrare si controlla che X e y corrispondano tramite `sample_id`, poi si toglie `sample_id` dalla matrice data al modello.
 
-La velocità tenuta fuori è una prova di estrapolazione: se si aggiunge rpm come input, il test a un rpm non osservato verifica anche come il modello si comporta fuori dall'intervallo di training. Presentare perciò chiaramente la variante con rpm e quella senza.
+## 7. Partizioni e valutazione
+
+**Mai lo split casuale.** Le prove con stessa severità e velocità differiscono solo per il rumore e la variabilità dei colpi: uno split casuale mette prove quasi identiche in train e test e gonfia i risultati.
+
+**Protocollo principale: leave-one-speed-out**, con le partizioni di `split/fold_velocita.csv`:
+
+1. fold *k* = test sulla velocità *k* (1 = 1500, 2 = 1800, 3 = 2000, 4 = 3000 rpm), train sulle altre tre;
+2. tutte le scelte (preprocessing, feature, iperparametri) solo sul train, con validazione interna se serve, per esempio un *leave-one-speed-out* annidato sulle tre velocità di train;
+3. riportare **ogni fold** e la media, non solo il migliore. I fold 1500 e 3000 sono estrapolazioni (velocità fuori dall'intervallo di train) e sono i più difficili; 1800 e 2000 sono interpolazioni.
+
+**Protocollo aggiuntivo per la severità: leave-one-severity-out.** Si tiene fuori un livello intermedio (per esempio s = 0,5 o 0,83) e si guarda se la stima cade fra i livelli vicini.
+
+**Regole:**
+- normalizzazione, imputazione, riduzione dimensionale e selezione delle feature si calcolano **solo sul train** di ogni fold e si applicano al test con i parametri del train (usare una pipeline);
+- se il training è stocastico (alberi, reti), **ripetere con almeno 10 seed** e riportare media, minimo e massimo. Con 45 prove di test un errore vale 2,2 punti percentuali: un'esecuzione singola non basta per confrontare due modelli;
+- se in futuro una prova viene divisa in finestre, tutte le sue finestre stanno nello stesso fold.
+
+**Metriche:**
+- classificazione: matrice di confusione, accuracy, balanced accuracy, recall e F1 per classe, per ogni fold;
+- regressione: RMSE e MAE per fold **e per livello di severità**, più il grafico stimato contro vero.
+
+**Verifica finale sui gruppi di test** (D50, D51), da fare **una volta sola**, quando modello e parametri sono già scelti con il protocollo sopra:
+1. allenare il modello scelto su **tutto** il gruppo principale (280 prove, con i pesi D47);
+2. applicarlo a `ml_ready/test_severita/` e `ml_ready/test_velocita/` e riportare le stesse metriche (per livello di severità, per velocità, per classe);
+3. in `test_velocita`, 2500 rpm è un'interpolazione (fra 2000 e 3000) e 4000 rpm un'estrapolazione: riportarle separate. Le prove con s = 0,27 e 0,79 a 2500/4000 rpm sono il caso più difficile (velocità e severità mai viste insieme).
+
+**Riferimento da battere** (note tecniche Fase 3 §10, prova indicativa **sulla versione `dati-v1`, 180 prove**; da ricalcolare su `dati-v2` con il banco di prova comune): bagged trees con 100 alberi su tutte le 19 feature + `rpm`, 10 seed:
+
+| Fold di test | Accuracy (media, min–max) |
+|---|---|
+| 1500 rpm | 100 % (100–100) |
+| 1800 rpm, 2000 rpm | 100 % (una sola esecuzione) |
+| 3000 rpm | 93,3 % (88,9–100) |
+
+Regressione della severità con lo stesso modello: RMSE per fold 0,120 / 0,039 / 0,046 / 0,139, media ≈ 0,086 (una sola esecuzione). Valori ricalcolati il 13/10/2026 dopo la correzione delle frazioni di banda (§11); prima della correzione 3000 rpm dava 95,6 %: la differenza rientra nella variabilità fra seed. Gli errori di classificazione sono gravi scambiati per lievi a 3000 rpm: il punto da migliorare è la dipendenza delle feature dalla velocità.
 
 ## 8. Classificazione e RUL sono due attività diverse
 
-La tabella attuale contiene prove a severità fissa: descrive stati del cuscinetto, ma non una traiettoria temporale di degrado. È adatta alla classificazione e a una regressione della severità, non costituisce da sola un dataset RUL.
+Le prove attuali sono **fotografie a difetto fisso**: descrivono stati del cuscinetto, non una storia di degrado. Vanno bene per classificazione e regressione della severità, ma da sole **non** formano un dataset per il RUL.
 
-Per stimare il RUL serviranno una legge di crescita del difetto motivata da una fonte, sequenze ordinate nel tempo, feature estratte a intervalli e una definizione esplicita di fine vita. Solo dopo si potrà valutare una LSTM o un altro modello sequenziale. Tenere target e dati RUL separati da quelli della classificazione.
+Per il RUL servono:
+1. una **legge di crescita del difetto** con fonte (Fase 4);
+2. sequenze ordinate nel tempo, con feature estratte a intervalli o su finestre;
+3. una definizione esplicita di **fine vita** (per esempio una soglia di severità);
+4. solo dopo, l'LSTM o un altro modello sequenziale.
+
+Il regressore della severità (§6) può essere il primo blocco: stima s a ogni istante, poi la legge di crescita fornisce il tempo alla soglia. Dati e target del RUL restano separati da quelli della classificazione.
 
 ## 9. Checklist di uscita verso la Fase 4
 
-- [x] Tabella canonica delle feature generata e verificata: 180 righe, 19 feature, 5 colonne di etichetta/metadati.
-- [ ] Esportazioni separate X, target e metadati create con ID stabili.
-- [ ] Colonne di leakage escluse da X; decisione documentata sull'uso di rpm.
-- [ ] Controllati valori mancanti, finitezza, unicità degli ID, bilanciamento e frazioni di banda.
-- [ ] Protocollo leave-one-speed-out concordato e riproducibile.
-- [ ] Preprocessing e selezione feature confinati al training di ogni fold.
-- [ ] Metriche per classe e risultati per ciascuna velocità salvati.
-- [ ] Se si affronta il RUL, definita separatamente la legge di degrado e il target temporale.
+- [x] Tabella canonica delle feature generata e verificata: 280 righe nel principale (più 40 e 160 nei gruppi di test), 19 feature, 5 colonne di etichette/metadati (`dati-v2`, 20/10/2026).
+- [x] `script/esporta_ml_ready.m` lanciato per i tre gruppi: X, target, metadati e partizioni in `ml_ready/`, controlli superati (20/10/2026). Da rilanciare se cambia la tabella canonica.
+- [x] Decisione A03 presa (D46, 13/10/2026): la regressione della severità è l'obiettivo principale.
+- [x] Decisione A04 presa (D47, 14/10/2026): pesi nell'addestramento, sempre.
+- [x] Decisione A05 presa (D50, 20/10/2026): pesi + nuovi livelli di severità; gruppo `test_severita`. Velocità di verifica 2500 e 4000 rpm nel gruppo `test_velocita` (D51).
+- [x] Linguaggio del ML: Python (D49, 20/10/2026).
+- [ ] Verifica finale sui gruppi di test, una volta sola, con il modello scelto (§7).
+- [ ] Pesi applicati in ogni fold e errore riportato per livello di severità.
+- [ ] Colonne di leakage escluse da X; scelta sull'uso di `rpm` documentata (entrambe le varianti valutate).
+- [ ] Protocollo *leave-one-speed-out* applicato con `fold_velocita.csv`; *leave-one-severity-out* per la regressione.
+- [ ] Preprocessing e selezione delle feature confinati al train di ogni fold.
+- [ ] Risultati per fold (e per livello di severità), con 10 seed, confrontati con il riferimento del §7.
+- [ ] Per il RUL: legge di crescita del difetto scelta con fonte, definizione di fine vita, formato delle sequenze.
 
 ## 10. Riferimenti nel progetto
 
-- Pianificazione della Fase 3: `planning/fase3_estrazione_feature.md`.
-- Estrazione e assemblaggio: `script/estrai_feature.m`, `script/costruisci_tabella_feature.m`.
-- Controlli: `script/verifica_feature.m`.
-- Definizioni e verifiche delle feature: `report/note_tecniche/fase3_note_tecniche.md`.
-- Decisioni D40-D44: `report/registro_decisioni.md`.
-- Requisiti della classificazione e del RUL: `planning/fase4_modello_ml.md`.
-- Tabella canonica: `dati/dataset_features/feature_tabella.csv` e `feature_tabella.mat`.
+- Piani: `planning/fase3_estrazione_feature.md`, `planning/fase4_modello_ml.md`, `planning/piano_finale_progetto.md`.
+- Estrazione: `modello/params_feature.m`, `script/estrai_feature.m`, `script/costruisci_tabella_feature.m`.
+- Verifiche: `script/verifica_feature.m`; esportazione: `script/esporta_ml_ready.m`.
+- Feature, verifiche, confronto con l'estrazione del collega e riferimento ML: `report/note_tecniche/fase3_note_tecniche.md` (§3, §4, §6, §10).
+- Decisioni: `report/registro_decisioni.md` (D02 e D46 obiettivi, D34 classi, D40–D45 feature, D47 pesi per lo sbilanciamento delle severità).
+- Guida al dataset grezzo: `report/istruzioni_dataset_fase3.md`.
+
+## 11. Revisioni di questa guida
+
+- **13/10/2026**, revisione della prima versione del collega:
+  - codice di esportazione spostato in `script/esporta_ml_ready.m`, con controlli automatici (`assert`), la variante con `rpm` e le partizioni salvate in `split/fold_velocita.csv`;
+  - aggiunte la composizione per severità del dataset, le avvertenze sulle feature, il protocollo *leave-one-severity-out*, il riferimento da battere e la lettura in Python;
+  - la regressione della severità è proposta come obiettivo principale (A03, poi decisa con D46).
+- **Correzione nella Fase 3 trovata con questa guida**: il controllo "le frazioni di banda sommano a 1" falliva (somma fino a 1,0038), perché `bandpower` contava due volte le righe dello spettro a 2, 3 e 4 kHz. Corretto in `script/estrai_feature.m` (un solo spettro, bande non sovrapposte): ora la somma è 1 esatto, le frazioni sono cambiate al massimo dell'1,4 % e le altre feature sono identiche. Tabella rigenerata, verifiche rilanciate; versione precedente in `_archivio/fase3_frazioni_banda_20261013/`.
+- **13/10/2026, sera**: decisione D46 (la severità è l'obiettivo principale, le classi si ricavano dalla stima); tolta `y_binario.csv` (inutile: sano/guasto è sempre al 100 %); aperta A04 sullo sbilanciamento delle severità.
+- **14/10/2026**: decisione D47, sbilanciamento delle severità corretto con i pesi (codice MATLAB e Python nel §6); livelli nuovi rimandati all'upgrade U12.
+- **20/10/2026**: dataset `dati-v2` (D50, D51): gruppo principale da 180 a 280 prove con i livelli 0,1 · 0,4 · 0,6 · 0,75 · 0,9; gruppi di test `test_severita` (0,27 e 0,79) e `test_velocita` (2500 e 4000 rpm). `costruisci_tabella_feature` ed `esporta_ml_ready` diventano funzioni con il gruppo come argomento; il codice di esportazione non è più ricopiato nel §4. Aggiornati §1, §4, §6, §7, §9; A05 chiusa (§12). Linguaggio del ML: Python (D49).
+
+## 12. Da decidere insieme: solo pesi o anche nuovi livelli di severità (A05)
+
+*Sezione scritta il 14/10/2026 per riassumere la discussione fra l'utente e Claude, a cui il collega non ha partecipato. Riferimenti: D46, D47, upgrade U12.*
+
+> **Deciso il 20/10/2026 (D50): opzione 2, pesi + nuovi livelli.** Livelli di allenamento 0,1 · 0,4 · 0,6 · 0,75 · 0,9; livelli di verifica 0,27 e **0,79** (non 0,85 come proposto sotto: 0,85 dista solo 0,02 da 0,83, meno dell'errore tipico, e il suo seme del rumore coincideva con il seme dei colpi di 0,9). Composizione dei gruppi nel §1. Il resto della sezione resta come spiegazione della scelta.
+
+### 12.1 Cosa è stato deciso
+
+1. **Il ML deve stimare la severità come numero** (s da 0 a 1, cioè la larghezza del difetto divisa per 0,533 mm), non solo dire sano/lieve/grave (D46). La classe si ricava dal numero: s = 0 sano, s ≤ 0,5 lieve, s > 0,5 grave (D34). Motivi: dà più informazione, e serve per il RUL. Se si sa quanto è grande il difetto oggi e quanto in fretta cresce, si calcola quanto manca alla fine vita.
+2. **La classificazione binaria sano/guasto è stata tolta**: con le nostre feature è sempre al 100 %.
+
+### 12.2 Il problema: le severità non sono bilanciate
+
+Il dataset è stato costruito in Fase 2 quando l'obiettivo erano le tre classi, quindi sono state bilanciate le **classi** (60 sani, 60 lievi, 60 gravi). Ma lievi e gravi sono divisi in tre livelli ciascuno, mentre i sani sono un livello solo:
+
+| s | 0 | 0,2 | 0,33 | 0,5 | 0,67 | 0,83 | 1 |
+|---|---|---|---|---|---|---|---|
+| prove | **60** | 20 | 20 | 20 | 20 | 20 | 20 |
+
+Per la regressione della severità questo crea due rischi:
+- **il voto viene gonfiato**: i sani sono facilissimi (il guasto più debole sta 21 volte sopra il sano più alto), quindi su di loro l'errore è circa zero. Con un terzo dei dati "regalati", l'errore medio sembra più basso di quanto è sui guasti;
+- **il modello può essere attirato verso lo zero**, perché ne ha visti di più. Con le nostre feature è un rischio basso, ma va controllato.
+
+In più i 60 sani non sono 60 prove davvero diverse: vengono da **4 simulazioni** (una per velocità), ciascuna con 15 rumori diversi.
+
+### 12.3 La correzione già adottata: i pesi (D47)
+
+Durante l'addestramento ogni prova "conta" in modo inversamente proporzionale a quante prove ci sono con la stessa severità. Oggi: **sani 1/3, guasti 1**, così i 60 sani pesano come 20. Non si cambia né si butta nessun dato. Codice nel §6 (una riga in MATLAB, `'Weights'`, o in Python, `sample_weight`). Il codice MATLAB è stato provato: i sani pesano in totale come ogni livello di guasto, e in una prova veloce a 3000 rpm l'errore sulla severità passa da 0,139 a 0,112 (una sola esecuzione, indicativo).
+
+**I pesi vanno usati in ogni caso.** L'errore si riporta **per livello di severità**, non solo in media.
+
+### 12.4 Cosa resta da decidere: aggiungere anche nuovi livelli? (A05)
+
+I pesi correggono lo sbilanciamento, ma non risolvono un altro limite: il modello vede **solo 6 livelli di guasto**. Un buon risultato potrebbe significare due cose diverse:
+1. il modello **ha capito** come cambia la vibrazione al crescere del difetto, e saprebbe stimare qualsiasi valore;
+2. il modello **ha imparato 6 "impronte" a memoria**: davanti a un difetto di 0,4 risponderebbe 0,33 o 0,5.
+
+Con i dati attuali non si distingue l'una dall'altra. È come un esame con domande identiche agli esercizi fatti: il voto alto non dice se lo studente ha capito. Su una macchina vera il difetto cresce in modo continuo, e per il RUL serve un modello che segua la crescita, non uno che salti da un gradino all'altro.
+
+**Opzione 1, solo pesi.** Nessun lavoro in più. Il limite dei 6 livelli si dichiara nel report. Una verifica parziale gratis: togliere un livello dall'allenamento (per esempio s = 0,5) e controllare che la stima cada fra 0,33 e 0,67 (*leave-one-severity-out*, §7).
+
+**Opzione 2, pesi + nuovi livelli (upgrade U12).** Si simulano prove a severità nuove, con lo stesso modello e lo stesso schema (4 velocità × 5 ripetizioni = 20 prove per livello):
+- **per l'allenamento**, per esempio 0,1 · 0,4 · 0,6 · 0,75 · 0,9: il modello vede 11 livelli invece di 6;
+- **per la verifica**, in una cartella separata **mai usata per allenare** (`dati/dataset_test_severita/`), uno o due valori ancora diversi, per esempio 0,27 e 0,85. Alla fine si controlla se il modello stima ~0,27 o "salta" a 0,2 o 0,33. È la prova più convincente che stima davvero la severità.
+
+Costo dell'opzione 2: circa 100 simulazioni da 25–30 s, cioè circa un'ora con i processi in parallelo; poi `costruisci_tabella_feature` ed `esporta_ml_ready` (pochi secondi). I dati attuali restano tutti; i pesi si adattano da soli.
+
+**Quando decidere:** prima dei risultati finali della Fase 4. Se i livelli si aggiungono dopo, i modelli vanno riallenati e le valutazioni rifatte.
+
+**Perché non simulare semplicemente più prove ai livelli attuali** (fino a 60 per livello): sarebbero 240 simulazioni di prove quasi identiche a quelle che ci sono (cambiano solo il rumore e piccole variazioni dei colpi). Il risultato sarebbe quasi uguale ai pesi, a un costo molto più alto.
+
+| | Solo pesi | Pesi + nuovi livelli |
+|---|---|---|
+| Lavoro | nessuno (già nel §6) | ~1 h di simulazione, poi rigenerare le tabelle |
+| Sbilanciamento | corretto | corretto |
+| Il modello vede | 6 livelli di guasto | 11 livelli di guasto |
+| Verifica su severità mai viste | parziale (*leave-one-severity-out*) | completa (cartella separata) |
+| Per l'esame | limite da dichiarare | risultato più forte |
+
+Proposta di Claude: opzione 2, se c'è tempo prima dei risultati finali; altrimenti opzione 1, con il limite dichiarato.

@@ -1,36 +1,67 @@
-function genera_dataset(worker, n_worker)
-%GENERA_DATASET  Genera il dataset della Fase 2 (griglia D35) in dati/dataset/.
+function genera_dataset(worker, n_worker, gruppi)
+%GENERA_DATASET  Genera le prove del dataset (griglie D35, D50, D51) in dati/.
 %
-%   genera_dataset(worker, n_worker)
+%   genera_dataset(worker, n_worker)            % gruppo 'principale'
+%   genera_dataset(worker, n_worker, gruppi)    % gruppi: char o cell, vedi sotto
 %
 % La griglia e' divisa tra n_worker processi MATLAB indipendenti (niente
 % Parallel Toolbox): il processo 'worker' (1..n_worker) esegue le simulazioni
 % j con mod(j-1, n_worker) == worker-1. Una prova gia' salvata viene saltata,
-% quindi si puo' rilanciare dopo un'interruzione.
+% quindi si puo' rilanciare dopo un'interruzione (e le 180 prove della
+% griglia D35 gia' presenti in dati/dataset/ non vengono rifatte).
+%
+% Gruppi (ognuno nella sua cartella, cosi' le prove di test non si mescolano
+% mai con quelle di allenamento):
+%   'principale'     dati/dataset/                 allenamento
+%                    s = D35 {0,2 0,33 0,5 0,67 0,83 1} + D50 {0,1 0,4 0,6 0,75 0,9}
+%                    x rpm {1500 1800 2000 3000} x run 1-5, + sano run 1-15
+%   'test_severita'  dati/dataset_test_severita/   severita' mai viste (D50)
+%                    s = {0,27 0,79} x rpm {1500 1800 2000 3000} x run 1-5
+%   'test_velocita'  dati/dataset_test_velocita/   velocita' mai viste (D51)
+%                    s = tutti i livelli sopra {0,1 ... 1, 0,27, 0,79}
+%                    x rpm {2500 4000} x run 1-5, + sano run 1-15
 %
 % Lancio di 4 processi in background (da MATLAB, cartella del progetto):
+%   g = '{''principale'',''test_severita'',''test_velocita''}';
 %   for w = 1:4
-%       system(sprintf('start "dataset %d" /min matlab -batch "cd(''%s''); setup_progetto; genera_dataset(%d,4)"', w, pwd, w));
+%       system(sprintf('start "dataset %d" /min matlab -batch "cd(''%s''); setup_progetto; genera_dataset(%d,4,%s)"', w, pwd, w, g));
 %   end
-% Alla fine:  crea_indice_dataset   (scrive dati/dataset/dataset_indice.csv)
+% Alla fine, per ogni cartella:  crea_indice_dataset(cartella)
 %
-% Griglia (D35): s in {0,2 0,33 0,5 0,67 0,83 1} x rpm {1500 1800 2000 3000} x run 1-5
-%                + sano: 1 simulazione per velocita', run 1-15 (solo rumori diversi)
-% Seed (riproducibile): seed = 100000*round(100*s) + rpm + run ; rumore: seed + 500000
+% Seed (riproducibile, invariato da D35): seed = 100000*round(100*s) + rpm + run ;
+% rumore: seed + 500000. Nessun livello dista 0,05 da un altro, quindi il seme
+% del rumore di una prova non coincide mai con il seme dei colpi di un'altra.
 
     if nargin < 2, worker = 1; n_worker = 1; end
+    if nargin < 3, gruppi = {'principale'}; end
+    if ischar(gruppi) || isstring(gruppi), gruppi = cellstr(gruppi); end
     root = fileparts(fileparts(mfilename('fullpath')));
-    dird = fullfile(root,'dati','dataset');  if ~exist(dird,'dir'), mkdir(dird); end
-    flog = fullfile(dird, sprintf('log_worker%d.txt', worker));
 
-    sev  = [0.20 0.33 0.50 0.67 0.83 1.00];
-    rpms = [1500 1800 2000 3000];
+    sev_D35  = [0.20 0.33 0.50 0.67 0.83 1.00];
+    sev_D50  = [0.10 0.40 0.60 0.75 0.90];          % nuovi livelli di allenamento (D50)
+    sev_test = [0.27 0.79];                          % livelli di verifica, mai in allenamento (D50)
+    rpm_all  = [1500 1800 2000 3000];                % velocita' di allenamento (D35)
+    rpm_test = [2500 4000];                          % velocita' di verifica, mai in allenamento (D51)
     n_run_guasto = 5;  n_run_sano = 15;
 
-    % elenco dei lavori: {severity, rpm, vettore run}
+    % elenco dei lavori: {severity, rpm, vettore run, cartella}
     J = {};
-    for rp = rpms, J(end+1,:) = {0, rp, 1:n_run_sano}; end %#ok<AGROW>
-    for s = sev, for rp = rpms, for r = 1:n_run_guasto, J(end+1,:) = {s, rp, r}; end, end, end %#ok<AGROW>
+    for g = 1:numel(gruppi)
+        switch gruppi{g}
+            case 'principale'
+                sev = sort([sev_D35 sev_D50]);  rpms = rpm_all;   sano = true;   cart = 'dataset';
+            case 'test_severita'
+                sev = sev_test;                 rpms = rpm_all;   sano = false;  cart = 'dataset_test_severita';
+            case 'test_velocita'
+                sev = sort([sev_D35 sev_D50 sev_test]);  rpms = rpm_test;  sano = true;  cart = 'dataset_test_velocita';
+            otherwise
+                error('Gruppo sconosciuto: %s', gruppi{g});
+        end
+        dird = fullfile(root,'dati',cart);  if ~exist(dird,'dir'), mkdir(dird); end
+        if sano, for rp = rpms, J(end+1,:) = {0, rp, 1:n_run_sano, dird}; end, end %#ok<AGROW>
+        for s = sev, for rp = rpms, for r = 1:n_run_guasto, J(end+1,:) = {s, rp, r, dird}; end, end, end %#ok<AGROW>
+    end
+    flog = fullfile(root,'dati', sprintf('log_genera_dataset_worker%d.txt', worker));
 
     % cache di Simulink separata per ogni processo (evita conflitti tra processi paralleli)
     cache_w = fullfile(root,'_cache',sprintf('worker%d',worker));  if ~exist(cache_w,'dir'), mkdir(cache_w); end
@@ -38,21 +69,23 @@ function genera_dataset(worker, n_worker)
 
     params_guasto;
     load_system('modello_guasto');
-    scrivi(flog, 'worker %d/%d avviato %s, lavori totali %d\n', worker, n_worker, string(datetime('now')), size(J,1));
+    scrivi(flog, 'worker %d/%d avviato %s, gruppi %s, lavori totali %d\n', worker, n_worker, ...
+        string(datetime('now')), strjoin(gruppi, ','), size(J,1));
     for j = worker:n_worker:size(J,1)
-        [s, rp, runs] = J{j,:};
+        [s, rp, runs, dird] = J{j,:};
         if s == 0, classe = 'sano'; elseif s <= soglia_lieve_grave, classe = 'lieve'; else, classe = 'grave'; end
         nomi = arrayfun(@(r) fullfile(dird, sprintf('%s_sev%03d_%drpm_run%02d.mat', classe, round(100*s), rp, r)), runs, 'UniformOutput', false);
+        [~, nome_cart] = fileparts(dird);
         if all(cellfun(@(f) exist(f,'file') == 2, nomi))
-            scrivi(flog, '  [%3d] s=%.2f %d rpm run %s: gia'' presente\n', j, s, rp, mat2str(runs));  continue
+            scrivi(flog, '  [%3d] %s s=%.2f %d rpm run %s: gia'' presente\n', j, nome_cart, s, rp, mat2str(runs));  continue
         end
         seeds = 100000*round(100*s) + rp + runs;
         try
             [~, ris] = simula_prova_guasto(s, rp, runs, seeds, dird, true);
-            scrivi(flog, '  [%3d] s=%.2f %d rpm run %s: %.0f s, err impulso %+.4f %%, rms %.3f, kurt %.2f\n', ...
-                j, s, rp, mat2str(runs), ris(1).t_calc, ris(1).err_impulso_pct, ris(1).rms_mis, ris(1).kurt_mis);
+            scrivi(flog, '  [%3d] %s s=%.2f %d rpm run %s: %.0f s, err impulso %+.4f %%, rms %.3f, kurt %.2f\n', ...
+                j, nome_cart, s, rp, mat2str(runs), ris(1).t_calc, ris(1).err_impulso_pct, ris(1).rms_mis, ris(1).kurt_mis);
         catch e
-            scrivi(flog, '  [%3d] s=%.2f %d rpm run %s: ERRORE %s\n', j, s, rp, mat2str(runs), e.message);
+            scrivi(flog, '  [%3d] %s s=%.2f %d rpm run %s: ERRORE %s\n', j, nome_cart, s, rp, mat2str(runs), e.message);
         end
     end
     scrivi(flog, 'worker %d FINE %s\n', worker, string(datetime('now')));

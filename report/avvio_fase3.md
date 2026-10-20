@@ -49,7 +49,7 @@ Risonanze della struttura dove va l'energia dei colpi: **2060, 2408, 3255, 3404 
 
 ## 5. Cosa deve fare la Fase 3
 
-Trasformare le 180 prove in una **tabella di feature** (una riga per prova, una colonna per feature, più le etichette `classe`, `severity`, `rpm`, `run`, `file`), salvata in `dati/feature/` come `.mat` e `.csv`. È l'input della Fase 4. Piano e checklist: `planning/fase3_estrazione_feature.md`. Guida operativa già scritta per il collega: **`report/istruzioni_dataset_fase3.md`** (formato dei file, codice di lettura in MATLAB e Python, significato di ogni campo, avvertenze).
+Trasformare le 180 prove in una **tabella di feature** (una riga per prova, una colonna per feature, più le etichette `classe`, `severity`, `rpm`, `run`, `file`), salvata in `dati/dataset_features/` come `.mat` e `.csv`. È l'input della Fase 4. Piano e checklist: `planning/fase3_estrazione_feature.md`. Guida operativa già scritta per il collega: **`report/istruzioni_dataset_fase3.md`** (formato dei file, codice di lettura in MATLAB e Python, significato di ogni campo, avvertenze).
 
 Feature in ordine di utilità attesa:
 1. **Ampiezza dell'inviluppo a BPFO e alle prime armoniche** (la più diagnostica), normalizzata sull'rms per non misurare solo l'intensità. Catena: filtro passa-banda 1–5,5 kHz (Butterworth 4° ordine, `filtfilt`) → `hilbert` → `abs` → FFT dell'inviluppo.

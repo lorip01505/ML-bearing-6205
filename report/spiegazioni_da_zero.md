@@ -892,7 +892,7 @@ Esempio con le 9 sfere vere, una in fondo:
 
 ## P. Le feature (Fase 3): da 40 000 numeri a 19
 
-**Perché servono.** Una prova sono 40 000 valori di accelerazione (2 s a 20 kHz). Un classificatore classico non sa cosa farne: gli servono pochi numeri che riassumano lo stato del cuscinetto. Ogni prova diventa così una riga con 19 numeri, le **feature**. La tabella con le 180 righe è in `dati/feature/feature_tabella.csv`.
+**Perché servono.** Una prova sono 40 000 valori di accelerazione (2 s a 20 kHz). Un classificatore classico non sa cosa farne: gli servono pochi numeri che riassumano lo stato del cuscinetto. Ogni prova diventa così una riga con 19 numeri, le **feature**. La tabella con le 180 righe è in `dati/dataset_features/feature_tabella.csv`.
 
 **Le cinque famiglie, in parole semplici.**
 1. **Quanto vibra e quanto è "a colpi"** (rms, kurtosis, fattore di cresta…): le statistiche del segnale grezzo. Facili da calcolare, ma l'rms a 1500 rpm non ordina la severità (§I) e la kurtosis cambia molto con la velocità.
@@ -908,3 +908,15 @@ Esempio con le 9 sfere vere, una in fondo:
 **Il confronto con il cuscinetto vero.** Applicata ai file CWRU, la stessa catena trova BPFO come pulsazione principale nei file 130 e 234, ma con un'ampiezza relativa circa dieci volte più bassa: il nostro modello produce un guasto "più pulito" del reale, perché contiene quasi solo i colpi, mentre il banco vero ha anche altre sorgenti di vibrazione. È coerente con la kurtosis più alta del modello vista in Fase 2, ed è un limite da dichiarare all'esame.
 
 **La banda fissa e il kurtogramma.** La banda 1–5,5 kHz è stata scelta guardando i modi del *nostro* modello. Su una macchina vera le risonanze non si conoscono in anticipo: si cerca la banda in cui il segnale è più "a colpi" con il **kurtogramma** (Antoni 2006). Non l'abbiamo adottato adesso perché sul nostro dataset la banda fissa funziona già benissimo e mantiene le feature confrontabili fra le prove; è documentato come upgrade U04.
+
+## Q. Il dataset ampliato (`dati-v2`, 20/10/2026)
+
+**Cosa è cambiato.** Al dataset di allenamento sono stati aggiunti 5 livelli di severità (0,1 · 0,4 · 0,6 · 0,75 · 0,9): ora il modello impara da 11 livelli invece che da 6, cioè da una "scala" più fitta (D50). In più ci sono due gruppi di prove **che il modello non vede mai durante l'allenamento**, usati solo per l'esame finale:
+- **severità mai viste**: 0,27 e 0,79, che stanno a metà fra due livelli di allenamento. Se il modello risponde circa 0,27 ha capito la relazione fra vibrazione e difetto; se risponde 0,2 o 0,33 sta solo riconoscendo i livelli che ha già visto;
+- **velocità mai viste**: 2500 rpm (in mezzo alle velocità di allenamento: "interpolazione") e 4000 rpm (fuori: "estrapolazione", il caso più difficile) (D51).
+
+**Perché 0,79 e non 0,85.** 0,85 dista solo 0,02 da 0,83, che è un livello di allenamento: con un errore tipico del modello di qualche centesimo, una risposta "0,83" non direbbe se il modello ha stimato bene o è "saltato" al livello noto. In più, con la regola dei semi (seme del rumore = seme + 500 000), il rumore di 0,85 avrebbe usato gli stessi numeri casuali dei colpi di 0,9.
+
+**Il caso più debole: s = 0,1.** Un difetto largo 0,053 mm. Ogni colpo ha una forza proporzionale a s e una durata proporzionale a s (Δt = w/v), quindi la sua "area" (l'impulso, 2·F·Δt/π) cresce come **s²**: dimezzando il difetto, il colpo diventa quattro volte più debole. A 3000–4000 rpm il segnale del guasto è più debole del rumore di misura. Eppure l'inviluppo a BPFO lo trova lo stesso, almeno 14 volte sopra i sani: è il vantaggio dell'inviluppo, che cerca una **ripetizione regolare** (un colpo ogni 1/BPFO), non un segnale forte.
+
+**Il controllo fatto prima di simulare.** A 4000 rpm con s = 0,1 il colpo dura 13,6 milionesimi di secondo, meno di 3 passi del solutore (5 µs). Per essere sicuri che il simulatore lo calcolasse bene, gli stessi casi sono stati simulati anche con un passo 5 volte più fine: le feature sono risultate uguali entro lo 0,08 %. Quindi il passo da 5 µs va bene (note tecniche Fase 3 §11.1).

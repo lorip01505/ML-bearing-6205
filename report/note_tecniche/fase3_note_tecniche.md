@@ -14,9 +14,9 @@ Trasformare le 180 prove di `dati/dataset/` in una **tabella di feature**: una r
 | `script/estrai_feature.m` | Funzione: segnale + Fs + rpm → una riga di feature. **Usa solo il segnale e la velocità**, nessuna etichetta del file |
 | `script/costruisci_tabella_feature.m` | Ciclo sulle 180 prove (canale `acc_y_mis`), salvataggio e log. ~10–15 s in tutto |
 | `script/verifica_feature.m` | Tutte le verifiche del §4 + figura |
-| `dati/feature/feature_tabella.mat` | Tabella `T` (180 × 24) e parametri `PF` |
-| `dati/feature/feature_tabella.csv` | Stessa tabella per Python |
-| `dati/feature/feature_log.txt`, `verifica_feature_log.txt` | Log |
+| `dati/dataset_features/feature_tabella.mat` | Tabella `T` (180 × 24) e parametri `PF` |
+| `dati/dataset_features/feature_tabella.csv` | Stessa tabella per Python |
+| `dati/dataset_features/feature_log.txt`, `verifica_feature_log.txt` | Log |
 | `report/figure/fase3_scatter_feature.png` | Prima analisi visiva |
 
 **Perché le frequenze non si leggono da `info`**: `info` contiene anche le etichette (severity, istanti dei colpi). Se la funzione leggesse da lì rischierebbe di "barare". BPFO viene ricalcolata come `k_BPFO · rpm/60` con `k_BPFO = 3,5848` dalla geometria del 6205 (`params_guasto.m`, D09). Così la stessa funzione si applica senza modifiche ai file CWRU e a dati futuri.
@@ -56,7 +56,7 @@ acc_y_mis ─┬─► statistiche nel tempo (rms, kurtosis, skewness, crest, pi
 
 `rpm` sta fra le etichette ed è usabile come feature (D40).
 
-## 4. Verifiche (log: `dati/feature/verifica_feature_log.txt`)
+## 4. Verifiche (log: `dati/dataset_features/verifica_feature_log.txt`)
 
 ### 4.1 Segnali sintetici con risposta nota
 
@@ -114,6 +114,7 @@ Con `kurtogram(x, Fs, 6)` (Signal Processing Toolbox), la banda di massima kurto
 | `cv_intervallo` = 0,043 invece di ~0 sul treno sintetico perfetto (prova C), con la deviazione standard | Il treno sintetico ha un colpo in meno dei `K` periodi: il picco in più è spurio e crea **un solo** intervallo da 1,62 periodi su 213, che basta a portare la std a 0,04 | Dispersione robusta 1,4826·MAD/mediana (D44): 0,0000 |
 | Dopo la correzione il risultato non cambiava | Il file sul PC **non era stato aggiornato**: la scrittura risultava fatta, ma il contenuto era quello vecchio (già successo in Fase 2) | Riscrittura forzata e controllo del contenuto da MATLAB (`contains(fileread(...), ...)`) dopo **ogni** scrittura |
 | `cv_intervallo` "a gradini" (0,00797 ripetuto in molte righe) | Posizione dei picchi al campione intero: a 20 kHz e 1800 rpm un campione vale 0,54 % del periodo, metà del jitter da misurare | Interpolazione parabolica del picco (precisione sotto il campione): la feature passa da 0,0080 a 0,0100 = valore vero |
+| Le frazioni di banda non sommavano esattamente a 1 (fino a 1,0038; trovato il 13/10/2026 dal controllo di `esporta_ml_ready.m`) | `bandpower` banda per banda include in entrambe le bande i bin di confine a 2, 3 e 4 kHz (9004 bin invece di 9001) | Un solo periodogramma (Hamming) e bande [f1, f2) non sovrapposte (D45): somma = 1 esatto, frazioni cambiate ≤ 1,4 %, altre feature identiche; tabella rigenerata e verifiche rilanciate |
 
 ## 8. Checklist della Fase 3
 
@@ -138,7 +139,9 @@ Con `kurtogram(x, Fs, 6)` (Signal Processing Toolbox), la banda di massima kurto
 
 ## 10. Confronto con l'estrazione del collega (13/10/2026)
 
-Il collega ha scritto un'estrazione indipendente (copiata senza modifiche ai calcoli in `script/confronto_feature/feature_collega.m`; tabella in `dati/feature/feature_collega_confronto.mat`). Feature: rms, kurtosis, skewness, crest, picco-picco, `amp_1x` (spettro grezzo con finestra di Hann), e il rapporto picco/fondo dell'inviluppo a 1×–5× BPFO: banda 1,5–5 kHz, massimo dello spettro d'inviluppo entro ±3 % da k·BPFO diviso per la mediana dello spettro fra 10 e 600 Hz. Target anche come regressione sulla severity.
+Il collega ha scritto un'estrazione indipendente (copiata senza modifiche ai calcoli in `script/confronto_feature/feature_collega.m`; tabella in `dati/dataset_features/feature_collega_confronto.mat`). Feature: rms, kurtosis, skewness, crest, picco-picco, `amp_1x` (spettro grezzo con finestra di Hann), e il rapporto picco/fondo dell'inviluppo a 1×–5× BPFO: banda 1,5–5 kHz, massimo dello spettro d'inviluppo entro ±3 % da k·BPFO diviso per la mediana dello spettro fra 10 e 600 Hz. Target anche come regressione sulla severity.
+
+> *19/10/2026*: i due file sono stati **cancellati di proposito** perché non servono più (lo script dal collega nel commit `4acb6b4`, la tabella dall'utente). I risultati di questa sezione restano validi come registrazione del confronto; se servisse, lo script si recupera da git (commit `dfecee5`).
 
 **Verifiche fatte sulle sue feature.**
 - Inviluppo a BPFO: sani 1,98 in media (massimo 3,1), guasti 94,5 (minimo 66,7) → rapporto **21**, uguale alla catena D41–D42. Sui sani vale ~2 e non ~1 perché si prende il massimo fra decine di bin di rumore: è un effetto atteso, non un errore.
@@ -166,3 +169,36 @@ Regressione della severity (bagged trees, una inizializzazione), RMSE medio sull
 **Cosa correggere nella sua versione** (se si tiene): togliere `amp_1x`; aggiungere l'ampiezza assoluta a BPFO e le frazioni di energia in banda; BPFO da `k_BPFO·rpm/60`; errore esplicito se manca `acc_y_mis`; percorsi dalla root e `mkdir` dell'uscita.
 
 **Cosa migliorare in entrambe** (Fase 4): gli errori stanno alla velocità fuori dall'intervallo di addestramento, perché alberi e soglie non estrapolano. Servono feature meno dipendenti dalla velocità (per esempio ampiezze divise per una legge in funzione di rpm da ricavare dai dati, rapporti fra feature) e la verifica dell'effetto con lo stesso protocollo a più inizializzazioni.
+
+**Aggiornamento del 13/10/2026 (dopo D45).** Con le frazioni di banda corrette la prova di riferimento (stessa procedura, 10 seed) dà: 1500 rpm 100 % (100–100), 3000 rpm 93,3 % (88,9–100); 1800 e 2000 rpm 100 %; regressione RMSE 0,120 / 0,039 / 0,046 / 0,139 (media 0,086). La differenza rispetto al 95,6 % precedente rientra nella variabilità fra seed. Valori riportati in `report/guida_preparazione_dati_ml.md` §7.
+
+## 11. Ampliamento del dataset: nuovi livelli e velocità di verifica (20/10/2026)
+
+Decisioni D50 (livelli 0,1 · 0,4 · 0,6 · 0,75 · 0,9 in allenamento; 0,27 e 0,79 di verifica) e D51 (2500 e 4000 rpm solo come test finale). Griglie in `script/genera_dataset.m` (gruppi `principale`, `test_severita`, `test_velocita`); `costruisci_tabella_feature` ed `esporta_ml_ready` diventano funzioni con il gruppo come argomento (calcoli invariati; versioni precedenti in `_archivio/dataset_v2_20261020/`).
+
+### 11.1 Verifica del passo del solutore con i colpi più corti
+
+Con s = 0,1 e 4000 rpm il colpo dura Δt = w/v = (0,1 · 0,533 mm) / 3,92 m/s = **13,6 µs**, cioè 2,7 passi da 5 µs (D37; finora il colpo più corto era 36 µs, s = 0,2 a 3000 rpm, 7 passi). Prima di generare le prove, ogni caso critico è stato simulato con il passo normale (5 µs) e con un passo 5 volte più fine (1 µs) come riferimento, sul segnale pulito (`script/verifica_passo_colpi_corti.m`, uscita in `dati/verifica_passo_colpi_corti.txt`):
+
+| Caso | Δt [µs] | Passi da 5 µs | Errore impulso 5 µs / 1 µs | Differenza feature (5 µs contro 1 µs) | rms(differenza)/rms |
+|---|---|---|---|---|---|
+| s = 0,1, 4000 rpm | 13,6 | 2,7 | +0,038 % / −0,003 % | rms 0,05 %, `env_bpfo_1x` 0,08 %, `frac_3_4k` 0,02 % | 1,0 % |
+| s = 0,1, 3000 rpm | 18,1 | 3,6 | −0,004 % / −0,004 % | rms < 0,01 %, `env_bpfo_1x` 0,02 %, `frac_3_4k` < 0,01 % | 0,6 % |
+| s = 0,2, 4000 rpm | 27,2 | 5,4 | −0,007 % / 0,000 % | tutte ≤ 0,02 % | 0,3 % |
+
+**Conclusione**: il passo di 5 µs resta adeguato. Le feature cambiano al massimo dello 0,08 %, molto meno della variabilità fra run (jitter, ampiezze, rumore). Il solutore valuta la forza anche a metà passo (ode4), quindi la tabella della forza (passo 2 µs, almeno 17 punti per colpo) è campionata più fittamente dei soli 5 µs.
+
+### 11.2 Osservazione: s = 0,1 è il nuovo caso più debole
+
+Nel segnale pulito l'rms vale 0,42 m/s² a 4000 rpm e 0,47 m/s² a 3000 rpm, **sotto** il rumore di misura (σ = 0,652 m/s², D36): circa −4 e −3 dB, contro +7,7 dB per s = 0,2 a 4000 rpm. È coerente con la fisica del colpo: l'area dell'impulso vale 2·F·Δt/π, con F ∝ s e Δt ∝ s, quindi cresce come s². Dimezzando s l'impulso diventa un quarto (1,58 / 4 ≈ 0,40 m/s², in accordo con 0,42). Il caso più debole del dataset non sta più ~9 dB sopra il rumore (§3 dello stato): bisogna verificare sulle feature se s = 0,1 si separa ancora dai sani.
+
+### 11.3 Generazione e verifiche (20/10/2026)
+
+- **272 simulazioni** in 5 processi paralleli (`genera_dataset(w,5,{'principale','test_severita','test_velocita'})`), circa 40 minuti, **nessun errore**. Le 124 simulazioni già presenti della griglia D35 sono state saltate.
+- Prove: principale **280** (sani 60, lievi 100, gravi 120); `test_severita` **40** (lievi 20, gravi 20); `test_velocita` **160** (sani 30, lievi 60, gravi 70). Errore massimo sull'impulso trasmesso: 0,060 % / 0,010 % / 0,138 %.
+- **Le 180 prove di `dati-v1` hanno feature identiche** nella tabella nuova (differenza massima 0): l'ampliamento non cambia nulla di ciò che c'era.
+- `esporta_ml_ready` superato per i tre gruppi (controlli su numero di prove, livelli, velocità, bilanciamento per severità e velocità, coerenza classe/severità).
+- **s = 0,1 contro sani** (`env_bpfo_1x_rel`, massimo dei sani contro minimo di s = 0,1): 1500 rpm 0,028 / 0,548 (rapporto 19,6); 1800 rpm 26,2; 2000 rpm 14,9; 2500 rpm 20,2; 3000 rpm 23,2; 4000 rpm 0,027 / 0,390 (14,4). Il guasto più debole resta separato dai sani di almeno 14 volte anche se nel segnale grezzo è sotto il rumore (rms misurato 0,77–0,91 m/s² contro 0,65). Con `dati-v1` il rapporto minimo era 21.
+- **`verifica_feature.m` sul principale**: controlli sintetici invariati; BPFI e BSF al livello del rumore; `cv_intervallo` sui guasti 0,0113 contro jitter vero 0,0100 (prima 0,0103: i colpi deboli di s = 0,1 rendono un po' più incerta la posizione dei picchi).
+- **`env_bpfo_1x` contro severità**: monotona a 1800, 2000 e 2500 rpm. A 1500 rpm massimo a s = 0,83 (14,3 m/s²; 0,9 → 13,9; 1 → 12,6), come l'rms (Fase 2 §8). A 3000 rpm s = 0,9 (26,6) supera di poco s = 1 (25,8); a 4000 rpm s = 0,79 (17,8) sta sotto s = 0,75 (18,5). Sono inversioni fra livelli vicini ai valori alti: la stessa causa della Fase 2 (colpi lunghi che eccitano meno i modi alti) più la variabilità delle 5 run. Per il ML: l'ampiezza a BPFO da sola non ordina i livelli alti, come già osservato.
+- Tabelle e indici della versione precedente archiviati in `_archivio/dataset_v2_20261020/`. Archivio per la release: `dati.zip` (496 MB, release `dati-v2`).
