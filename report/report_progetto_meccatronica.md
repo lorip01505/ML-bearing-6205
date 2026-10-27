@@ -1,7 +1,7 @@
 # Diagnostica predittiva di un cuscinetto a rotolamento mediante modello Simscape e Machine Learning
 
 *Report di progetto — AI/controlli in meccatronica*
-*Ultimo aggiornamento: 20/10/2026 — stato: Fase 4 in corso (dataset ampliato a 480 prove, D50–D51; ML in Python, D49)*
+*Ultimo aggiornamento: 27/10/2026 — stato: Fase 4 in corso (ML in Python, D49; primo modello di riferimento verificato, D52–D55)*
 
 > Documento di consegna, da mantenere "pulito". Tutte le scelte tecniche, con alternative e motivazioni, sono in `registro_decisioni.md`; lo storico delle modifiche è in `diario_modifiche.md`; i dettagli tecnici, i calcoli e i problemi incontrati sono in `note_tecniche/`; i miglioramenti valutati e rimandati sono in `upgrade_futuri/`.
 
@@ -36,7 +36,7 @@ Le principali scelte sono riassunte qui; l'elenco completo (con ID, alternative 
 | Modello del guasto | Coppia di forze impulsive a semi-sinusoide alla frequenza BPFO; ampiezza e durata legate alla larghezza del difetto | Ogni valore viene da una formula, da una fonte o da una misura sui dati CWRU; la severità in mm permette il confronto diretto con il CWRU |
 | Rumore di misura | Bianco gaussiano, σ = 0,652 m/s² | Rappresenta le sorgenti di vibrazione non modellate con l'intensità misurata su un banco reale con cuscinetto sano (CWRU) |
 | Classi | sano (s = 0), lieve (s ≤ 0,5), grave (s > 0,5) | La classe lieve comprende il difetto CWRU più piccolo (0,18 mm) |
-| Obiettivo ML | Classificazione (SVM / random forest) + RUL (LSTM) | La classificazione è la base solida; il RUL è l'estensione |
+| Obiettivo ML | Stima della severità del difetto (regressione) e classificazione sano / lieve / grave; RUL (LSTM) come estensione | La severità dà più informazione delle tre classi ed è il ponte verso il RUL (D46) |
 | Tempistiche | 6 settimane, con margine fino a 8 | — |
 | Toolbox | Simscape (+ Multibody, Driveline), Signal Processing, Statistics and ML, Deep Learning, Predictive Maintenance | Tutti disponibili con la licenza universitaria (MATLAB R2025b) |
 
@@ -272,12 +272,14 @@ Sani e guasti sono separati da più di un ordine di grandezza. Lieve e grave son
 | 1 | Modello Simscape sano e baseline | ✔ modello completo e verificato (carico, rigidezza di Hertz, albero rigido, supporti con massa); baseline a 1500–3000 rpm; formato dei dati definito |
 | 2 | Guasto (impulsi a BPFO) e generazione del dataset | ✔ completata: modello del guasto verificato (prova pilota, confronto con il CWRU); dataset generato (280 prove di allenamento più 200 di verifica, D50–D51); decisione A02 chiusa con D39 |
 | 3 | Estrazione delle feature nel tempo e in frequenza | ✔ completata: 19 feature costruite e verificate (D40–D45), tabelle per il ML esportate per i tre gruppi |
-| 4 | Modelli ML: stima della severità, classificazione + LSTM per il RUL | in corso (in Python, D49): primi modelli lineari |
+| 4 | Modelli ML: stima della severità, classificazione + LSTM per il RUL | in corso (in Python, D49): modello lineare di riferimento (ridge) verificato; sbilanciamento corretto con D52–D53; uscite severità + classe con fascia lieve/grave (D54–D55) |
 | 5 | Validazione su condizioni non viste e report finale | da iniziare |
+
+**Primo modello di riferimento della Fase 4.** Una regressione ridge (α = 1, feature standardizzate) stima la severità dalle 19 feature, senza usare la velocità come ingresso; un classificatore ridge assegna la classe. Nell'addestramento i sani sono ridotti a 5 per velocità, come ogni livello di guasto (D52), e il classificatore pesa le classi in modo che contino allo stesso modo (D53). Validato escludendo a turno una velocità dall'addestramento, il modello stima la severità con un errore (radice dell'errore quadratico medio, RMSE) di 0,015–0,025 alle velocità interne (1800, 2000 rpm) e all'estremo inferiore (1500 rpm), e di 0,045 all'estremo superiore (3000 rpm); media 0,027. La classe è corretta in 270 prove su 280. Sui gruppi di verifica, mai usati in addestramento, l'errore vale 0,033 sulle velocità nuove (accuratezza 96,3 %) e 0,014 sulle severità nuove (accuratezza 100 %). Le stime delle severità mai viste (0,27 e 0,79) cadono in media a 0,262 e 0,783, quindi il modello interpola fra i livelli invece di riconoscere solo quelli di addestramento. Tutti gli errori di classificazione sono difetti gravi appena sopra la soglia (s = 0,6 e 0,67) attribuiti alla classe lieve, alle velocità estreme (3000 e 4000 rpm). Il sistema fornisce per ogni prova sia la severità stimata sia la classe del classificatore (D54): ricavare la classe dalla severità dà la stessa accuratezza, ma richiederebbe una soglia fra sano e guasto lieve priva di fonte. Vicino alla soglia lieve/grave la classe è incerta, perché la soglia è una convenzione e la stima ha un errore di qualche centesimo. Per questo, quando la severità stimata cade nella fascia 0,5 ± δ oppure le due uscite non concordano, la classe in uscita è "lieve/grave" (D55). La semiampiezza δ = 0,064 è il 95° percentile dell'errore misurato nella validazione. Con questa regola il 10 % circa delle prove risulta al limite (27 su 280 in validazione, 16 su 160 sulle velocità nuove, nessuna sulle severità nuove), e fra le prove con una classe netta non c'è alcun errore. Risultati replicati in modo indipendente in MATLAB (`script/verifica_notebook_ridge.m`).
 
 ## 9. Prossimi passi
 
-1. Fase 4: stima della severità (obiettivo principale, D46) e classe ricavata, con validazione per velocità non vista (*leave-one-speed-out*) e verifica finale sui gruppi di test (severità e velocità mai viste).
+1. Fase 4: confronto della ridge con modelli non lineari (SVM, alberi, reti) con lo stesso protocollo (validazione per velocità non vista e verifica finale sui gruppi di test).
 2. Fase 4: legge di crescita del difetto per costruire le sequenze del RUL.
 3. Fase 5: prove di robustezza, fra cui il set con modulazione a 1× (U03) e la banda dell'inviluppo adattiva (U04).
 

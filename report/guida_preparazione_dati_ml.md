@@ -1,6 +1,6 @@
 # Guida operativa: dalle feature alle tabelle per il machine learning
 
-*Prima versione del collega (13/10/2026), rivista il 13/10/2026 con verifica del codice in MATLAB e aggiornata il 20/10/2026 per il dataset `dati-v2` (§11). Accompagna la tabella prodotta in Fase 3 e descrive come preparare ingressi, obiettivi (target), metadati e partizioni prima della Fase 4. Per la fisica e gli algoritmi di estrazione: note tecniche della Fase 3 e decisioni D40–D44.*
+*Prima versione del collega (13/10/2026), rivista il 13/10/2026 con verifica del codice in MATLAB aggiornata il 20/10/2026 per il dataset `dati-v2` e il 27/10/2026 per lo sbilanciamento (D52, D53) (§11). Accompagna la tabella prodotta in Fase 3 e descrive come preparare ingressi, obiettivi (target), metadati e partizioni prima della Fase 4. Per la fisica e gli algoritmi di estrazione: note tecniche della Fase 3 e decisioni D40–D44.*
 
 ## 1. Obiettivo e stato attuale
 
@@ -31,7 +31,7 @@ Una riga per prova × 24 colonne: 19 feature più `file`, `classe`, `severity`, 
 | grave: s = 0,6 · 0,67 · 0,75 · 0,83 · 0,9 · 1 | 20 per livello, 120 in tutto | 5 per livello |
 | velocità 1500 · 1800 · 2000 · 3000 rpm | 70 per velocità | — |
 
-I livelli 0,2 · 0,33 · 0,5 · 0,67 · 0,83 · 1 sono quelli della prima versione (180 prove, `dati-v1`, feature identiche); 0,1 · 0,4 · 0,6 · 0,75 · 0,9 sono stati aggiunti il 20/10/2026 (D50). Le **severità** sono bilanciate fra i guasti (20 per livello), ma i sani sono 60: per la regressione s = 0 pesa tre volte ogni altro livello, e si correggono con i pesi (§6). Le **classi** non sono più bilanciate (60/100/120).
+I livelli 0,2 · 0,33 · 0,5 · 0,67 · 0,83 · 1 sono quelli della prima versione (180 prove, `dati-v1`, feature identiche); 0,1 · 0,4 · 0,6 · 0,75 · 0,9 sono stati aggiunti il 20/10/2026 (D50). Le **severità** sono bilanciate fra i guasti (20 per livello), ma i sani sono 60: per la regressione s = 0 pesa tre volte ogni altro livello. Dal 27/10/2026 nel train si usano solo i sani dei run 01–05 (D52, §6). Le **classi** non sono bilanciate (60/100/120; 20/100/120 dopo D52): per il classificatore si usano pesi per classe (D53, §6).
 
 **Gruppi di test**: `test_severita` = s 0,27 (lieve) e 0,79 (grave) alle 4 velocità del principale × 5 run, senza sani. `test_velocita` = tutti i 13 livelli (gli 11 del principale più 0,27 e 0,79) a 2500 e 4000 rpm × 5 run, più 15 sani per velocità.
 
@@ -144,7 +144,7 @@ Lo script del §4 fa da solo i controlli 1–3 e si ferma se qualcosa non torna.
 | Problema | Target | Stato |
 |---|---|---|
 | **Regressione della severità** s ∈ [0, 1] | `y_severita` | **Obiettivo principale** (D46, 13/10/2026) |
-| Classificazione a tre classi sano/lieve/grave | `y_classe` | Si ricava dalla severità stimata (soglia s = 0,5, D34); il classificatore diretto serve da confronto |
+| Classificazione a tre classi sano/lieve/grave | `y_classe` | Classificatore diretto (D54, 27/10/2026; prima D46 la ricavava dalla severità stimata). Il modello dà in uscita sia la severità sia la classe |
 | RUL | — | Richiede dati diversi (§8) |
 
 **Perché la severità è l'obiettivo principale** (D46):
@@ -155,22 +155,21 @@ Lo script del §4 fa da solo i controlli 1–3 e si ferma se qualcosa non torna.
 La classificazione binaria sano/guasto è stata **tolta** (13/10/2026): con le feature attuali è sempre al 100 % (con `dati-v2` il guasto più debole, s = 0,1, sta 14 volte sopra il sano più alto; con `dati-v1` erano 21) e si ricava da `y_classe`.
 
 **Accortezze per la regressione:**
-- **sbilanciamento delle severità → pesi (D47)**: i sani (s = 0) sono 60 contro 20 per ogni altro livello. In ogni fold, ogni prova del train ha peso w = N_rif / N(s), dove N(s) è il numero di prove del train con la sua severità e N_rif quello di un livello di guasto (oggi: sani 1/3, guasti 1). L'errore si valuta **per livello**, non solo in media. Codice:
-
-  ```matlab
-  % MATLAB: s_tr = severita' del train del fold, X_tr = feature del train
-  [g, ~, idx] = unique(s_tr);  n = accumarray(idx, 1);
-  w = median(n(g > 0)) ./ n(idx);              % sani 1/3, guasti 1
-  mdl = fitrensemble(X_tr, s_tr, 'Method','Bag', 'Weights', w);
-  ```
+- **sbilanciamento delle severità → solo 5 sani per velocità nel train (D52, 27/10/2026; supera i pesi D47)**: i sani (s = 0) sono 60 (15 per velocità) contro 20 per ogni altro livello (5 per velocità). Nel train si tengono i sani dei **run 01–05** di ogni velocità, regola fissa; **nei test restano tutti i sani**. Si perdono solo copie del rumore: i 15 sani di una velocità sono una sola simulazione con 15 rumori diversi. Con la ridge il risultato è uguale ai pesi (differenze ≤ 0,001 di RMSE, note tecniche Fase 4 §3.2), e il dataset resta bilanciato per qualunque modello. L'errore si valuta **per livello**, non solo in media. Codice:
 
   ```python
-  # Python: s_tr = severita' del train del fold
-  n = s_tr.map(s_tr.value_counts());  w = n[s_tr > 0].median() / n
-  model.fit(X_tr, s_tr, sample_weight=w)
+  # Python: df = tabella del gruppo principale
+  df_train = df[(df["severity"] > 0) | (df["run"] <= 5)]   # 240 prove: tutti i guasti + 5 sani per velocità
   ```
+
+  ```matlab
+  % MATLAB: T = tabella del gruppo principale
+  T_train = T(T.severity > 0 | T.run <= 5, :);
+  ```
+- **sbilanciamento delle classi → pesi per classe nel classificatore (D53)**: dopo D52 le classi del train sono 20/100/120, perché sano raggruppa 1 livello, lieve 5 e grave 6. Nel classificatore diretto ogni classe pesa in totale come le altre: `RidgeClassifier(class_weight="balanced")` in Python (molti classificatori di sklearn hanno lo stesso parametro). Con la ridge gli errori nella validazione per velocità scendono da 17 a 10 su 280.
 - **livelli di severità nuovi: fatti** (A05 chiusa con D50, 20/10/2026). Il principale ha 11 livelli invece di 6; le severità mai viste 0,27 e 0,79 stanno nel gruppo `test_severita`: se il modello stima ~0,27 e ~0,79 ha imparato la relazione, se risponde 0,2/0,33 o 0,75/0,83 sta riconoscendo i livelli. Durante lo sviluppo resta utile anche il *leave-one-severity-out* sul principale (§7);
-- riportare anche la classe derivata dalla stima (s > 0,5 → grave) e confrontarla con il classificatore diretto.
+- uscite del modello (D54): severità stimata dal regressore e classe dal classificatore diretto. Quando non concordano (per esempio ŝ > 0,5 e classe "lieve") la prova è vicina a una soglia: va segnalata, non nascosta. Con la ridge la classe ricavata dalla severità ha la stessa accuratezza, ma richiede una soglia sano/lieve senza fonte (note tecniche Fase 4 §3.3).
+- **prove al limite → classe `lieve/grave` (D55)**: se la severità stimata cade in 0,5 ± δ, oppure se classificatore e severità stimata stanno da parti opposte di 0,5. δ = 95° percentile dell'errore assoluto sui guasti nella validazione per velocità (con la ridge 0,0637), **da ricalcolare per ogni modello** e mai sui gruppi di verifica. Nei risultati si riportano: prove decise (giuste e sbagliate) e prove al limite. Codice in `ML/classification.ipynb` §2 (funzione `classe_in_uscita`).
 
 Si usa un target alla volta. Prima di addestrare si controlla che X e y corrispondano tramite `sample_id`, poi si toglie `sample_id` dalla matrice data al modello.
 
@@ -196,7 +195,7 @@ Si usa un target alla volta. Prima di addestrare si controlla che X e y corrispo
 - regressione: RMSE e MAE per fold **e per livello di severità**, più il grafico stimato contro vero.
 
 **Verifica finale sui gruppi di test** (D50, D51), da fare **una volta sola**, quando modello e parametri sono già scelti con il protocollo sopra:
-1. allenare il modello scelto su **tutto** il gruppo principale (280 prove, con i pesi D47);
+1. allenare il modello scelto su **tutto** il gruppo principale (240 prove: tutti i guasti e i sani dei run 01–05, D52);
 2. applicarlo a `ml_ready/test_severita/` e `ml_ready/test_velocita/` e riportare le stesse metriche (per livello di severità, per velocità, per classe);
 3. in `test_velocita`, 2500 rpm è un'interpolazione (fra 2000 e 3000) e 4000 rpm un'estrapolazione: riportarle separate. Le prove con s = 0,27 e 0,79 a 2500/4000 rpm sono il caso più difficile (velocità e severità mai viste insieme).
 
@@ -227,11 +226,11 @@ Il regressore della severità (§6) può essere il primo blocco: stima s a ogni 
 - [x] Tabella canonica delle feature generata e verificata: 280 righe nel principale (più 40 e 160 nei gruppi di test), 19 feature, 5 colonne di etichette/metadati (`dati-v2`, 20/10/2026).
 - [x] `script/esporta_ml_ready.m` lanciato per i tre gruppi: X, target, metadati e partizioni in `ml_ready/`, controlli superati (20/10/2026). Da rilanciare se cambia la tabella canonica.
 - [x] Decisione A03 presa (D46, 13/10/2026): la regressione della severità è l'obiettivo principale.
-- [x] Decisione A04 presa (D47, 14/10/2026): pesi nell'addestramento, sempre.
+- [x] Decisione A04 presa (D47, 14/10/2026): pesi nell'addestramento. *Superata da D52 (27/10/2026): 5 sani per velocità nel train; pesi per classe nel classificatore (D53).*
 - [x] Decisione A05 presa (D50, 20/10/2026): pesi + nuovi livelli di severità; gruppo `test_severita`. Velocità di verifica 2500 e 4000 rpm nel gruppo `test_velocita` (D51).
 - [x] Linguaggio del ML: Python (D49, 20/10/2026).
 - [ ] Verifica finale sui gruppi di test, una volta sola, con il modello scelto (§7).
-- [ ] Pesi applicati in ogni fold e errore riportato per livello di severità.
+- [ ] Sani run 01–05 nel train di ogni fold (D52), `class_weight` nel classificatore (D53) ed errore riportato per livello di severità. *Fatto per la ridge in `ML/classification.ipynb` (27/10/2026); da ripetere per ogni modello.*
 - [ ] Colonne di leakage escluse da X; scelta sull'uso di `rpm` documentata (entrambe le varianti valutate).
 - [ ] Protocollo *leave-one-speed-out* applicato con `fold_velocita.csv`; *leave-one-severity-out* per la regressione.
 - [ ] Preprocessing e selezione delle feature confinati al train di ogni fold.
@@ -244,7 +243,8 @@ Il regressore della severità (§6) può essere il primo blocco: stima s a ogni 
 - Estrazione: `modello/params_feature.m`, `script/estrai_feature.m`, `script/costruisci_tabella_feature.m`.
 - Verifiche: `script/verifica_feature.m`; esportazione: `script/esporta_ml_ready.m`.
 - Feature, verifiche, confronto con l'estrazione del collega e riferimento ML: `report/note_tecniche/fase3_note_tecniche.md` (§3, §4, §6, §10).
-- Decisioni: `report/registro_decisioni.md` (D02 e D46 obiettivi, D34 classi, D40–D45 feature, D47 pesi per lo sbilanciamento delle severità).
+- Decisioni: `report/registro_decisioni.md` (D02 e D46 obiettivi, D34 classi, D40–D45 feature, D47 pesi per lo sbilanciamento delle severità, superata da D52; D53 classi bilanciate nel classificatore).
+- Primo modello (ridge) e risultati verificati: `ML/classification.ipynb`, `report/note_tecniche/fase4_note_tecniche.md` §3, replica in `script/verifica_notebook_ridge.m`.
 - Guida al dataset grezzo: `report/istruzioni_dataset_fase3.md`.
 
 ## 11. Revisioni di questa guida
@@ -257,6 +257,7 @@ Il regressore della severità (§6) può essere il primo blocco: stima s a ogni 
 - **13/10/2026, sera**: decisione D46 (la severità è l'obiettivo principale, le classi si ricavano dalla stima); tolta `y_binario.csv` (inutile: sano/guasto è sempre al 100 %); aperta A04 sullo sbilanciamento delle severità.
 - **14/10/2026**: decisione D47, sbilanciamento delle severità corretto con i pesi (codice MATLAB e Python nel §6); livelli nuovi rimandati all'upgrade U12.
 - **20/10/2026**: dataset `dati-v2` (D50, D51): gruppo principale da 180 a 280 prove con i livelli 0,1 · 0,4 · 0,6 · 0,75 · 0,9; gruppi di test `test_severita` (0,27 e 0,79) e `test_velocita` (2500 e 4000 rpm). `costruisci_tabella_feature` ed `esporta_ml_ready` diventano funzioni con il gruppo come argomento; il codice di esportazione non è più ricopiato nel §4. Aggiornati §1, §4, §6, §7, §9; A05 chiusa (§12). Linguaggio del ML: Python (D49).
+- **27/10/2026**: i pesi D47 sono sostituiti dal sottocampionamento dei sani nel train (D52, run 01–05, tutti i sani nei test); pesi per classe nel classificatore diretto (D53). Aggiornati §1, §6, §7 (verifica finale con 240 prove), §9, §10. Il §12 resta come storia della discussione. Decisione D54: la classe viene dal classificatore diretto e si riportano severità e classe (§6). Decisione D55: classe `lieve/grave` per le prove al limite (§6).
 
 ## 12. Da decidere insieme: solo pesi o anche nuovi livelli di severità (A05)
 

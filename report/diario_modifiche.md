@@ -6,6 +6,72 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 27/10/2026 — Fascia "lieve/grave" (D55), notebook ricostruito ed eseguito sul PC
+
+**Cosa**
+- **D55**: classe in uscita `lieve/grave` per le prove al limite, cioè con severità stimata in 0,5 ± δ oppure con classificatore e severità da parti opposte di 0,5. δ = 95° percentile dell'errore sui guasti nella validazione per velocità (0,0637, fascia 0,436–0,564), calcolato dal notebook. Nessuna fascia sano/lieve.
+- Risultati: validazione 27 prove al limite su 280, 0 errori fra le 253 decise; `test_velocita` 16 su 160, 0 errori fra le 144 decise; `test_severita` 0 al limite, tutte giuste.
+- `ML/classification.ipynb` ricostruito: funziona su Colab e sul PC; controlli sulle dimensioni delle tabelle; ciclo sulle 4 velocità escluse; calcolo della fascia; modello finale; verifica con tabella delle uscite per prova; errore per livello con grafico; coefficienti. **Eseguito sul PC** senza errori; numeri identici alla replica MATLAB.
+- Installati sul PC, per l'utente, pandas 3.1, scikit-learn 1.9, matplotlib 3.11 e Jupyter (pip `--user`, Python 3.13 richiamato con `py`).
+- `script/verifica_notebook_ridge.m` esteso con la fascia; il percentile riproduce l'interpolazione di numpy (con `prctile` di MATLAB verrebbe 0,0644).
+
+**Perché**
+Proposta dell'utente e del collega: non forzare una classe quando la severità è vicina alla soglia. Larghezza e regola scelte dall'utente fra le opzioni proposte.
+
+**File**
+- Modificati: `ML/classification.ipynb` (ricostruito), `script/verifica_notebook_ridge.m`, `report/registro_decisioni.md` (D55), `report/note_tecniche/fase4_note_tecniche.md` (§3.1, §3.6, §3.7), `report/guida_preparazione_dati_ml.md` (§6, §11), `report/report_progetto_meccatronica.md` (§8), `STATO_PROGETTO.md`.
+- Archiviati: versione precedente del notebook → `_archivio/ML_20261027/classification_prima_di_D55.ipynb`.
+
+**Aperti**
+- Rieseguire il notebook su Colab per controllo (stessi numeri attesi).
+- Per ogni nuovo modello ricalcolare δ e ricontrollare gli errori fuori dalla fascia.
+
+---
+
+## 27/10/2026 — Uscite del modello: severità e classe del classificatore (D54)
+
+**Cosa**
+- **D54** (supera in parte D46): la classe si prende dal classificatore diretto, non dalla severità stimata; in uscita si danno entrambe, severità e classe. I casi in cui non concordano (19–22 prove su 280 nella validazione, 11–13 su 160 in `test_velocita`, tutti vicini a una soglia) si segnalano come "al limite".
+- Confronto completo, validazione su tutte e 4 le velocità: classificatore 10 errori su 280, classe ricavata 9 o 12 a seconda della soglia dei sani (0,05 o 0,02); `test_velocita` 6 contro 5–7; `test_severita` 0 per entrambi.
+
+**Perché**
+Scelta dell'utente. L'utente pensava che il classificatore facesse meno errori: la verifica mostra che i due metodi si equivalgono. La scelta resta valida perché il classificatore non richiede una soglia sano/lieve senza fonte.
+
+**File**
+- Modificati: `report/registro_decisioni.md` (D54, nota su D46), `report/note_tecniche/fase4_note_tecniche.md` (§3.3, §3.6), `report/guida_preparazione_dati_ml.md` (§6, §11), `report/report_progetto_meccatronica.md` (§8, §9), `ML/classification.ipynb` (introduzione), `STATO_PROGETTO.md`.
+
+**Aperti**
+- Tabella finale delle uscite nel notebook (severità, classe, casi al limite).
+
+---
+
+## 27/10/2026 — Notebook ML rivisto: 20 sani nel train (D52), classi bilanciate (D53), primi risultati su `dati-v2`
+
+**Cosa**
+- Revisione in più passaggi del notebook del collega, ora `ML/classification.ipynb` (prima `Reg_Class.ipynb`, poi `Clas_Reg.ipynb`). Ogni versione è stata replicata in MATLAB con gli stessi numeri. Problemi trovati e corretti dall'utente e dal collega: tabella di allenamento ancora `dati-v1` su Drive (s = 0,1 stimato come un sano), pesi D47 mai applicati, test di `test_severita` calcolato sul gruppo sbagliato, variabile `df` non definita, modello finale allenato dopo i test (note tecniche Fase 4 §3.1).
+- **D52** (supera D47): nel train solo i sani dei run 01–05 (5 per velocità), nei test tutti i sani. Confronto misurato fra nessuna correzione, pesi e sottocampionamento: differenze ≤ 0,001 di RMSE.
+- **D53**: `RidgeClassifier(class_weight="balanced")`; dopo D52 le classi del train sono 20/100/120. Errori nella validazione per velocità da 17 a 10 su 280.
+- Confronto classe ricavata dalla severità contro classificatore diretto: stessa accuratezza (7 contro 6 errori su 160); il livello s = 0,5 sta sulla soglia. Il punto di D46 resta da decidere (aperto).
+- Risultati verificati: validazione per velocità RMSE 0,0233 / 0,0154 / 0,0247 / 0,0454 (1500 / 1800 / 2000 / 3000 rpm esclusa), media 0,027; verifica finale `test_velocita` RMSE 0,033 e accuracy 96,25 % (6 errori, tutti a 4000 rpm), `test_severita` RMSE 0,014 e accuracy 100 %.
+- Nel notebook riscritti solo i testi: introduzione, titoli numerati, commenti, valori attesi, "coefficienti" invece di "importanza delle feature". Codice invariato; le celle modificate vanno rieseguite.
+- Spiegata all'utente la cartella `dati/dataset_features/`: per il ML servono solo i tre `feature_tabella.csv` (principale, `test_velocita`, `test_severita`); `ml_ready/` contiene gli stessi valori divisi in X e y.
+- Nuovo `script/verifica_notebook_ridge.m`: replica del notebook in MATLAB con i valori attesi.
+
+**Perché**
+Richiesta dell'utente di controllare il notebook; i pesi D47 non convincevano l'utente e il collega, che hanno scelto il sottocampionamento dopo il confronto numerico.
+
+**File**
+- Nuovi: `script/verifica_notebook_ridge.m`.
+- Modificati: `ML/classification.ipynb` (solo testi e commenti), `report/registro_decisioni.md` (D52, D53, D47 superata), `report/note_tecniche/fase4_note_tecniche.md` (§3), `report/guida_preparazione_dati_ml.md` (§1, §6, §7, §9, §10, §11), `report/report_progetto_meccatronica.md` (§8, §9), `planning/fase4_modello_ml.md`, `STATO_PROGETTO.md`.
+- Archiviati: `ML/Reg_Class_pesi_livelli.ipynb` → `_archivio/ML_20261027/` (usava i pesi D47 e la tabella `dati-v1`).
+
+**Aperti**
+- Classe ricavata dalla severità (D46) o classificatore diretto: da decidere con il collega.
+- Rieseguire il notebook su Colab e confrontare con i valori attesi; ciclo sulle 4 velocità nel notebook.
+- Altri modelli con lo stesso protocollo; RUL (`script/costruisci_sequenze.m` non ancora rivisto).
+
+---
+
 ## 20/10/2026 — Dataset `dati-v2`: nuovi livelli di severità e gruppi di verifica (D50, D51)
 
 **Cosa**

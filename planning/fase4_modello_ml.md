@@ -27,8 +27,8 @@ Si ottengono cosi' sequenze temporali di feature, date in input a una rete LSTM:
 
 ## Checklist di chiusura Fase 4
 
-- [ ] Tabella feature divisa in train/test per velocita' operativa (non split casuale)
-- [ ] Classificatore addestrato (SVM o random forest, o via Classification Learner)
+- [x] Tabella feature divisa in train/test per velocita' operativa (non split casuale) — `ML/classification.ipynb`, una velocita' esclusa per volta + gruppi di verifica (27/10/2026)
+- [ ] Classificatore addestrato (SVM o random forest, o via Classification Learner) — fatto il modello lineare di riferimento (ridge + RidgeClassifier, D52–D53, 27/10/2026); mancano i modelli non lineari
 - [ ] Confusion matrix e accuracy calcolate e salvate
 - [ ] (Se RUL incluso) Simulazione di degrado progressivo generata
 - [ ] (Se RUL incluso) Sequenze di feature nel tempo estratte

@@ -39,3 +39,135 @@ Su richiesta dell'utente, i punti 2 e 4 del §1 sono stati aggiunti in una **cop
 Python non è installato sul PC dell'utente, quindi il notebook non è stato eseguito qui: il JSON è stato controllato e la cella finale riporta i valori attesi, ottenuti con la stessa ridge in MATLAB su `dati-v1`. Con `rpm_test = 3000`: RMSE 0,0463 con i pesi (0,0475 senza), RMSE solo guasti 0,0562; stime medie per livello 0,004 / 0,129 / 0,268 / 0,434 / 0,618 / 0,808 / 0,989 per s = 0 / 0,2 / 0,33 / 0,5 / 0,67 / 0,83 / 1.
 
 **Cosa mostra l'errore per livello a 3000 rpm**: il modello sottostima in modo sistematico i livelli medio-bassi (di 0,05–0,07): è l'effetto della velocità fuori dall'intervallo di allenamento (upgrade U05), invisibile nel solo RMSE medio. Per la ridge i pesi cambiano poco (0,0475 → 0,0463); vanno usati comunque (D47) e contano di più con altri modelli.
+
+*Nota del 27/10/2026: i pesi D47 sono stati sostituiti dal sottocampionamento dei sani (D52, §3.2); questo notebook è superato da `ML/classification.ipynb` ed è stato spostato in `_archivio/ML_20261027/`.*
+
+## 3. Notebook `ML/classification.ipynb` (revisione del 27/10/2026)
+
+Il notebook del collega è stato rinominato due volte: `Reg_Class.ipynb` → `Clas_Reg.ipynb` (commit d2add71) → `classification.ipynb`. Le versioni precedenti restano nella storia di git. È stato rivisto più volte con l'utente; ogni versione è stata **replicata in MATLAB** con gli stessi calcoli del §1 (standardizzazione sul solo train, ridge con α = 1 e intercetta non penalizzata; `RidgeClassifier` come ridge multi-uscita su codifica ±1 e classe = uscita massima; `class_weight="balanced"` come pesi N / (3·N_classe)). Le cifre del notebook e della replica coincidono sempre fino all'ultima cifra stampata. Script della verifica finale: `script/verifica_notebook_ridge.m`.
+
+### 3.1 Problemi trovati e corretti
+
+| Problema | Effetto | Correzione (fatta dall'utente e dal collega) |
+|---|---|---|
+| Su Drive la tabella di allenamento era ancora `dati-v1` (180 righe), il test già `dati-v2` | s = 0,1, mai visto in allenamento, stimato in media 0,011: scambiato per un sano (errore 0,088) | tabella da 280 righe: s = 0,1 stimato 0,073 (errore 0,029); RMSE su `test_velocita` da 0,039 a 0,032 |
+| Pesi D47 mai passati a `fit` | nessuna correzione dello sbilanciamento | sostituiti da D52 (§3.2) |
+| Cella di `test_severita` che calcolava su `X1` / `y_test_reg1` (quelli di `test_velocita`) | stampava i numeri dell'altro gruppo | calcolo su `X2` / `y_test_reg2` |
+| `df = df[...]` invece di `df_iniz[...]` | funzionava solo grazie a una variabile rimasta nella sessione di Colab | `df_iniz[...]` |
+| Filtro dei 20 sani applicato anche al test della velocità esclusa | test con 5 sani invece di 15 | i sani della velocità esclusa restano tutti nel test |
+| Modello finale allenato dopo i test, e con 30 sani (15 a 1800 rpm) | i gruppi di verifica erano valutati con il modello senza una velocità | modello finale (240 prove, sani run 01–05) prima dei test |
+
+Il 27/10 Claude ha prima riscritto solo i testi del notebook: introduzione, titoli numerati, commenti, valori attesi, titolo del grafico dei coefficienti ("coefficienti", non "importanza") con l'avvertenza sulle feature correlate. Poi, con D55, il notebook è stato ricostruito ed eseguito sul PC (§3.7).
+
+### 3.2 Sbilanciamento delle severità: pesi contro sottocampionamento (D52)
+
+Nel gruppo principale i sani sono 60 (15 per velocità), ogni livello di guasto 20 (5 per velocità). Confronto con la ridge su `dati-v2`. "Validazione per velocità": ogni velocità esclusa a turno, test sempre con tutti i suoi sani, RMSE sulle 280 stime insieme. Gruppi di verifica: modello allenato su tutte e 4 le velocità.
+
+| Metodo | RMSE validazione (sani) | RMSE `test_velocita` (sani) | RMSE `test_severita` |
+|---|---|---|---|
+| Nessuna correzione (60 sani) | 0,0297 (0,0109) | 0,0330 (0,0084) | 0,0152 |
+| Pesi D47 (sani 1/3) | 0,0295 (0,0121) | 0,0327 (0,0090) | 0,0148 |
+| **20 sani, run 01–05 (D52)** | 0,0294 (0,0130) | 0,0330 (0,0100) | 0,0142 |
+| 20 sani a caso, 5 per velocità (50 estrazioni) | 0,0284–0,0293 | 0,0326–0,0334 | 0,0141 |
+
+Le differenze fra i metodi (≈ 0,001) sono più piccole della variazione dovuta alla sola scelta di *quali* 20 sani tenere. Con meno sani il modello stima un po' peggio i sani (0,011 → 0,013) e un po' meglio i guasti. Lo sbilanciamento conta poco perché i sani sono il 21 % del train (con `dati-v1` il 33 %) e sono separati nettamente dai guasti: su `test_velocita`, con il modello finale, la stima più alta di un sano è 0,018 e la più bassa di un guasto 0,036.
+
+### 3.3 Classi
+
+| | sano | lieve | grave |
+|---|---|---|---|
+| gruppo principale | 60 | 100 | 120 |
+| train dopo D52 | 20 | 100 | 120 |
+| train di un fold (una velocità esclusa) | 15 | 75 | 90 |
+| `test_velocita` | 30 | 60 | 70 |
+| `test_severita` | 0 | 20 | 20 |
+
+D52 bilancia i **livelli** (20 prove ciascuno), non le **classi**: sano raggruppa 1 livello, lieve 5 (0,1 · 0,2 · 0,33 · 0,4 · 0,5), grave 6 (0,6 · 0,67 · 0,75 · 0,83 · 0,9 · 1). Errori del `RidgeClassifier` (righe = classe vera):
+
+| Train | Validazione per velocità (280 prove) | `test_velocita` | `test_severita` |
+|---|---|---|---|
+| 240, senza correzione | 17 (lievi→gravi 2, gravi→lievi 15) | 6 | 0 |
+| **240, `class_weight="balanced"` (D53)** | **10** (gravi→lievi 10) | 6 | 0 |
+| 280, senza correzione | 16 | 6 | 0 |
+| 280, `class_weight="balanced"` | 10 | 6 | 0 |
+
+I sani non sono mai classificati male. Tutti gli errori sono gravi a s = 0,6 e 0,67 chiamati lievi, cioè a ridosso della soglia 0,5.
+
+**Classe ricavata dalla severità (D46) contro classificatore diretto.** Si è provato a ricavare la classe dalla stima della ridge (grave se ŝ > 0,5; sano se ŝ ≤ 0,05, soglia scelta per la prova e **senza fonte**). Errori sui gruppi di verifica: 7 su 160 in `test_velocita` (classificatore senza correzione: 6), 0 su 40 in `test_severita`; a 1800 rpm esclusa 2 errori con 280 prove di train e 3 con 240 (classificatore: 0). Nelle prove a 1800 sbagliano lievi a s = 0,5 stimati 0,500–0,509. Gli errori sono diversi: la classe ricavata sbaglia le 5 prove **lievi a s = 0,5** a 2500 rpm (stimate 0,508–0,521) e 2 prove a s = 0,1 a 4000 rpm (stimate 0,03–0,05, sotto la soglia dei sani); il classificatore sbaglia i gravi a s = 0,6 a 4000 rpm, che la ridge stima invece correttamente sopra 0,5. Il livello s = 0,5 sta esattamente sulla soglia: con un RMSE ≈ 0,03 una parte di quelle prove cade sempre dalla parte sbagliata. **In accuratezza i due metodi si equivalgono**; l'argomento per la classe ricavata è la coerenza (con due modelli separati si può ottenere "ŝ = 0,58, classe lieve").
+
+**Confronto completo con il classificatore bilanciato (D53, train 240 prove)**, classe ricavata con due soglie per i sani:
+
+| | Classificatore (D53) | Ricavata, soglia sani 0,02 | Ricavata, soglia sani 0,05 |
+|---|---|---|---|
+| Validazione per velocità (280 prove) | 10 errori | 12 | 9 |
+| `test_velocita` (160) | 6 | 5 | 7 |
+| `test_severita` (40) | 0 | 0 | 0 |
+| Prove in cui le due classi non concordano | — | 22 su 280; 11 su 160 | 19 su 280; 13 su 160 |
+
+Nessuno dei due metodi è migliore; il risultato della classe ricavata dipende dalla soglia dei sani, che non ha fonte. **Decisione D54**: la classe si prende dal classificatore diretto e si riportano entrambe le uscite (severità e classe); le prove in cui non concordano sono vicine a una soglia e si segnalano come casi al limite.
+
+### 3.4 Risultati verificati del notebook (ridge, D52 + D53, `dati-v2`)
+
+**Validazione, una velocità esclusa** (train 180 prove, test 70):
+
+| Velocità esclusa | MAE | RMSE | RMSE solo guasti | R² | Errori di classe |
+|---|---|---|---|---|---|
+| 1500 rpm | 0,01967 | 0,0233 | 0,0251 | 0,99531 | 0 (7 senza `class_weight`) |
+| 1800 rpm | 0,01097 | 0,0154 | 0,0159 | 0,99796 | 0 |
+| 2000 rpm | 0,02231 | 0,0247 | 0,0270 | 0,99474 | 0 |
+| 3000 rpm | 0,03727 | 0,0454 | 0,0509 | 0,98219 | 10 (s = 0,6 e 0,67, tutti i run) |
+| **media** | | **0,0272** | | | **10 su 280** |
+
+Il RMSE medio (0,027) è uguale a quello misurato su `dati-v1` (§1), nonostante i 5 livelli nuovi, fra cui s = 0,1 sotto il rumore. Le velocità agli estremi (1500 e 3000 rpm, estrapolazione) hanno l'errore più alto; 1800 rpm, usata finora nel notebook, è la più facile.
+
+**Verifica finale** (modello allenato su tutte e 4 le velocità, 240 prove):
+
+| Gruppo | MAE | RMSE | RMSE solo guasti | R² | Accuracy |
+|---|---|---|---|---|---|
+| `test_velocita` | 0,02701 | 0,0330 | 0,0363 | 0,99017 | 0,9625 (6 errori su 160) |
+| — di cui 2500 rpm | | 0,0247 | | | 0 errori |
+| — di cui 4000 rpm | | 0,0395 | | | 6 errori (s = 0,6 × 5, s = 0,67 × 1) |
+| `test_severita` | 0,01165 | 0,0142 | 0,0142 | 0,99701 | 1,0 |
+
+Errore per livello su `test_velocita`: s = 0,1 stimato in media 0,077 (errore 0,026), il livello più difficile è s = 0,2 (errore medio 0,047), i sani restano fra −0,019 e 0,018. Lo spostamento medio è negativo da 0,1 a 0,83 (sottostima di 0,001–0,023) e positivo a 0,9 e 1 (+0,015 e +0,022). Le severità mai viste (0,27 e 0,79) sono stimate in media 0,262 e 0,783, quindi il modello non "salta" al livello noto più vicino.
+
+### 3.5 Coefficienti
+
+I coefficienti della ridge sulle feature standardizzate non sono un'importanza: molte feature sono quasi la stessa grandezza (rms, rms in banda, picco-picco, inviluppo) e la ridge distribuisce il peso fra loro in modo arbitrario; un segno negativo (per esempio `kurtosis`) compensa le feature correlate e non significa che la feature cali con la severità. Per un'importanza si userebbe la *permutation importance*. Il coefficiente più grande del classificatore per la classe "sano" è `cv_intervallo`: è coerente con la fisica (nei sani i "picchi" dell'inviluppo sono rumore, con intervalli dispersi, cv ≈ 0,4; nei guasti cv ≈ 0,01).
+
+### 3.6 Aperti
+
+1. ~~Classe ricavata dalla severità (D46)~~ → **decisa (D54)**: classe dal classificatore, uscite severità + classe; tabella delle uscite nel notebook (§3.7).
+2. ~~Ciclo sulle 4 velocità nel notebook~~ → fatto il 27/10 (§3.7), con RMSE stampato.
+3. ~~Rieseguire il notebook~~ → eseguito sul PC il 27/10 (§3.7); su Colab va solo rieseguito per avere i grafici nel proprio ambiente.
+4. Altri modelli (SVM, alberi, rete) con lo stesso protocollo; riferimento da battere: questa ridge. Per i modelli casuali, 10 seed. Per ogni modello va ricalcolata la fascia (δ dipende dagli errori del modello) e ricontrollato che fuori dalla fascia non restino errori.
+5. RUL: legge di crescita del difetto con fonte, sequenze (`script/costruisci_sequenze.m`, arrivato con il commit d2add71, non ancora rivisto).
+
+### 3.7 Fascia lieve/grave (D55) e notebook ricostruito (27/10/2026)
+
+**Perché.** Vicino alla soglia 0,5 (D34) la classe è incerta: un difetto a s = 0,49 e uno a s = 0,51 sono fisicamente quasi uguali e l'errore tipico della stima è ≈ 0,03. L'utente e il collega hanno proposto di non forzare una classe in quei casi. Uscita: `lieve/grave`.
+
+**Regola (D55).** Prova al limite se |ŝ − 0,5| < δ **oppure** se classificatore e ŝ stanno da parti opposte di 0,5. δ = 95° percentile dell'errore assoluto |ŝ − s| sui 220 guasti della validazione per velocità (sani esclusi, perché la fascia riguarda lieve/grave). `numpy.percentile` usa l'interpolazione lineare fra i valori ordinati (posizione (n − 1)·0,95): δ = **0,0637**. `prctile` di MATLAB usa un'altra interpolazione e dà 0,0644: lo script di verifica riproduce il metodo di numpy. Fascia: **0,436 < ŝ < 0,564**.
+
+**Larghezze valutate** (errori assoluti sui guasti nella validazione): RMSE 0,0324, 90° percentile 0,056, 95° 0,064, massimo 0,117. Per velocità il 95° percentile va da 0,035 (1800 rpm) a 0,072 (3000 rpm): la fascia unica è più larga del necessario alle velocità interne e appena sufficiente agli estremi. Con l'errore massimo la fascia raddoppia le prove segnalate (50 su 280 in validazione) senza trovare errori in più.
+
+**Risultati** (Python e MATLAB coincidono):
+
+| Gruppo | Prove | Decise (giuste / sbagliate) | Al limite | Errori del classificatore fra le prove al limite |
+|---|---|---|---|---|
+| Validazione per velocità | 280 | 253 (253 / 0) | 27 (9,6 %) | 10 su 10 |
+| `test_velocita` | 160 | 144 (144 / 0) | 16 (10 %) | 6 su 6 |
+| — 2500 rpm | 80 | 75 | 5 (s = 0,5) | 0 |
+| — 4000 rpm | 80 | 69 | 11 (s = 0,5 × 5, 0,6 × 5, 0,67 × 1) | 6 |
+| `test_severita` | 40 | 40 (40 / 0) | 0 | — |
+
+Le prove al limite hanno tutte severità vera 0,5, 0,6 o 0,67. Confronto con il solo disaccordo: 18 prove al limite in validazione e 11 in `test_velocita`, con gli stessi errori. La fascia aggiunge prove classificate giuste ma vicine alla soglia (per esempio s = 0,5 a 4000 rpm, stimate 0,453–0,463). Sulla validazione δ è ricavato dagli stessi dati, quindi quel risultato è ottimista; i gruppi di verifica, mai usati per scegliere δ, danno lo stesso esito. "Nessun errore fra le prove decise" vale per questi dati e questo modello, non è una garanzia.
+
+**Fascia sano/lieve: no.** Il classificatore non confonde mai sani e lievi. Una fascia sulla severità vicino a 0 non si potrebbe definire: nella validazione i sani sono stimati fino a 0,040, mentre un guasto a s = 0,1 a 4000 rpm è stimato 0,036.
+
+**Notebook ricostruito** (`ML/classification.ipynb`; versione precedente in `_archivio/ML_20261027/classification_prima_di_D55.ipynb`):
+- gira **su Colab e sul PC**: prova a importare `google.colab`; se non c'è, cerca la cartella `dati/dataset_features` risalendo dalla cartella corrente;
+- `assert` sulle dimensioni delle tabelle (ferma subito una tabella `dati-v1`);
+- feature prese per nome (tutte le colonne tranne le 5 etichette), modelli creati da una funzione unica;
+- §1 ciclo sulle 4 velocità escluse (tabella per velocità, matrice di confusione totale), §2 fascia, §3 modello finale, §4 verifica con la tabella delle uscite per prova (`file`, severità vera e stimata, classe vera, del classificatore e in uscita), divisa anche per velocità in `test_velocita`, §5 errore per livello con grafico stimata contro vera e fascia, §6 coefficienti;
+- eseguito sul PC con Python 3.13 (`py -m nbconvert --to notebook --execute --inplace`), senza errori; i risultati salvati nel notebook sono quelli di questa esecuzione. Tutti i numeri coincidono con `script/verifica_notebook_ridge.m`.
