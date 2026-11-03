@@ -6,6 +6,26 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 03/11/2026 — Recap del progetto (punto della situazione)
+
+**Cosa**
+- Nuovo `report/recap_progetto.md`: appunto di lavoro (non da consegnare) con calendario, stato per fase, risultati del ML, decisioni cambiate nel tempo, limiti noti, cosa resta, incongruenze trovate nei documenti e domande aperte. Numeri presi dai documenti esistenti, nessun calcolo nuovo.
+- Nessuna modifica a modello, dati, script o decisioni.
+- Seconda versione, su richiesta dell'utente: spiegati meglio i valori assiali (D38), il jitter, i controlli della prova pilota, i tre gruppi del dataset e la storia del bilanciamento (D35 → D50 → D52/D53), le 19 feature una per una; aggiunti i passi per iniziare i modelli non lineari e il RUL, con i problemi di `script/costruisci_sequenze.m` e le decisioni da prendere.
+
+**Perché**
+Richiesta dell'utente: fare il punto su dove siamo arrivati.
+
+**File**
+- Nuovi: `report/recap_progetto.md`.
+- Modificati: `STATO_PROGETTO.md` (data e riga del 03/11).
+
+**Aperti**
+- Sette incongruenze di testo fra i documenti (recap §7), non corrette in attesa dell'utente.
+- Domande del recap §8: scadenza, release `dati-v2`, portata del RUL, revisione di `script/costruisci_sequenze.m`, banco di prova comune.
+
+---
+
 ## 27/10/2026 — Fascia "lieve/grave" (D55), notebook ricostruito ed eseguito sul PC
 
 **Cosa**
