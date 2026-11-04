@@ -171,3 +171,53 @@ Le prove al limite hanno tutte severità vera 0,5, 0,6 o 0,67. Confronto con il 
 - feature prese per nome (tutte le colonne tranne le 5 etichette), modelli creati da una funzione unica;
 - §1 ciclo sulle 4 velocità escluse (tabella per velocità, matrice di confusione totale), §2 fascia, §3 modello finale, §4 verifica con la tabella delle uscite per prova (`file`, severità vera e stimata, classe vera, del classificatore e in uscita), divisa anche per velocità in `test_velocita`, §5 errore per livello con grafico stimata contro vera e fascia, §6 coefficienti;
 - eseguito sul PC con Python 3.13 (`py -m nbconvert --to notebook --execute --inplace`), senza errori; i risultati salvati nel notebook sono quelli di questa esecuzione. Tutti i numeri coincidono con `script/verifica_notebook_ridge.m`.
+
+## 4. Verifica a carichi mai visti: `test_carico_740N` e `test_carico_1480N` (D57, 03/11/2026)
+
+**Dati.** Due gruppi di verifica generati con il carico radiale a 0,05·C = 740 N e a 0,1·C = 1480 N invece di 150 N. Per ciascuno: 13 livelli × 1500/1800/2000/3000 rpm × 5 run + 15 sani per velocità, cioè 320 prove (60 sani, 120 lievi, 140 gravi). Simulazioni del 03/11, 12:57–14:07, con 3 processi: 528 simulazioni, nessun errore, errore massimo sull'impulso trasmesso 0,049 %. Tabelle in `dati/dataset_features/test_carico_740N/` e `.../test_carico_1480N/` (320 × 24), esportazione `ml_ready` con tutti i controlli superati. Script della valutazione: `script/valuta_test_carico.m`.
+
+**Cosa cambia nel modello con il carico.** Forza del colpo Q_max ∝ F_load (×4,9 e ×9,9), rigidezza di Hertz ∝ F_load^⅓ (×1,70 e ×2,14). Quindi cambiano sia l'**intensità** dei colpi sia le **frequenze proprie**: a 1480 N i modi in fase passano da 2060/3255 a 2480/3959 Hz.
+
+### 4.1 Ridge di riferimento (allenata a 150 N, D52–D55) sui carichi nuovi
+
+| Gruppo | RMSE severità | Accuracy classe | Confusione (righe vere: sano / lieve / grave) | Prove decise sbagliate con la fascia D55 |
+|---|---|---|---|---|
+| `test_velocita` (150 N, riferimento) | 0,033 | 96,25 % | — | 0 |
+| `test_carico_740N` | **1,03** | 81,3 % | [60 0 0; 0 60 60; 0 0 140] | **60** |
+| `test_carico_1480N` | **2,05** | 73,8 % | [60 0 0; 6 36 78; 0 0 140] | **82** |
+
+- **La rilevazione del guasto regge**: nessun sano sbagliato; `env_bpfo_1x_rel` separa sani e guasti di 20,4 volte (740 N) e 21,8 (1480 N), contro 14 a 150 N.
+- **La stima della severità crolla, e in modo sistematico**: la severità è sovrastimata quasi in proporzione al carico. s = 1 è stimato in media 2,73 a 740 N e 4,26 a 1480 N; s = 0,5 è stimato 1,29 e 2,22. I lievi diventano gravi. Fa eccezione s = 0,1, stimato negativo (−0,13 e −0,21): il modello lineare, fuori dal campo di allenamento, dà valori senza significato.
+- **Perché**: il segnale dice "colpi più forti", ma colpi più forti si ottengono sia con un difetto più largo sia con un carico più alto (A = s·Q_max, D31). **Dalla sola vibrazione, carico e severità si confondono.** Il modello ha visto un solo carico, quindi attribuisce tutto alla severità.
+- **La fascia D55 non aiuta**: le stime sono lontanissime da 0,5, quindi il modello sbaglia "con sicurezza".
+
+### 4.2 Prova: solo feature di forma (13 feature, senza le 6 ampiezze assolute)
+
+| Gruppo | RMSE | Accuracy |
+|---|---|---|
+| validazione per velocità (150 N) | 0,099 (con tutte le feature: 0,027) | 258/280 |
+| `test_velocita` | 0,109 | 91,9 % |
+| `test_severita` | 0,086 | 100 % |
+| `test_carico_740N` | 0,85 | 71,6 % |
+| `test_carico_1480N` | 1,58 | 67,2 % |
+
+**Non risolve.** A 150 N si perde precisione, e ai carichi nuovi l'errore resta grande (s = 0,1 stimato −1,1 e −2,2). Anche le feature di forma cambiano con il carico: frazioni di banda e kurtosis dipendono dalle frequenze proprie (spostate dalla rigidezza) e dal rapporto segnale/rumore (cresciuto con la forza dei colpi).
+
+### 4.3 Prova: uscita "non so" con la distanza di Mahalanobis
+
+Distanza di ogni prova dalla distribuzione delle feature di allenamento (feature standardizzate, covarianza + 10⁻³·I). Soglia = **distanza massima osservata nella validazione per velocità** (37,2), cioè ricavata solo da dati a 150 N, senza guardare i gruppi di verifica.
+
+| Gruppo | Segnalate "non so" | Errori di classe fra le non segnalate |
+|---|---|---|
+| `test_velocita` | 0 su 160 | 6 (tutti già nella fascia D55) |
+| `test_severita` | 0 su 40 | 0 |
+| `test_carico_740N` | 256 su 320 (80 %) | **0** |
+| `test_carico_1480N` | 260 su 320 (81 %) | **0** |
+
+**Funziona.** Il sistema riconosce che i segnali a carico diverso non assomigliano a quelli di allenamento e non dà la risposta sbagliata. Non segnala invece le prove a velocità e severità nuove, dove il modello va bene. Combinando "non so" e fascia D55 non resta nessun errore "sicuro" in nessuno dei quattro gruppi di verifica. Le prove non segnalate a carico diverso sono soprattutto sani (60 per gruppo), le cui feature dipendono poco dal carico.
+
+### 4.4 Conclusioni e conseguenze
+1. **Il modello di severità vale solo al carico su cui è allenato.** Per un'applicazione vera bisogna conoscere il carico (come si conosce la velocità) e darlo al modello, oppure allenare su più carichi. È un risultato da riportare, ed è lo stesso problema del trasferimento a una macchina reale (U14, proposta sim-to-real passo 3).
+2. **Il "non so" basato sulla distanza** è semplice, ricavato senza guardare i test, ed efficace: candidato naturale per il passo 5 della proposta sim-to-real (A07).
+3. **Prossimi passi possibili** (da decidere): allenare su più carichi, per esempio una parte dei carichi nuovi, oppure carichi intermedi da simulare tenendo da parte quelli di verifica; dare il carico come ingresso; ripetere la prova "non so" sui dati CWRU.
+4. **Avvertenza**: 4.2 e 4.3 sono prove esplorative con la ridge di riferimento; vanno ripetute con i modelli definitivi.

@@ -141,8 +141,40 @@ Non iniziata. Checklist in `planning/fase5_validazione_report.md`: tutte le case
 
 **Come si legge**:
 - **Gli errori sono tutti dello stesso tipo**: difetti gravi appena sopra la soglia (s = 0,6 e 0,67) chiamati lievi, alle velocità agli estremi (3000 e 4000 rpm). I sani non vengono mai sbagliati.
+  **Questi sono gli errori del classificatore "nudo".** Con la fascia `lieve/grave` (D55, sotto) finiscono tutti fra le prove "al limite", e nelle uscite finali non resta nessun errore.
 - **Le severità mai viste** (0,27 e 0,79) sono stimate in media 0,262 e 0,783: il modello interpola fra i livelli e non "salta" al livello noto più vicino.
-- **Uscita finale (D54, D55)**: severità + classe. Se la severità stimata cade in 0,5 ± 0,064, o se i due modelli non concordano, l'uscita è `lieve/grave`. Così circa il 10 % delle prove è "al limite" (27 su 280; 16 su 160; 0 su 40) e **fra le prove con una classe netta non c'è nessun errore**. Vale per questi dati e questo modello, non è una garanzia.
+
+### 3.1 Le uscite del modello e la fascia "lieve/grave" (D54, D55, 27/10)
+
+**Il problema.** La soglia lieve/grave a s = 0,5 è una convenzione (D34): un difetto a 0,49 e uno a 0,51 sono fisicamente quasi uguali, e la stima ha un errore di qualche centesimo. Dare una classe netta vicino alla soglia vuol dire pretendere dal modello una precisione che non ha. L'idea è venuta da te e dal collega.
+
+**Cosa esce dal modello per ogni prova (D54):**
+1. la **severità stimata** ŝ (dal regressore);
+2. la **classe** (dal classificatore): sano, lieve, grave, **oppure `lieve/grave`** se la prova è al limite (D55).
+
+**Quando una prova è "al limite" (D55).** Basta una delle due condizioni:
+- **ŝ cade nella fascia 0,5 ± δ**, cioè fra 0,436 e 0,564;
+- **regressore e classificatore non sono d'accordo**: per esempio ŝ = 0,55 (grave) ma classe "lieve".
+
+**Da dove viene δ = 0,064.** Non è scelto a mano: è il **95° percentile dell'errore** |ŝ − s| sui 220 guasti della validazione per velocità. In pratica, il 95 % delle stime sbaglia meno di 0,064. Lo calcola il notebook, e mai sui gruppi di test. Alternative valutate: 90° percentile (0,056), errore massimo (0,117, raddoppia le prove segnalate senza trovare errori in più), 2 × RMSE (0,065). Hai scelto tu il 95° percentile insieme al disaccordo.
+
+**Risultati:**
+
+| Gruppo | Prove | Al limite | Decise | Errori fra le decise |
+|---|---|---|---|---|
+| Validazione per velocità | 280 | 27 (9,6 %) | 253 | **0** (i 10 errori del classificatore sono tutti fra le 27) |
+| `test_velocita` | 160 | 16 (10 %): 5 a 2500 rpm, 11 a 4000 rpm | 144 | **0** (i 6 errori sono tutti fra le 16) |
+| `test_severita` | 40 | 0 | 40 | **0** |
+
+Le prove al limite hanno tutte severità vera 0,5, 0,6 o 0,67. Con il solo disaccordo (senza fascia) sarebbero state 18 e 11, con gli stessi errori: la fascia aggiunge prove giuste ma vicine alla soglia (per esempio s = 0,5 a 4000 rpm, stimate 0,453–0,463).
+
+**Niente fascia fra sano e lieve.** Il classificatore non confonde mai sani e lievi. E una fascia sulla severità vicino a 0 non si potrebbe definire: i sani sono stimati fino a 0,040, mentre un guasto a s = 0,1 a 4000 rpm è stimato 0,036.
+
+**Avvertenze.**
+- "Zero errori fra le decise" vale per questi dati e questo modello, non è una garanzia. Sulla validazione è un po' ottimista (δ viene dagli stessi dati), ma i gruppi di test, mai usati per scegliere δ, danno lo stesso esito.
+- **Per ogni nuovo modello δ va ricalcolato**, perché dipende dai suoi errori.
+
+*(registro D54–D55; note tecniche Fase 4 §3.7)*
 - **Confronto con il riferimento**: i bagged trees su `dati-v1` davano RMSE ≈ 0,086, quindi la ridge fa circa 3 volte meglio. Il confronto però **non è alla pari**: dataset diverso (`dati-v1`), e i bagged trees usavano anche `rpm` come ingresso. Il riferimento non è mai stato ricalcolato su `dati-v2`.
 
 ## 4. Decisioni cambiate strada facendo
@@ -163,7 +195,7 @@ Sono le cose in cui è più facile confondersi (all'esame, ma anche tra noi).
 
 ## 5. Limiti noti del modello
 
-Vanno detti nel report finale (Fase 5).
+Vanno detti nel report finale (Fase 5). **Spiegati per bene, uno per uno, in [limiti_del_modello.md](limiti_del_modello.md)**; qui sotto solo l'elenco.
 
 1. **Il modello è più "pulito" del reale**: kurtosis 17 contro 7,7 sul CWRU 130.mat; ampiezza relativa a BPFO circa 10 volte più alta del CWRU.
 2. **Il classificatore non si trasferisce a una macchina vera**: ha imparato sul nostro sistema simulato (piano finale §2). Il metodo e le feature sì, il modello addestrato no.
@@ -175,6 +207,8 @@ Vanno detti nel report finale (Fase 5).
 ## 6. Cosa resta da fare
 
 ### 6.1 Il pezzo grosso: il RUL (obiettivo dichiarato dalla Fase 0, ancora a zero)
+
+> **Aggiornamento 03/11:** tu e il collega preferite usare **dataset reali** di cuscinetti portati a rottura invece delle sequenze simulate. Ricerca fatta: `report/ricerca_dataset_reali.md`, decisione aperta **A06**. Quanto segue vale se si sceglie la strada simulata, o entrambe.
 
 **Cos'è il RUL qui.** Non si chiede più "quanto è grave adesso?" ma "**quanto manca** prima che il difetto arrivi alla fine vita?". Per farlo servono dati in cui il difetto **cresce nel tempo**: sequenze di misure dello stesso cuscinetto, ciascuna con la sua etichetta "tempo rimanente". Il nostro dataset non le ha: ogni prova è un difetto fermo a una severità.
 

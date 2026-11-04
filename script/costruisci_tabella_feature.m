@@ -11,6 +11,8 @@ function T = costruisci_tabella_feature(gruppo)
 %   'principale'     dati/dataset/                -> dati/dataset_features/
 %   'test_severita'  dati/dataset_test_severita/  -> dati/dataset_features/test_severita/
 %   'test_velocita'  dati/dataset_test_velocita/  -> dati/dataset_features/test_velocita/
+%   'test_carico_740N', 'test_carico_1480N' (D57)
+%                    dati/dataset_test_carico_<N>/ -> dati/dataset_features/test_carico_<N>/
 % Output in ogni cartella: feature_tabella.mat (T, PF) e .csv, feature_log.txt
 % Durata: 0,05-0,1 s per prova.
 % (20/10/2026: da script a funzione con il gruppo come argomento; calcoli invariati.)
@@ -25,6 +27,8 @@ switch gruppo
     case 'principale',    dir_in = fullfile(root,'dati','dataset');                sub = '';
     case 'test_severita', dir_in = fullfile(root,'dati','dataset_test_severita');  sub = 'test_severita';
     case 'test_velocita', dir_in = fullfile(root,'dati','dataset_test_velocita');  sub = 'test_velocita';
+    case {'test_carico_740N','test_carico_1480N'}
+                          dir_in = fullfile(root,'dati',['dataset_' gruppo]);      sub = gruppo;
     otherwise, error('Gruppo sconosciuto: %s', gruppo);
 end
 dir_out = fullfile(root,'dati','dataset_features',sub);  if ~exist(dir_out,'dir'), mkdir(dir_out); end

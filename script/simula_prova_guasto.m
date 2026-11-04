@@ -1,7 +1,8 @@
-function [f_mat, ris] = simula_prova_guasto(severity, rpm_prova, run_id, seed, cartella, salva)
+function [f_mat, ris] = simula_prova_guasto(severity, rpm_prova, run_id, seed, cartella, salva, F_load_prova)
 %SIMULA_PROVA_GUASTO  Una simulazione del modello con guasto (Fase 2) e salvataggio.
 %
 %   [f_mat, ris] = simula_prova_guasto(severity, rpm, run, seed, cartella, salva)
+%   [f_mat, ris] = simula_prova_guasto(..., salva, F_load_prova)
 %
 %   severity  0..1 (= larghezza difetto / 0,533 mm, D29)
 %   rpm       velocita' dell'albero [giri/min]
@@ -12,6 +13,10 @@ function [f_mat, ris] = simula_prova_guasto(severity, rpm_prova, run_id, seed, c
 %             elementi di run. Il rumore usa seed_rumore = seed + 500000
 %   cartella  dove salvare (es. fullfile(root,'dati','dataset'))
 %   salva     true (default) = salva con salva_prova.m; false = solo risultati
+%   F_load_prova  carico radiale per cuscinetto [N] (facoltativo, default 150 N
+%             di params_modello_sano). Ricalcola con le stesse formule dei file
+%             dei parametri F_ext, k_rad (Hertz, D11) e Q_max (D31) e li passa al
+%             modello con setVariable (gruppo test_carico, D57)
 %
 % Passi: 1) treno di impulsi (genera_impulsi_guasto)  2) simulazione di
 % modello_guasto.slx  3) scarto dei primi 0,2 s  4) rumore di misura (D36)
@@ -19,20 +24,30 @@ function [f_mat, ris] = simula_prova_guasto(severity, rpm_prova, run_id, seed, c
 % f_mat e ris hanno un elemento per ogni run.
 
     if nargin < 6, salva = true; end
+    if nargin < 7, F_load_prova = []; end
     assert(numel(run_id) == numel(seed), 'run e seed devono avere lo stesso numero di elementi');
     assert(numel(run_id) == 1 || severity == 0, 'piu'' run con una sola simulazione: solo per il sano');
     params_guasto;                                  % parametri (rpm = 1800: sovrascritto sotto)
     rpm = rpm_prova;  omega = rpm*2*pi/60;  fr = rpm/60;
     BPFO = k_BPFO*fr;  BPFI = n_b/2*fr*(1 + d_b/D_p);
+    if ~isempty(F_load_prova)                       % stesse formule di params_modello_sano / params_guasto
+        F_load = F_load_prova;
+        F_ext  = 2*F_load - m_shaft*9.81;
+        k_rad  = 1.5*(Z_sfere*Kn_6205*Jr_0)^(2/3)*F_load^(1/3);
+        Q_max  = F_load/(Z_sfere*Jr_0);
+    end
 
     %% 1) treno di impulsi
-    [F_tab, imp] = genera_impulsi_guasto(severity, rpm, seed(1));
+    [F_tab, imp] = genera_impulsi_guasto(severity, rpm, seed(1), F_load);
 
     %% 2) simulazione
     mdl = 'modello_guasto';
     load_system(mdl);
     in = Simulink.SimulationInput(mdl);
     in = in.setVariable('rpm',rpm).setVariable('omega',omega).setVariable('F_guasto_tab',F_tab);
+    if ~isempty(F_load_prova)
+        in = in.setVariable('F_load',F_load).setVariable('F_ext',F_ext).setVariable('k_rad',k_rad);
+    end
     tic;  out = sim(in);  t_calc = toc;
 
     %% 3) regime

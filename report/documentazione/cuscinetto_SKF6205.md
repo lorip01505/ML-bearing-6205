@@ -120,7 +120,7 @@ Se il carico minimo non si raggiunge, SKF consiglia un precarico (p. 254). Il pe
 
 **Scelta adottata (27/09/2026, decisione D10–D11):** carico radiale di esercizio **F_r = 150 N per cuscinetto**. Rispetta le regole 1–3:
 - è pari alla regola generale 0,01·C (148 N) e superiore a F_rm per qualsiasi lubrificante;
-- è in classe leggera, tipica di un piccolo motore con giunto come il banco CWRU;
+- è in classe leggera, anzi al suo limite inferiore. *(Correzione del 03/11/2026: la frase precedente, "tipica di un piccolo motore con giunto come il banco CWRU", non aveva fonte, perché il CWRU non pubblica il carico radiale sui suoi cuscinetti. Vedi `report/limiti_del_modello.md` §L11.)*
 - dal calcolo di Hertz (§2.3) dà una rigidezza **k_rad = 5,48·10⁷ N/m**.
 
 Nel modello il carico è **applicato davvero**: una forza costante di 294,7 N verso il basso al centro dell'albero, che sommata al peso (5,3 N) dà 300 N in totale, cioè 150 N su ogni cuscinetto. Verifica: l'abbassamento statico simulato è −2,737 µm, contro 2·150/(2·5,48·10⁷) = 2,74 µm atteso.

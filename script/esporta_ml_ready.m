@@ -10,6 +10,8 @@ function esporta_ml_ready(gruppo)
 %   'principale'     dati/dataset_features/ml_ready/                input, target, metadata, split
 %   'test_severita'  dati/dataset_features/ml_ready/test_severita/  input, target, metadata
 %   'test_velocita'  dati/dataset_features/ml_ready/test_velocita/  input, target, metadata
+%   'test_carico_740N', 'test_carico_1480N' (D57)
+%                    dati/dataset_features/ml_ready/test_carico_<N>/ input, target, metadata
 % I gruppi di test NON hanno partizioni: si usano solo per la verifica finale,
 % con un modello allenato su tutto il gruppo principale (D50, D51).
 % (20/10/2026: da script a funzione con il gruppo come argomento; controlli
@@ -33,6 +35,9 @@ switch gruppo
     case 'test_velocita'
         dir_tab = fullfile(dirF,'test_velocita'); out = fullfile(dirF,'ml_ready','test_velocita');
         sev_att = sort([sev_D35 sev_D50 sev_test]); rpm_att = [2500 4000];         sano = true;
+    case {'test_carico_740N','test_carico_1480N'}
+        dir_tab = fullfile(dirF,gruppo);         out = fullfile(dirF,'ml_ready',gruppo);
+        sev_att = sort([sev_D35 sev_D50 sev_test]); rpm_att = [1500 1800 2000 3000];  sano = true;
     otherwise
         error('Gruppo sconosciuto: %s', gruppo);
 end

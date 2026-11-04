@@ -6,6 +6,134 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 04/11/2026 — File per il collega e promemoria sull'articolo di Zhang
+
+**Cosa**
+- Preparata la cartella `C:\Users\lorip\Documents\LOLLO\da_mandare_al_collega_04-11-2026\` (fuori dal repository) con le due tabelle `test_carico_740N` / `test_carico_1480N` e un LEGGIMI: cosa sono, come usarle, risultati già trovati, cose da decidere.
+- **Promemoria**: prima di rendere pubblico il repository va tolto `report/documentazione/Articolo Zhang 108466.pdf`. È un articolo Elsevier a pagamento, in git dal commit 829bceb, quindi va tolto anche dalla storia. La tesi di Zhang e l'articolo KAIST sono CC BY e possono restare. Scritto anche in `STATO_PROGETTO.md` §5.
+
+**Perché**
+Richiesta dell'utente.
+
+**File**
+- Modificati: `STATO_PROGETTO.md` (§5, elenco aggiornato al 04/11).
+
+---
+
+## 03/11/2026 — Gruppi di verifica a carico diverso: `test_carico_740N` e `test_carico_1480N` (D57)
+
+**Cosa**
+- **D57** (chiude A08): si tiene 150 N per il dataset principale e si aggiungono due gruppi di verifica a 0,05·C (740 N) e 0,1·C (1480 N), cioè i limiti delle classi SKF. Tutti i 13 livelli × 4 velocità × 5 run + sani: 264 simulazioni e 320 file per carico. Semi con scarto +10 000 / +20 000.
+- Codice:
+  - `simula_prova_guasto.m` e `genera_impulsi_guasto.m` hanno un argomento facoltativo `F_load_prova`, che ricalcola F_ext, k_rad (Hertz) e Q_max con le formule dei file dei parametri e li passa al modello con `setVariable`. Senza l'argomento il comportamento non cambia;
+  - in `genera_dataset.m` ci sono i gruppi nuovi;
+  - `costruisci_tabella_feature.m` ed `esporta_ml_ready.m` riconoscono i gruppi nuovi;
+  - nuovo `script/valuta_test_carico.m`: la ridge del notebook, allenata a 150 N, provata sui carichi nuovi.
+- Verifiche prima del lancio:
+  - con 150 N passati esplicitamente il segnale coincide bit per bit con `dati/dataset/lieve_sev033_1800rpm_run01.mat`;
+  - a 1480 N: F_nom = 237,2 N come atteso, impulso +0,004 %, rms pulito ×8,4, modi da 2060/3255 a 2480/3959 Hz, ω·h = 0,12, c_rad nell'intervallo di Friswell.
+- Simulazioni lanciate il 03/11 alle 12:57 con 3 processi (RAM libera 8,6 GB).
+- **Risultati** (finite alle 14:07; 528 simulazioni, 0 errori, impulso entro 0,049 %; indici, feature ed esportazione `ml_ready` con controlli superati; note tecniche Fase 4 §4):
+  - **ridge di riferimento sui carichi nuovi**: il riconoscimento del guasto regge (0 sani sbagliati, separazione ×20); la severità è sovrastimata quasi in proporzione al carico (RMSE 1,03 a 740 N e 2,05 a 1480 N; accuracy 81 % e 74 %);
+  - **prova con le sole feature di forma**: non risolve (RMSE 0,85 e 1,58) e peggiora a 150 N (0,099);
+  - **prova "non so" con la distanza di Mahalanobis** (soglia presa dalla sola validazione): segnala l'80–81 % delle prove a carico diverso e 0 % di `test_velocita`/`test_severita`; 0 errori di classe fra le non segnalate.
+- Aggiornati il report (§8), `report/limiti_del_modello.md` §L11 e le note tecniche Fase 4 §4.
+
+**Perché**
+Scelta dell'utente (A08, opzione b, 4 velocità): verificare se la diagnosi regge a un carico mai visto. Serve anche per un eventuale RUL, perché i due carichi sono sopra il limite di fatica.
+
+**File**
+- Modificati: `script/simula_prova_guasto.m`, `script/genera_impulsi_guasto.m`, `script/genera_dataset.m`, `script/costruisci_tabella_feature.m`, `script/esporta_ml_ready.m`, `report/registro_decisioni.md` (D57, A08 chiusa), `report/limiti_del_modello.md`.
+- Nuovi: `script/valuta_test_carico.m`; dati in `dati/dataset_test_carico_740N/` e `dati/dataset_test_carico_1480N/`.
+
+---
+
+## 03/11/2026 — Il carico di 150 N rivisto (A08), correzioni
+
+**Cosa**
+- Nuovo §L11 in `report/limiti_del_modello.md`, su domanda dell'utente.
+  - Il carico di 150 N è il **minimo** ammesso dal costruttore (0,01·C), scelto per non far strisciare le sfere, non un carico tipico.
+  - Non è un errore di fisica, ma ha tre debolezze: nessuna applicazione definita, una frase senza fonte sul CWRU, un solo carico nel dataset.
+  - Calcolo: a 0,05·C la rigidezza aumenta di 1,70 volte, i colpi di 4,9 volte (+14 dB) e L10 ≈ 74 000 h; a 0,1·C rispettivamente 2,14, 9,9 (+20 dB) e ≈ 9 300 h.
+- Corretti:
+  - `report/documentazione/cuscinetto_SKF6205.md` §2.4: tolta la frase senza fonte "tipica di un piccolo motore … come il banco CWRU";
+  - `report/proposta_sim_to_real.md` §1: il motivo per cui i dataset di vita sono accelerati vale anche a carichi normali (durate di anni), non solo per i "1000 anni" del carico minimo.
+- Aperta la decisione **A08**: (a) tenere 150 N con la motivazione corretta, (b) aggiungere un gruppo `test_carico`, (c) cambiare il carico principale.
+
+- Proposta dell'utente: `test_carico` (opzione b) agli stessi livelli di severità di UNSW, per associarli e stimare la % di vita residua. Valutazione in `report/ricerca_dataset_reali.md` §6.8ter.
+  - `test_carico` è fattibile subito: `F_load` ricalcola già rigidezza e Q_max.
+  - L'associazione diretta con UNSW non funziona: UNSW non ha livelli; le sue dimensioni (0,5–9 mm) sono fuori dalla validità del modello (≤ 0,53 mm); i carichi sono diversi (7–10,5 kN contro 0,74–1,48 kN); nel nostro campo la curva è piatta.
+  - In più, a 150 N siamo sotto il limite di fatica P_u = 0,335 kN: una % di vita per fatica ha senso solo ai carichi di `test_carico`.
+  - Per farla funzionare servono: estensione del modello del colpo ai difetti di mm, verifica sui segnali UNSW, curva nella sola fase di crescita.
+
+**Perché**
+Domanda dell'utente, che chiede una verifica concreta e non accomodante della scelta del carico.
+
+**File**
+- Modificati: `report/limiti_del_modello.md`, `report/proposta_sim_to_real.md`, `report/documentazione/cuscinetto_SKF6205.md`, `report/registro_decisioni.md` (A08), `STATO_PROGETTO.md`.
+
+---
+
+## 03/11/2026 — Proposta alternativa al RUL: "dal modello al cuscinetto vero" (A07)
+
+**Cosa**
+- Nuovo `report/proposta_sim_to_real.md`. Ulteriori ricerche: nessun dataset run-to-failure corrisponde al nostro caso, e per un motivo fisico (a 150 N L10 ≈ 1000 anni, carico sotto il limite di fatica: tutti i dati di vita sono accelerati).
+- Proposta: al posto del RUL, un ML allenato solo sul simulato che stima la larghezza del difetto in mm su cuscinetti 6205 veri, con un'uscita "non so". Dati di verifica: CWRU, UNSW, SDUST, HUST, MCC5. Passi: misura di partenza sul CWRU, feature normalizzate, simulato più vario, rete con adattamento di dominio (parte del collega), uscita "non so", verifica finale. Idee aggiuntive: progetto del sistema di misura con il modello; regola severità → azione.
+- Aperta la decisione **A07**; A06 annotata (strada (i) scartata dall'utente).
+
+**Perché**
+L'utente non è convinto da un RUL diviso in due parti separate e chiede un'alternativa più coerente e innovativa.
+
+**File**
+- Nuovi: `report/proposta_sim_to_real.md`.
+- Modificati: `report/registro_decisioni.md` (A06, A07), `STATO_PROGETTO.md`.
+
+**Aperti**
+- A07 da decidere con il collega; sentire il professore se il RUL era obbligatorio.
+- Da verificare: significato della misura dei difetti SDUST e MCC5; numeri dei file CWRU a 1–3 hp.
+
+---
+
+## 03/11/2026 — Limiti del modello, classificatore trasferibile (U14), ricerca di dataset reali (A06)
+
+**Cosa**
+- Nuovo `report/limiti_del_modello.md`: i limiti noti del modello fisico, del dataset e del ML spiegati da zero (L1 modello più pulito del reale, L2 classificatore non trasferibile, L3 rumore bianco, L4 modulazione a 1×, L5 altre semplificazioni, L6 rms non monotono, L7 dataset, L8 risultati del ML, L9 RUL, L10 CWRU 197), ognuno con cause, conseguenze, possibili rimedi e frase per l'esame.
+- Nuovo upgrade **U14** (classificatore trasferibile), decisione **D56**: rimandato.
+- Ricerca su internet di dataset reali (`report/ricerca_dataset_reali.md`): un solo run-to-failure con il 6205 (KAIST 2024, a quanto risulta una sola vita); run-to-failure con più vite su altri cuscinetti (XJTU-SY 15, FEMTO 17, IMS, UNSW 4); dataset 6205 con difetti artificiali per la verifica del classificatore (SDUST, MCC5-THU, HUST, NOVIC+, Ottawa). Aperta la decisione **A06** (dati simulati o reali per il RUL).
+- Aggiunto in `report/ricerca_dataset_reali.md` §5 cosa cambierebbe per il progetto. Il RUL simulato è credibile quanto la sua legge di crescita. XJTU-SY non tocca la nostra simulazione. I tempi non si convertono: con la formula ISO 281 del catalogo SKF, L10 ≈ 10–15 h per XJTU-SY (P/C = 0,8–0,9) contro ~1000 anni per il nostro 6205 a 150 N, che è anche sotto il limite di fatica P_u = 0,335 kN. Una rete allenata su XJTU-SY si riallena altrove, ma i pesi non si trasferiscono direttamente.
+- Aggiunta in `report/ricerca_dataset_reali.md` §6 la proposta in dettaglio per A06: diagnosi sul simulato e RUL su XJTU-SY in frazione di vita, con le nostre feature normalizzate sull'inizio della vita; verifica esterna sul KAIST 6205. Contiene i 9 passi, le uscite attese, i rischi e le decisioni da prendere.
+- Aggiunto il §6.7, su come stimare il "% di vita" sul **nostro** cuscinetto. Il RUL si conta dalla comparsa del difetto e la fine vita va scelta con fonte. Tre modi: trasferimento del modello XJTU-SY (adatto a un 6205 reale, verificato sul KAIST; non adatto al simulato), ponte con la severità stimata + fine vita + forma della crescita (consigliato per il nostro cuscinetto), LSTM su vite simulate. Esempio: con s = 0,75 e fine a s = 1 resta il 25 % con crescita lineare e il 13 % con crescita quadratica.
+- Aggiunto il §6.8 con la proposta dell'utente: curva severità → % di vita residua ricavata dai dati reali e applicata al nostro cuscinetto. Valida, con quattro precisazioni:
+  - la curva si fa con la vita vera, non con le previsioni dei modelli;
+  - XJTU-SY non misura la larghezza del difetto. Soluzione migliore: il dataset UNSW, dove lo sfaldamento è stato misurato smontando periodicamente il cuscinetto (Zhang et al., MSSP 166, 2022);
+  - inizio e fine della curva vanno fatti corrispondere;
+  - il risultato è una fascia, non un numero secco.
+  Ipotesi da dichiarare: si trasferisce la forma della crescita, non le ore.
+- Controllo del dataset UNSW, fatto leggendo l'elenco dei file e il "Read me":
+  - 4 prove, 9,7 GB in tutto;
+  - le dimensioni dello sfaldamento **non sono nel dataset pubblico**: stanno solo nell'articolo (Zhang et al., 2022), con le foto nella tesi di Zhuang (2021). Articolo e tesi non si leggono in automatico (errore 403): vanno scaricati a mano;
+  - possibile problema di scala, da verificare: gli sfaldamenti UNSW sembrano arrivare a diversi mm, mentre la nostra scala finisce a 0,53 mm.
+  Aggiornati §2.5 e §6.8 di `report/ricerca_dataset_reali.md`.
+- L'utente ha scaricato tre documenti in `report/documentazione/`: articolo Zhang et al. 2022 (`Articolo Zhang 108466.pdf`), tesi di dottorato di H. Zhang 2021 (`public version.pdf`), articolo KAIST (`unsworks.pdf`). Letti; risultati in `report/ricerca_dataset_reali.md` §2.1, §2.5 e nuovo §6.8bis.
+  - **KAIST**: una sola vita, NSK 6205 (7,90 / 38,5 mm, BPFO −0,23 % rispetto al CWRU), guasto misto (anello interno, anello esterno, sfere).
+  - **UNSW**: Nachi 6205 con la geometria del CWRU; 7 prove nella tesi, 4 pubbliche (3 sull'anello esterno); carichi al 50–75 % di C; dimensione misurata smontando il cuscinetto, presente solo nei grafici.
+  - **Forma della crescita**: lo sfaldamento resta quasi fermo per gran parte della vita, poi cresce rapidamente fino a 6–9 mm; la vibrazione smette di crescere sopra ~3,5 mm.
+  - **Conseguenza**: la nostra scala (0–0,53 mm) sta nella fase in cui la dimensione non dice quanto manca, e il modello del colpo non vale per s > 1.
+  - Strade (i)/(ii)/(iii) per A06; consigliata la (i).
+
+**Perché**
+Richiesta dell'utente: capire bene i limiti, documentare come rendere trasferibile il classificatore, valutare dataset reali per il RUL al posto delle sequenze simulate (proposta dell'utente e del collega).
+
+**File**
+- Nuovi: `report/limiti_del_modello.md`, `report/upgrade_futuri/U14_classificatore_trasferibile.md`, `report/ricerca_dataset_reali.md`.
+- Modificati: `report/registro_decisioni.md` (D56, A06), `report/upgrade_futuri/README.md`, `report/recap_progetto.md` (§5, §6.1, §8), `STATO_PROGETTO.md`.
+
+**Aperti**
+- A06 da decidere con il collega.
+- Da verificare a mano: tipo di guasto, numero di cuscinetti e geometria nell'articolo KAIST (il sito dell'editore non si legge in automatico); tabella dei guasti per cuscinetto di XJTU-SY.
+
+---
+
 ## 03/11/2026 — Recap del progetto (punto della situazione)
 
 **Cosa**

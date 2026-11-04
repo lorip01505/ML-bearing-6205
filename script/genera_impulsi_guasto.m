@@ -1,7 +1,12 @@
-function [F_tab, imp] = genera_impulsi_guasto(severity, rpm_prova, seed)
+function [F_tab, imp] = genera_impulsi_guasto(severity, rpm_prova, seed, F_load_prova)
 %GENERA_IMPULSI_GUASTO  Treno di impulsi di forza del difetto sull'anello esterno.
 %
 %   [F_tab, imp] = genera_impulsi_guasto(severity, rpm_prova, seed)
+%   [F_tab, imp] = genera_impulsi_guasto(severity, rpm_prova, seed, F_load_prova)
+%
+%   F_load_prova  carico radiale per cuscinetto [N] (facoltativo, default
+%                 F_load di params_modello_sano = 150 N). Ricalcola Q_max (D31)
+%                 per il gruppo test_carico (D57).
 %
 % Ogni volta che una sfera passa sul difetto (frequenza BPFO) nasce un colpo
 % tra sfera e anello esterno. Il colpo e' modellato come (decisioni D28-D33):
@@ -23,6 +28,10 @@ function [F_tab, imp] = genera_impulsi_guasto(severity, rpm_prova, seed)
 
     params_guasto;                         % parametri (definisce anche rpm = 1800: si sovrascrive sotto)
     rpm = rpm_prova;  fr = rpm/60;
+    if nargin >= 4 && ~isempty(F_load_prova)
+        F_load = F_load_prova;
+        Q_max  = F_load/(Z_sfere*Jr_0);     % stessa formula di params_guasto.m (D31)
+    end
 
     imp = struct('severity',severity,'rpm',rpm,'seed',seed);
     if severity <= 0
