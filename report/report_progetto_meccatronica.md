@@ -1,7 +1,7 @@
 # Diagnostica predittiva di un cuscinetto a rotolamento mediante modello Simscape e Machine Learning
 
 *Report di progetto — AI/controlli in meccatronica*
-*Ultimo aggiornamento: 03/11/2026 — stato: Fase 4 in corso (ML in Python, D49; primo modello di riferimento verificato, D52–D55; verifica a carichi diversi, D57)*
+*Ultimo aggiornamento: 11/11/2026 — stato: Fase 4 in corso (ML in Python, D49; primo modello di riferimento verificato, D52–D55; verifica a carichi diversi, D57)*
 
 > Documento di consegna, da mantenere "pulito". Tutte le scelte tecniche, con alternative e motivazioni, sono in `registro_decisioni.md`; lo storico delle modifiche è in `diario_modifiche.md`; i dettagli tecnici, i calcoli e i problemi incontrati sono in `note_tecniche/`; i miglioramenti valutati e rimandati sono in `upgrade_futuri/`.
 
@@ -209,7 +209,7 @@ serve a dimostrare che il modello del guasto funziona come deve prima di generar
 **Come leggere la figura.** I tre grafici mostrano lo stesso difetto (0,18 mm a ore 6, s = 0,33, 1800 rpm).
 
 - **In alto, segnale nel tempo (modello).** Accelerazione del supporto A in 50 ms, senza rumore (blu) e con rumore (grigio, quasi coperto dal blu). Ogni gruppo di oscillazioni è la risposta della struttura a un colpo del difetto: i gruppi sono distanziati di circa 9,3 ms, cioè 1/BPFO, e si smorzano tra un colpo e il successivo.
-- **Al centro, spettro d'inviluppo (modello).** Lo spettro d'inviluppo indica con quale frequenza si ripetono i colpi. Si ottiene in tre passi: (1) filtro passa-banda 1–5,5 kHz, che tiene la zona delle risonanze della struttura, dove i colpi si vedono meglio, ed elimina le componenti lente (come la rotazione a 1×); (2) calcolo dell'inviluppo con la trasformata di Hilbert, cioè della curva che segue l'ampiezza delle oscillazioni: ogni colpo diventa un singolo "gobbo" lento al posto di un'oscillazione veloce; (3) trasformata di Fourier dell'inviluppo. Un picco a una certa frequenza significa che i gobbi, cioè i colpi, si ripetono con quella frequenza. Un difetto sull'anello esterno dà picchi alla BPFO e ai suoi multipli (linee rosse tratteggiate); per gli altri difetti i picchi compaiono alle rispettive frequenze caratteristiche. Lo spettro normale del segnale non è adatto, perché mostra l'energia delle risonanze (2–3 kHz) ma non il ritmo di ripetizione dei colpi.
+- **Al centro, spettro d'inviluppo (modello).** Lo spettro d'inviluppo indica con quale frequenza si ripetono i colpi. Si ottiene in tre passi: (1) filtro passa-banda (1,5–5 kHz in questa prova pilota; 1–5,5 kHz nelle feature della Fase 3, D41), che tiene la zona delle risonanze della struttura, dove i colpi si vedono meglio, ed elimina le componenti lente (come la rotazione a 1×); (2) calcolo dell'inviluppo con la trasformata di Hilbert, cioè della curva che segue l'ampiezza delle oscillazioni: ogni colpo diventa un singolo "gobbo" lento al posto di un'oscillazione veloce; (3) trasformata di Fourier dell'inviluppo. Un picco a una certa frequenza significa che i gobbi, cioè i colpi, si ripetono con quella frequenza. Un difetto sull'anello esterno dà picchi alla BPFO e ai suoi multipli (linee rosse tratteggiate); per gli altri difetti i picchi compaiono alle rispettive frequenze caratteristiche. Lo spettro normale del segnale non è adatto, perché mostra l'energia delle risonanze (2–3 kHz) ma non il ritmo di ripetizione dei colpi.
 - **In basso, spettro d'inviluppo del CWRU 130.mat.** Stesso calcolo sul segnale reale. I picchi alla BPFO e alle sue armoniche compaiono alle stesse frequenze e con altezze dello stesso ordine di grandezza (le unità dei due assi non sono confrontabili in valore assoluto). Il CWRU mostra in più picchi minori a bassa frequenza, tra cui uno a circa 30 Hz (velocità di rotazione, 1×), dovuti a modulazione a 1× e ad altre sorgenti della macchina reale che il modello non contiene (decisione A02, chiusa con D39: la modulazione non è inclusa, perché nel modello manca la causa fisica e il difetto sull'anello esterno con carico stazionario non è modulato; ripresa come upgrade U03): il fondo del modello è invece piatto, perché il rumore aggiunto è bianco.
 
 ### 6.3 Dataset
@@ -252,7 +252,7 @@ Ogni prova del dataset (canale `acc_y_mis`, con rumore) è ridotta a una riga di
 | Energia in banda (D43) | rms in 1–5,5 kHz; frazione della potenza in 1–2, 2–3, 3–4, 4–5,5 kHz |
 | Inviluppo (D41, D42) | ampiezza a 1×, 2×, 3× BPFO, assoluta e divisa per l'rms del segnale filtrato |
 | Picchi dell'inviluppo (D44) | larghezza media a metà altezza, intervallo medio, dispersione degli intervalli |
-| Condizione di funzionamento | velocità (rpm) |
+| Condizione di funzionamento (non compresa nelle 19) | velocità (rpm): nota, serve a calcolare BPFO ed è salvata fra le etichette; il modello di riferimento non la usa come ingresso |
 
 L'inviluppo è ottenuto con un filtro passa-banda Butterworth fisso 1–5,5 kHz a fase nulla, che contiene i modi del supporto, seguito dal modulo della trasformata di Hilbert. Le ampiezze a k·BPFO sono misurate alla frequenza esatta su un numero intero di periodi (D20). Le tabelle (una riga per prova, 24 colonne con le etichette) sono in `dati/dataset_features/` per il gruppo principale (280 righe) e nelle sottocartelle `test_severita/` (40) e `test_velocita/` (160), nei formati `.mat` e `.csv`.
 
@@ -282,7 +282,7 @@ Sani e guasti sono separati da più di un ordine di grandezza. Lieve e grave son
 ## 9. Prossimi passi
 
 1. Fase 4: confronto della ridge con modelli non lineari (SVM, alberi, reti) con lo stesso protocollo (validazione per velocità non vista e verifica finale sui gruppi di test).
-2. Fase 4: legge di crescita del difetto per costruire le sequenze del RUL.
+2. Fase 4: stima della vita residua (RUL). Il dataset attuale contiene difetti di dimensione fissa e il modello non contiene una legge di crescita del difetto: la strada (sequenze simulate con una legge di crescita da fonte, dataset reali portati a rottura, oppure indicatore di salute con modello di degrado) è da decidere (decisioni aperte A06 e A07; confronto in note tecniche Fase 4 §5).
 3. Fase 5: prove di robustezza, fra cui il set con modulazione a 1× (U03) e la banda dell'inviluppo adattiva (U04).
 
 ---
@@ -293,8 +293,9 @@ Sani e guasti sono separati da più di un ordine di grandezza. Lieve e grave son
 |---|---|
 | `setup_progetto.m` | Da lanciare all'inizio di ogni sessione MATLAB (imposta il path e la cache) |
 | `modello/` | `modello_sano.slx`, `params_modello_sano.m` (parametri), `build_modello_sano.m` (ricostruisce il modello); `modello_guasto.slx`, `params_guasto.m`, `build_modello_guasto.m` (modello con guasto) |
-| `script/` | `bearing_params.m` (frequenze di guasto), `rigidezza_hertz_6205.m` (rigidezza del cuscinetto), `verifica_albero_rigido.m` (verifica FE), `run_baseline_sano.m` (simulazione e salvataggio della baseline), `run_baseline_tutte_velocita.m` (baseline a tutte le velocità e riepilogo), `salva_prova.m` (salvataggio nel formato dati standard), `genera_impulsi_guasto.m` (treno di impulsi del guasto), `simula_prova_guasto.m` (una prova con guasto), `prova_pilota_guasto.m` (verifica del modello con guasto), `genera_dataset.m` e `crea_indice_dataset.m` (dataset), `estrai_feature.m`, `costruisci_tabella_feature.m` e `verifica_feature.m` (feature, con i parametri in `modello/params_feature.m`) |
-| `dati/` | File `.mat` generati: frequenze, baseline, `cwru/` (file del dataset CWRU usati come riferimento), `pilota/` (prova pilota), `dataset/` (dataset della Fase 2 con `dataset_indice.csv`), `feature/` (tabella delle feature della Fase 3) |
+| `script/` | `bearing_params.m` (frequenze di guasto), `rigidezza_hertz_6205.m` (rigidezza del cuscinetto), `verifica_albero_rigido.m` (verifica FE), `run_baseline_sano.m` (simulazione e salvataggio della baseline), `run_baseline_tutte_velocita.m` (baseline a tutte le velocità e riepilogo), `salva_prova.m` (salvataggio nel formato dati standard), `genera_impulsi_guasto.m` (treno di impulsi del guasto), `simula_prova_guasto.m` (una prova con guasto), `prova_pilota_guasto.m` (verifica del modello con guasto), `griglia_dataset.m` (definizione unica dei gruppi del dataset), `genera_dataset.m` e `crea_indice_dataset.m` (dataset), `estrai_feature.m`, `costruisci_tabella_feature.m`, `esporta_ml_ready.m`, `verifica_feature.m` e `verifica_regressione_feature.m` (feature, con i parametri in `modello/params_feature.m`), `ridge_riferimento.m`, `verifica_notebook_ridge.m` e `valuta_test_carico.m` (replica in MATLAB del modello di riferimento) |
+| `ML/` | `classification.ipynb`: modelli di Machine Learning in Python (Fase 4) |
+| `dati/` | File generati (non nel repository, distribuiti come release): frequenze, baseline, `cwru/` (file del dataset CWRU usati come riferimento), `pilota/` (prova pilota), `dataset/` e `dataset_test_*/` (prove, con `dataset_indice.csv`), `dataset_features/` (tabelle delle feature e tabelle per il ML) |
 | `report/` | Questo report, `registro_decisioni.md` (tutte le scelte tecniche), `diario_modifiche.md` (storico), `guida_modello_sano.md` (spiegazione da zero del modello sano), `spiegazioni_da_zero.md` (tutto il progetto spiegato con i calcoli, per chi parte da zero), `note_tecniche/`, `documentazione/` (scheda del 6205, catalogo e scheda SKF, pagina CWRU), `upgrade_futuri/` (miglioramenti rimandati), `figure/` |
 | `planning/` | Piani operativi delle fasi 0–5 |
 | `_archivio/` | Versioni superate (es. `versione_sana.slx`) |

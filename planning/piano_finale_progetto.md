@@ -83,12 +83,12 @@ Darebbe risposte inaffidabili, per il motivo dello strato 3. Va detto esplicitam
 7. Confronto più ampio con il CWRU: tutti i file dell'anello esterno, 4 carichi. *Fase 5.*
 8. Figure per il report: correlazione fra feature, proiezione PCA.
 
-### 5.2 Ambiente di lavoro per il ML (cartella `ml/`)
+### 5.2 Ambiente di lavoro per il ML (cartella `ML/`)
 
 1. Tabella delle feature numerata (`v1`, `v2`…), con la scheda delle colonne.
 2. Split *leave-one-speed-out* fissati in un file, uguali per tutti.
 3. Banco di prova unico: accuratezza per velocità, matrice di confusione, errore sulla severità, con 10 inizializzazioni.
-4. Modello di riferimento da battere: bagged trees, 95,6 % a 3000 rpm (note tecniche Fase 3 §10).
+4. Modello di riferimento da battere: bagged trees, 93,3 % a 3000 rpm dopo la correzione D45 (prima 95,6 %; note tecniche Fase 3 §10). *Dal 27/10/2026 il riferimento è la ridge del collega (RMSE 0,027, note tecniche Fase 4 §3.4).*
 5. Lettura in MATLAB e in Python.
 6. Formato delle sequenze per il RUL (la legge di crescita del difetto si sceglie in Fase 4, con fonte).
 

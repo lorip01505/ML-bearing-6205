@@ -22,8 +22,8 @@ Tutti i toolbox necessari risultano disponibili: nessun blocco tecnico noto per 
 
 ## 3. Riferimenti da recuperare prima della Fase 1
 
-- [ ] Formule per le frequenze caratteristiche di guasto del cuscinetto: BPFO (Ball Pass Frequency Outer race), BPFI (Ball Pass Frequency Inner race), BSF (Ball Spin Frequency) — servono per sapere a quali frequenze cercare i picchi nello spettro simulato
-- [ ] CWRU Bearing Dataset (o equivalente) — non da scaricare subito, serve come riferimento per validare che i segnali simulati abbiano ordini di grandezza e frequenze realistiche
+- [x] Formule per le frequenze caratteristiche di guasto del cuscinetto: BPFO (Ball Pass Frequency Outer race), BPFI (Ball Pass Frequency Inner race), BSF (Ball Spin Frequency) — servono per sapere a quali frequenze cercare i picchi nello spettro simulato *(fatto: `script/bearing_params.m`, D09; casella aggiornata l'11/11/2026)*
+- [x] CWRU Bearing Dataset (o equivalente) — non da scaricare subito, serve come riferimento per validare che i segnali simulati abbiano ordini di grandezza e frequenze realistiche *(fatto: file 97–100, 130, 197, 234 in `dati/cwru/`, 27/09/2026)*
 - [ ] Un esempio MATLAB ufficiale di bearing fault diagnosis / predictive maintenance — come schema di riferimento per l'approccio, non da copiare
 
 ## 4. Divisione dei ruoli
@@ -49,7 +49,7 @@ Passare alla **Fase 1 — modello Simscape del sistema sano**: costruire motore 
 - [x] Obiettivo ML deciso: classificazione + RUL
 - [x] Tempistiche stimate: 6-8 settimane
 - [x] Toolbox verificati e disponibili
-- [ ] Formule BPFO/BPFI recuperate
-- [ ] Dataset di riferimento (CWRU) individuato
+- [x] Formule BPFO/BPFI recuperate (`script/bearing_params.m`)
+- [x] Dataset di riferimento (CWRU) individuato (`dati/cwru/`)
 - [ ] Esempio MATLAB di riferimento individuato
 - [ ] Prima riunione di allineamento fatta con il collega

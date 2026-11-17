@@ -24,6 +24,8 @@
 - N. Fonti e dove si trovano
 - O. Domande e risposte (acc_x/acc_y, vibrazione, §5 e §6 passo passo, modi propri, Q_max, kurtosis/SNR/inviluppo, variabilità dei colpi)
 - P. Le feature (Fase 3): da 40 000 numeri a 19
+- Q. Il dataset ampliato (`dati-v2`, 20/10/2026)
+- R. Perché il RUL è fermo, e come si può sbloccare (11/11/2026)
 
 ---
 
@@ -920,3 +922,34 @@ Esempio con le 9 sfere vere, una in fondo:
 **Il caso più debole: s = 0,1.** Un difetto largo 0,053 mm. Ogni colpo ha una forza proporzionale a s e una durata proporzionale a s (Δt = w/v), quindi la sua "area" (l'impulso, 2·F·Δt/π) cresce come **s²**: dimezzando il difetto, il colpo diventa quattro volte più debole. A 3000–4000 rpm il segnale del guasto è più debole del rumore di misura. Eppure l'inviluppo a BPFO lo trova lo stesso, almeno 14 volte sopra i sani: è il vantaggio dell'inviluppo, che cerca una **ripetizione regolare** (un colpo ogni 1/BPFO), non un segnale forte.
 
 **Il controllo fatto prima di simulare.** A 4000 rpm con s = 0,1 il colpo dura 13,6 milionesimi di secondo, meno di 3 passi del solutore (5 µs). Per essere sicuri che il simulatore lo calcolasse bene, gli stessi casi sono stati simulati anche con un passo 5 volte più fine: le feature sono risultate uguali entro lo 0,08 %. Quindi il passo da 5 µs va bene (note tecniche Fase 3 §11.1).
+
+
+---
+
+## R. Perché il RUL è fermo, e come si può sbloccare (11/11/2026)
+
+*Dettagli, numeri e fonti: `report/note_tecniche/fase4_note_tecniche.md` §5. Qui la versione da raccontare.*
+
+**Diagnosi e prognosi sono due domande diverse.**
+- *Diagnosi*: "quanto è grande il difetto **adesso**?" → la sappiamo fare (severità stimata con errore ≈ 0,03).
+- *Prognosi (RUL)*: "**quanto manca** alla fine vita?" → per rispondere bisogna sapere **quanto in fretta il difetto cresce**.
+
+**Perché il nostro progetto si ferma lì.** Tre cose mancano, e nessuna è un problema di codice.
+1. **I dati sono fotografie, non un film.** Ogni prova è un difetto fermo a una larghezza, per 2 secondi. Non abbiamo nessuna "storia" dello stesso cuscinetto che peggiora.
+2. **Nel modello non c'è la fisica della crescita.** Il modello sa come vibra un difetto di 0,3 mm; non sa se per passare da 0,3 a 0,4 mm servono un'ora o un mese. Quella velocità dipende da fatica del materiale e lubrificazione, che nel modello non ci sono. Va presa da fuori (una "legge di crescita"), con una fonte.
+3. **Non è definita la fine vita.** Con 150 N di carico il cuscinetto, per il catalogo, non si rompe per fatica (carico sotto il limite di fatica). Quindi "fine vita" va scelta, con una fonte.
+
+**L'esempio che fa capire il problema.** Se tutti i cuscinetti crescessero con la stessa legge, il RUL sarebbe solo la severità letta al contrario: s = 0,75 → "manca il 25 %". Lo abbiamo verificato provando lo script delle sequenze: il RUL si ricava con l'1,8 % di errore da **una sola feature** (`env_bpfo_1x`) di **una sola misura**. Una rete LSTM, che è fatta per guardare la storia, non avrebbe niente da imparare. Il RUL diventa un problema vero solo se **ogni cuscinetto cresce alla sua velocità**: allora è la storia delle misure a dire se questo cuscinetto sta peggiorando in fretta o piano.
+
+**Cosa dicono i dati veri (UNSW, stesso cuscinetto).** Lo sfaldamento resta quasi fermo per gran parte della vita e poi cresce in fretta, sopra circa 1 mm. La nostra scala finisce a 0,53 mm: sta nella parte "ferma", dove la dimensione da sola non dice quanto manca.
+
+**Le tre strade** (confronto completo nelle note tecniche):
+
+| Strada | In una frase | Punto debole |
+|---|---|---|
+| (a) legge di crescita + vite simulate | si sceglie da letteratura *come* cresce il difetto e si simulano "vite" con il nostro modello | i numeri della legge per il nostro cuscinetto non esistono: resta una dimostrazione di metodo |
+| (b) dataset reali portati a rottura | si impara il RUL su cuscinetti veri | altro banco e altri carichi: il RUL si stacca dal nostro modello |
+| (c) indicatore di salute + modello di degrado | si segue nel tempo la severità stimata e si adatta una curva (per esempio esponenziale) **a ogni nuova misura**; il RUL è quando la curva tocca la soglia, con la sua incertezza | serve comunque qualche "vita" su cui provarlo e una soglia di fine vita |
+
+**Come dirlo all'esame.**
+> "Il modello fisico descrive l'effetto di un difetto di dimensione data, non la sua crescita nel tempo. Per questo la diagnosi (severità) è completa e verificata, mentre la prognosi richiede un'informazione esterna, la legge di crescita, che per il nostro cuscinetto e il nostro carico non è disponibile. Abbiamo verificato che con una legge unica il RUL coincide con la severità, quindi non richiede una rete ricorrente; diventa un problema di storia solo quando la velocità di crescita varia da cuscinetto a cuscinetto."

@@ -15,6 +15,9 @@
 
 clear; clc;
 root = fileparts(fileparts(mfilename('fullpath')));
+% Carico di esercizio, massa dell'albero e costante Kn adottati nel modello: letti dal file
+% dei parametri (prima dell'11/11/2026 il carico 150 N e la massa 0,539 kg erano riscritti qui).
+run(fullfile(root,'modello','params_modello_sano.m'));   % F_load, m_shaft, Kn_6205
 
 %% Geometria (CWRU, drive-end 6205-2RS JEM SKF)
 Z   = 9;                % numero di sfere
@@ -38,13 +41,14 @@ Fr      = logspace(0, 4, 200);                 % 1 N ... 10 kN
 delta_r = (Fr./(Z*Kn*Jr)).^(2/3);              % spostamento radiale [m]
 k_r     = 1.5*Fr./delta_r;                     % rigidezza tangente [N/m]
 
-F_scelto = 150;                                % carico di esercizio adottato [N] (regola SKF 0,01*C)
+F_scelto = F_load;                             % carico di esercizio adottato [N] (150 N, regola SKF 0,01*C, D10)
 k_mod   = interp1(Fr, k_r, F_scelto);          % rigidezza adottata nel modello
 k_old   = 5e7;                                 % valore iniziale (senza fonte)
 Fr_eq   = interp1(k_r, Fr, k_old);             % carico a cui corrispondeva
-Fr_peso = 0.539*9.81/2;                        % solo peso albero (140 mm, 0,539 kg), per cuscinetto
+Fr_peso = m_shaft*9.81/2;                      % solo peso albero (140 mm, 0,539 kg), per cuscinetto
 
 fprintf('Kn (costante del cuscinetto)    = %.3e N/m^1.5\n', Kn);
+fprintf('   valore scritto in params_modello_sano.m: %.3e (differenza %+.3f %%)\n', Kn_6205, 100*(Kn_6205/Kn - 1));
 fprintf('k_r con solo peso albero (%.1f N) = %.2e N/m\n', Fr_peso, interp1(Fr,k_r,Fr_peso));
 fprintf('Valore adottato: Fr = %d N -> k_r = %.3e N/m\n', F_scelto, k_mod);
 fprintf('Valore iniziale %.0e N/m  <=>  Fr = %.0f N, delta_r = %.2f um\n', k_old, Fr_eq, interp1(Fr,delta_r,Fr_eq)*1e6);
@@ -59,10 +63,10 @@ fprintf('\nSmorzamento stimato per k = %.3g N/m: %.0f ... %.0f N*s/m (modello: 5
 %% Grafico
 fig = figure('Color','w','Position',[100 100 800 450]);
 loglog(Fr, k_r, 'b', 'LineWidth', 1.5); hold on; grid on;
-yline(k_mod, 'r--', sprintf('valore adottato: %.2f·10^7 N/m (150 N)', k_mod/1e7), 'LabelHorizontalAlignment','left');
+yline(k_mod, 'r--', sprintf('valore adottato: %.2f·10^7 N/m (%d N)', k_mod/1e7, F_scelto), 'LabelHorizontalAlignment','left');
 xline(Fr_peso, 'k:', 'solo peso albero', 'LabelVerticalAlignment','bottom');
 plot(F_scelto, k_mod, 'ro', 'MarkerFaceColor','r');
-xline(F_scelto, 'r:', 'carico di esercizio 150 N (0,01·C)', 'LabelVerticalAlignment','top');
+xline(F_scelto, 'r:', sprintf('carico di esercizio %d N (0,01·C)', F_scelto), 'LabelVerticalAlignment','top');
 xlabel('Carico radiale sul cuscinetto F_r [N]'); ylabel('Rigidezza radiale k_r [N/m]');
 title('SKF 6205: rigidezza radiale di Hertz in funzione del carico (gioco nullo)');
 exportgraphics(fig, fullfile(root,'report','figure','rigidezza_hertz_6205.png'), 'Resolution', 150);

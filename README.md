@@ -11,7 +11,8 @@ Progetto di meccatronica: modello Simscape Multibody di un sistema rotante con c
 |---|---|
 | `setup_progetto.m` | Da lanciare all'inizio di ogni sessione MATLAB (path e cache) |
 | `modello/` | Modelli `.slx`, parametri `params_*.m` e script `build_*.m` che li ricostruiscono |
-| `script/` | Simulazione, generazione del dataset, baseline e verifiche |
+| `script/` | Simulazione, generazione del dataset, feature, baseline e verifiche |
+| `ML/` | Notebook Python del machine learning (`classification.ipynb`) |
 | `report/` | Report di consegna, registro delle decisioni, diario delle modifiche, note tecniche, figure |
 | `planning/` | Piani delle fasi 0-5 |
 
@@ -29,6 +30,8 @@ MATLAB R2025b con questi prodotti:
 | Predictive Maintenance Toolbox | Facoltativo: confronto con il Diagnostic Feature Designer |
 
 Simscape e Simscape Multibody servono solo a chi ricostruisce o modifica il modello: per lavorare sul dataset e sulle feature non servono. Il comando `ver` mostra cosa e' installato.
+
+Il machine learning (fase 4) e' in **Python** (decisione D49): `ML/classification.ipynb` gira su Google Colab oppure in locale con pandas, scikit-learn, matplotlib e Jupyter. Legge solo le tabelle `feature_tabella.csv`. In MATLAB resta la replica di controllo (`script/verifica_notebook_ridge.m`).
 
 ## Come partire
 
@@ -54,6 +57,8 @@ Scaricare **`dati.zip`** (non i file "Source code" che GitHub aggiunge da solo: 
 
 Le cartelle di verifica non si usano mai per allenare: vedi `report/guida_preparazione_dati_ml.md` §1 e §7.
 
+I due gruppi di verifica a carico diverso del 03/11/2026 (`dataset_test_carico_740N/`, `dataset_test_carico_1480N/`, decisione D57) **non sono nella release `dati-v2`**: le loro tabelle delle feature vengono passate a parte.
+
 | Versione | Data | Cosa contiene |
 |---|---|---|
 | `dati-v1` | 27/09/2026 | 180 prove (6 livelli di severita', 4 velocita'), CWRU, pilota |
@@ -71,6 +76,6 @@ Il formato e' il punto di contatto tra la parte di modellazione e la parte ML: s
 
 - Un solo ramo, `main`.
 - A inizio sessione: **Pull**. A fine sessione: **Commit** con un messaggio chiaro e **Push**.
-- Ognuno lavora nelle proprie cartelle (modello e script da una parte, ML in una cartella separata, per esempio `ml/`) per evitare conflitti.
+- Ognuno lavora nelle proprie cartelle (modello e script da una parte, ML nella cartella separata `ML/`) per evitare conflitti.
 - Il punto in cui si puo' sovrapporsi e' `report/diario_modifiche.md`: nuova voce sempre in cima.
 - Nel repository vanno solo codice e documentazione. Dati, cache e versioni archiviate restano fuori (vedi `.gitignore`).

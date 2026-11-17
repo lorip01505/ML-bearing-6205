@@ -23,7 +23,7 @@ Appunti di lavoro della Fase 2: scelte, calcoli di verifica, problemi incontrati
   for w = 1:2, system(sprintf('start "dataset %d" /min matlab -batch "cd(''%s''); setup_progetto; genera_dataset(%d,2)"', w, pwd, w)); pause(20); end
   crea_indice_dataset            % a fine generazione: dati/dataset/dataset_indice.csv
   ```
-  Ogni processo occupa ~2,5 GB di RAM: il numero di processi va scelto in base alla memoria libera (27/09: 6,8 GB liberi → 2 processi). Le prove già salvate vengono saltate, quindi dopo un'interruzione basta rilanciare. Ogni processo scrive un log in `dati/dataset/log_workerN.txt` e usa una propria cache Simulink (`_cache/workerN`).
+  Ogni processo occupa ~2,5 GB di RAM: il numero di processi va scelto in base alla memoria libera (27/09: 6,8 GB liberi → 2 processi). Le prove già salvate vengono saltate, quindi dopo un'interruzione basta rilanciare. Ogni processo scrive un log in `dati/log_genera_dataset_worker<N>.txt` *(corretto l'11/11/2026: prima era indicato un percorso che non esiste)* e usa una propria cache Simulink (`_cache/workerN`).
 
 ## 2. Il colpo del guasto (D28–D31)
 

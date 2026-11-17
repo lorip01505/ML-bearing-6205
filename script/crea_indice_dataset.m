@@ -5,7 +5,15 @@ function T = crea_indice_dataset(cartella)
 %   T = crea_indice_dataset(cartella)
 %
 % Le etichette sono lette DENTRO i file (info), non dal nome (D24).
-% Controlla anche che la griglia sia completa e le classi bilanciate.
+% Stampa il numero di prove per classe e l'errore massimo sull'impulso trasmesso.
+% NON controlla che la griglia sia completa: quel controllo (livelli, velocita',
+% numero di run) lo fa esporta_ml_ready.m sulla tabella delle feature.
+%
+% INGRESSO  cartella  cartella con le prove (default dati/dataset/)
+% USCITA    T         tabella dell'indice: file, classe, severity [-], rpm [giri/min],
+%                     run, seed, seed_rumore, sigma_rumore [m/s^2], n_colpi,
+%                     w_difetto_mm [mm], F_nom_N [N], dt_impulso_us [us],
+%                     rms_mis [m/s^2], kurt_mis [-], err_impulso_pct [%]
 
     if nargin < 1
         root = fileparts(fileparts(mfilename('fullpath')));
@@ -13,6 +21,7 @@ function T = crea_indice_dataset(cartella)
     end
     F = dir(fullfile(cartella,'*_sev*_*rpm_run*.mat'));
     n = numel(F);
+    assert(n > 0, 'crea_indice_dataset: nessuna prova in %s', cartella);
     file = strings(n,1); classe = strings(n,1);
     [severity, rpm, run, seed, seed_rumore, sigma_rumore, n_colpi, w_difetto_mm, F_nom_N, ...
      dt_impulso_us, rms_mis, kurt_mis, err_impulso_pct] = deal(nan(n,1));

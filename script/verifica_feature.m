@@ -23,12 +23,14 @@ params_feature;
 load(fullfile(dir_f,'feature_tabella.mat'), 'T');
 
 %% 1) Segnali sintetici
-Fs = 20000;  N = 40000;  t = (0:N-1)'/Fs;  rpm = 1800;  fb = PF.k_BPFO*rpm/60;
+% Fs (20 kHz), durata (T_sim - T_trans = 2 s), rpm (1800), sigma_rumore e jitter_std vengono
+% dai file dei parametri (params_feature chiama params_guasto): niente numeri riscritti qui.
+N = round((T_sim - T_trans)*Fs);  t = (0:N-1)'/Fs;  fb = PF.k_BPFO*rpm/60;
 x = (1 + 0.5*cos(2*pi*fb*t)).*sin(2*pi*3000*t);
 F = estrai_feature(x, Fs, rpm, PF);
 pr('1A) AM a BPFO, m = 0,5: env_bpfo_1x = %.4f (atteso 0,5000); 2x = %.1e; 3x = %.1e\n', ...
    F.env_bpfo_1x, F.env_bpfo_2x, F.env_bpfo_3x);
-rng(1);  sg = 0.652;  x = sg*randn(N,1);
+rng(1);  sg = sigma_rumore;  x = sg*randn(N,1);
 F = estrai_feature(x, Fs, rpm, PF);
 pr('1B) rumore bianco sigma %.3f: rms %.4f; rms in 1-5,5 kHz %.4f (atteso sigma*sqrt(4500/10000) = %.4f)\n', ...
    sg, F.rms, F.rms_banda_inv, sg*sqrt(4500/10000));
@@ -80,7 +82,7 @@ for r = [1500 1800 2000]
     pr('%.1f ', G.mean_env_bpfo_1x);  pr(')\n');
 end
 pr('\n5) cv_intervallo sui guasti: misurato %.4f, vero (t_colpi) %.4f, jitter imposto (D32) %.4f\n\n', ...
-   mean(T.cv_intervallo(~san)), mean(cv_vero(~san)), 0.01);
+   mean(T.cv_intervallo(~san)), mean(cv_vero(~san)), jitter_std);
 
 %% 6) Dati reali CWRU (12 kHz, in g -> m/s^2)
 casi = {'97','X097','sano'; '130','X130','OR 0,007"'; '197','X197','OR 0,014"'; '234','X234','OR 0,021"'};

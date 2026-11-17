@@ -8,11 +8,14 @@ function f_mat = salva_prova(cartella, t, acc_x, acc_y, Fs, info)
 %       t      [s]      vettore tempi (dopo aver scartato l'avvio), N x 1
 %       acc_x  [m/s^2]  accelerazione orizzontale del supporto A, N x 1
 %       acc_y  [m/s^2]  accelerazione verticale del supporto A (canale per il ML), N x 1
-%       acc_y_mis [m/s^2] acc_y + rumore di misura (vuoto finche' il rumore non e' definito, Fase 2)
+%       acc_y_mis [m/s^2] acc_y + rumore di misura (D36); vuoto solo nelle baseline della
+%                       Fase 1, salvate senza rumore. Si passa come campo info.acc_y_mis
 %       Fs     [Hz]     frequenza di campionamento (20 kHz)
 %       info   struct   etichette + tutti i parametri della prova
 %   - campi OBBLIGATORI di info: classe ('sano'|'lieve'|'grave'), severity (0..1),
-%     rpm, run (numero ripetizione), seed (seme del rumore, NaN se assente)
+%     rpm, run (numero ripetizione), seed (seme del treno di impulsi: jitter e
+%     ampiezze; NaN nelle baseline). Il seme del rumore sta in info.seed_rumore
+%     (= seed + 500000, D36)
 %   - unita' in info.unita = 'm/s^2'
 %   - nome file: <classe>_sev<SSS>_<rpm>rpm_run<NN>.mat   (SSS = severity in centesimi)
 %     es. lieve_sev040_1800rpm_run03.mat

@@ -53,5 +53,5 @@ PF.nomi_bande = {'frac_1_2k', 'frac_2_3k', 'frac_3_4k', 'frac_4_5k5'};
 %% Picchi dell'inviluppo (D44)
 % distanza minima fra due picchi = meta' del periodo di BPFO: separa colpi
 % consecutivi (distano 1/BPFO +- 1 %) senza contare due volte lo stesso colpo.
-% Si tengono i K picchi piu' prominenti, K = numero di periodi di BPFO nel segnale.
+% Si tengono i K picchi piu' alti, K = numero di periodi di BPFO nel segnale.
 PF.dist_min_picchi = 0.5;              % [periodi di BPFO]

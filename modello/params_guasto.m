@@ -55,9 +55,13 @@ dt_tab = 2e-6;                % passo con cui si descrive ogni semi-sinusoide ne
 % Passo FISSO, Runge-Kutta esplicito del 4 ordine (ode4), h = 5 us.
 % Con il passo variabile (daessc, AbsTol 1e-12) il controllo dell'errore
 % stringe i passi attorno a ogni colpo: ~10 min per prova. Con ode4 a 5 us:
-% ~75 s per prova, stesso risultato (rms entro 0,01 %, impulso entro 0,01 %).
+% 25-30 s per prova (50-70 s la prima di un processo, per la compilazione),
+% stesso risultato (rms entro 0,01 %, impulso entro 0,01 %).
 % Stabilita': modo piu' alto 3,4 kHz -> omega*h = 0,11 (limite RK4 ~2,8).
-% L'impulso piu' corto (s = 0,2 a 3000 rpm, 36 us) copre 7 passi.
+% Impulso piu' corto della griglia D35 (s = 0,2 a 3000 rpm, 36 us): 7 passi.
+% Impulso piu' corto in assoluto (D50/D51: s = 0,1 a 4000 rpm, 13,6 us): 2,7 passi;
+% verificato contro un passo di 1 us, feature entro 0,08 %
+% (script/verifica_passo_colpi_corti.m, note tecniche Fase 3, par. 11).
 solver_g = 'ode4';
 h_g      = 5e-6;              % passo fisso [s] (Ts = 50 us = 10 passi)
 
@@ -65,6 +69,10 @@ h_g      = 5e-6;              % passo fisso [s] (Ts = 50 us = 10 passi)
 % rms del segnale drive-end del CWRU con cuscinetto SANO (97-100.mat, 0-3 hp):
 % 0,0664 g (0,0631-0,0727) -> 0,652 m/s^2, dati trattati in g come in letteratura.
 % Kurtosis del fondo 2,76-2,96 (gaussiano = 3): rumore bianco gaussiano.
+% Nota sui decimali: il valore usato qui e' 0,0664*9,81 = 0,6514 m/s^2 (media
+% arrotondata a 0,0664 g). Nei documenti compare 0,652: e' la media non
+% arrotondata (0,06642 g = 0,6516 m/s^2). Differenza 0,03 %, ininfluente; il
+% valore esatto di ogni prova e' salvato in info.sigma_rumore.
 sigma_rumore = 0.0664*9.81;   % [m/s^2]
 
 %% Classi (D34)

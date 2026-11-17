@@ -6,6 +6,42 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 11/11/2026 — Revisione generale: errori, refactoring verificato, analisi del blocco RUL
+
+**Cosa**
+- **Stato**: nessun lavoro nuovo dopo il 04/11 (ultimo commit a10e0f3, `main` allineato a `origin/main` all'ultimo aggiornamento noto). `STATO_PROGETTO.md` aveva alcune righe non più vere (decisioni aperte, numeri di `dati-v1`, commit già fatto): corrette.
+- **Controllo dei numeri**: feature ricalcolate per tutte le 1120 prove = tabelle salvate, bit per bit; numeri della ridge e del test di carico = documenti; 1120 seed secondo la regola e senza sovrapposizioni; indici e conteggi corretti. **Nessun errore che cambi dati, feature o risultati.**
+- **Errori corretti** (commenti, documenti, numeri scritti a mano; elenco completo nella risposta della sessione e in note tecniche Fase 4 §6):
+  - `params_guasto.m`: commento sul solutore fermo a `dati-v1` (75 s per prova, impulso più corto 36 µs) → aggiornato (25–30 s; 13,6 µs = 2,7 passi, verificato); nota sul rumore 0,6514 (codice) contro 0,652 (documenti, arrotondamento);
+  - `salva_prova.m`: l'intestazione diceva che `seed` è il seme del rumore; è il seme dei colpi (il rumore ha `seed_rumore`);
+  - `crea_indice_dataset.m`: l'intestazione diceva che controlla la griglia; non lo fa (lo fa `esporta_ml_ready.m`);
+  - `estrai_feature.m`, `params_feature.m`, registro D44: i picchi tenuti sono i K più **alti**, non i più "prominenti";
+  - `valuta_test_carico.m`: stampava `NaN` per i livelli assenti in `test_severita`;
+  - `verifica_feature.m`, `rigidezza_hertz_6205.m`, `prova_pilota_guasto.m`: numeri riscritti a mano (0,652; 0,01; 150 N; 0,539 kg; 30 Hz) ora letti dai parametri;
+  - report: banda dello spettro della pilota (1,5–5 kHz, non 1–5,5), riga "rpm" nella tabella delle feature, Appendice A (`dati/feature/` → `dati/dataset_features/`, script nuovi), prossimi passi;
+  - README (`ml/` → `ML/`, ML in Python, gruppi `test_carico`), `planning/` (caselle e numeri di `dati-v1`), note tecniche Fase 2 (percorso dei log), legenda del registro (U14).
+- **Refactoring** (decisione **D58**): griglia del dataset in un solo file (`griglia_dataset.m`), calcoli della ridge in un solo file (`ridge_riferimento.m`), feature prese per nome, prova di non regressione (`verifica_regressione_feature.m`), "prova a secco" in `genera_dataset.m`, un solo `verifica_albero_rigido.m` (quello commentato). **Verificato**: elenco dei 924 lavori identico, uscite della ridge identiche, tutti i CSV identici byte per byte; `dati/` invariata.
+- **RUL**: provato `script/costruisci_sequenze.m` su una copia fuori dal progetto: funziona (30 righe × 29 colonne), ma conferma che con una legge uguale per tutte le traiettorie il RUL è funzione della sola severità (correlazione −1,0000; da `env_bpfo_1x` RMSE 0,088 s su 5 s). Confronto di tre strade con fonti verificate (a: legge di crescita + sequenze simulate; b: dataset run-to-failure; c: indicatore di salute + modello di degrado del Predictive Maintenance Toolbox) in note tecniche Fase 4 §5. Consiglio, non decisione: (c) con una versione piccola di (a). A06 e A07 restano aperte.
+
+**Perché**
+Richiesta dell'utente: revisione degli errori, codice a standard professionale senza cambiare i risultati, e capire come sbloccare il RUL.
+
+**File**
+- Nuovi: `script/griglia_dataset.m`, `script/ridge_riferimento.m`, `script/verifica_regressione_feature.m`.
+- Modificati (codice): `script/genera_dataset.m`, `script/costruisci_tabella_feature.m`, `script/esporta_ml_ready.m`, `script/verifica_notebook_ridge.m`, `script/valuta_test_carico.m`, `script/verifica_feature.m`, `script/rigidezza_hertz_6205.m`, `script/prova_pilota_guasto.m` (una riga del grafico).
+- Modificati (solo commenti): `modello/params_guasto.m`, `modello/params_feature.m`, `script/salva_prova.m`, `script/crea_indice_dataset.m` (+ un controllo "nessuna prova"), `script/estrai_feature.m`.
+- Spostati: `script/verifica_albero_rigido.m` (versione breve) → `_archivio/refactoring_20261111/verifica_albero_rigido_versione_breve.m`; `script/verifica_albero_rigido_commentato.m` → `script/verifica_albero_rigido.m`. In `_archivio/refactoring_20261111/` anche le versioni precedenti degli script riscritti.
+- Documenti: `report/note_tecniche/fase4_note_tecniche.md` (§5, §6), `report/registro_decisioni.md` (D58, nota su D44, A06, legenda), `report/report_progetto_meccatronica.md`, `report/note_tecniche/fase2_note_tecniche.md`, `report/limiti_del_modello.md` (L9), `report/spiegazioni_da_zero.md` (§R), `report/recap_progetto.md` (nota al §7), `planning/fase0`, `fase2`, `fase3`, `piano_finale_progetto.md`, `README.md`, `STATO_PROGETTO.md`.
+
+**Aperti**
+- Seconda parte del refactoring (file grossi o condivisi), in attesa dell'accordo dell'utente: note tecniche Fase 4 §6, ultimo capoverso.
+- `script/costruisci_sequenze.m` (del collega): problemi elencati in note tecniche Fase 4 §5.2, non modificato.
+- RUL: A06/A07 da decidere con il collega; chiedere al professore se è obbligatorio.
+- Articolo di Li et al. (1999) da scaricare a mano per leggere la forma esatta della legge di crescita, se si sceglie la strada (a).
+- README: l'attribuzione "Estrazione delle feature: Sirio" non coincide con `LEGGIMI_PER_CLAUDE.md` (collega = pipeline ML); non toccata, la decide l'utente.
+
+---
+
 ## 04/11/2026 — File per il collega e promemoria sull'articolo di Zhang
 
 **Cosa**

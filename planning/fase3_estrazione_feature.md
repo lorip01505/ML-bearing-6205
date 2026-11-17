@@ -38,7 +38,7 @@ Questa tabella e' l'input diretto della Fase 4 (modello ML).
 - [x] Feature nel dominio della frequenza calcolate (inviluppo a 1-3x BPFO, bande di energia; BPFI/BSF usate come controlli, D40) (06/10/2026)
 - [x] Feature tempo-frequenza: non necessarie, la velocita' e' costante in ogni prova (statistiche dei picchi dell'inviluppo al loro posto, D44)
 - [ ] (Opzionale) Diagnostic Feature Designer usata per validare le feature scelte
-- [x] Tabella feature finale costruita e salvata: `dati/dataset_features/feature_tabella.mat` e `.csv`, 180 x 24 (06/10/2026)
+- [x] Tabella feature finale costruita e salvata: `dati/dataset_features/feature_tabella.mat` e `.csv`, 180 x 24 (06/10/2026); con `dati-v2` 280 x 24, più le tabelle dei gruppi di verifica (20/10 e 03/11/2026)
 - [x] Prima analisi visiva fatta: `report/figure/fase3_scatter_feature.png` (06/10/2026)
 - [x] Verifiche: segnali sintetici, sani/guasti, controlli BPFI/BSF, monotonia, jitter, CWRU (`script/verifica_feature.m`, note tecniche Fase 3 §4)
 - [ ] Consegna della tabella al collega e revisione dell'utente

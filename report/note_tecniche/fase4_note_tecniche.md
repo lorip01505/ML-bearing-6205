@@ -221,3 +221,110 @@ Distanza di ogni prova dalla distribuzione delle feature di allenamento (feature
 2. **Il "non so" basato sulla distanza** è semplice, ricavato senza guardare i test, ed efficace: candidato naturale per il passo 5 della proposta sim-to-real (A07).
 3. **Prossimi passi possibili** (da decidere): allenare su più carichi, per esempio una parte dei carichi nuovi, oppure carichi intermedi da simulare tenendo da parte quelli di verifica; dare il carico come ingresso; ripetere la prova "non so" sui dati CWRU.
 4. **Avvertenza**: 4.2 e 4.3 sono prove esplorative con la ridge di riferimento; vanno ripetute con i modelli definitivi.
+
+## 5. RUL: perché è fermo e confronto di tre strade (revisione dell'11/11/2026)
+
+*Analisi richiesta dall'utente. Non è una decisione: A06 e A07 restano aperte e si chiudono con il collega (e, per l'obbligo del RUL, con il professore).*
+
+### 5.1 Perché il RUL è fermo (da quello che dicono i documenti)
+
+| # | Motivo | Dove è scritto |
+|---|---|---|
+| 1 | **Il dataset è fatto di "fotografie"**: ogni prova è un difetto fermo a una severità, per 2 s. Non c'è nessuna storia in cui lo stesso cuscinetto peggiora, quindi non c'è niente da cui imparare "quanto manca" | `recap_progetto.md` §6.1; `spiegazioni_da_zero.md` §L |
+| 2 | **Manca la legge di crescita del difetto.** Il modello sa come vibra un difetto di una certa larghezza (verificato sul CWRU), ma dentro non c'è nessuna fisica dell'usura: non sa quanto in fretta il difetto si allarga. Le due leggi dello script (lineare e quadratica) sono dichiarate "imposte, non calibrate" | `ricerca_dataset_reali.md` §5.1; intestazione di `script/costruisci_sequenze.m` |
+| 3 | **La fine vita non è definita.** Nello script è s = 0,80, senza fonte. A 150 N il carico è sotto il limite di fatica (P_u = 0,335 kN) e L10 ≈ 1000 anni: per il catalogo SKF la fatica "non è un fattore", quindi una vita per fatica a quel carico non ha senso | `ricerca_dataset_reali.md` §5.3, §6.7; `limiti_del_modello.md` §L11 |
+| 4 | **La nostra scala sta nella parte "ferma" della vita reale.** Nei dati UNSW (stesso cuscinetto, sfaldamento misurato) il difetto resta quasi fermo per gran parte della vita e cresce in fretta solo sopra ~1 mm; la nostra scala finisce a 0,53 mm e il modello del colpo non vale per s > 1 | `ricerca_dataset_reali.md` §6.8bis |
+| 5 | **Con una legge uguale per tutte le traiettorie il RUL è solo una funzione della severità**: l'LSTM non avrebbe niente da imparare oltre a quello che fa già la ridge | `recap_progetto.md` §6.1 punto 2; verificato qui sotto (§5.2) |
+| 6 | **Formato delle sequenze non deciso**: finestre da 0,5 s (le feature del dataset sono su 2 s), una sola velocità, 30 righe in tutto | `recap_progetto.md` §6.1 punti 3–4 |
+| 7 | **Decisioni aperte**: A06 (dati simulati o reali), A07 (sostituire il RUL con la verifica sul reale). La strada "diagnosi sul modello + RUL su dati reali di un altro banco" è stata scartata dall'utente il 03/11. Non è stato ancora chiesto al professore se il RUL è obbligatorio | `registro_decisioni.md` A06, A07 |
+
+Il blocco **non è nel codice**: è nelle scelte (legge, fine vita, dati) e nel fatto che ogni scelta finora valutata lascia un pezzo non verificabile.
+
+Nei documenti **non c'è**: una data di consegna, e una risposta del professore sull'obbligo del RUL.
+
+### 5.2 Prova di `script/costruisci_sequenze.m` (11/11/2026)
+
+Lo script del collega (commit d2add71) non era mai stato eseguito. Provato su una **copia** che scrive fuori dal progetto (in `dati/` non è stato creato nulla); codice identico.
+
+- **Funziona**: 3 traiettorie a 1800 rpm, 559 colpi ciascuna, 34–60 s di calcolo per traiettoria; tabella 30 righe × 29 colonne (10 etichette + 19 feature), nessun valore non finito.
+- **Le feature seguono la severità come nel dataset**: `env_bpfo_1x` da 0,81–0,84 m/s² (prima finestra, s = 0,135) a 18,0–18,2 m/s² (ultima, s = 0,765); `cv_intervallo` 0,007–0,013 (jitter 1 %); `env_bpfo_1x_rel` 0,73–0,74 nella prima finestra e 0,89–1,00 nelle altre.
+- **Conferma numerica del punto 5**: correlazione fra RUL e severità = −1,0000 (per costruzione); un polinomio di 2° grado della sola `env_bpfo_1x` stima il RUL con RMSE 0,088 s su una vita di 5 s (1,8 %). Con questa configurazione il RUL si ricava da **una** feature di **una** finestra: una rete ricorrente non può aggiungere nulla.
+- **Cose da sistemare se lo si usa** (non modificato: è un file del collega, va concordato):
+
+| Problema | Gravità |
+|---|---|
+| durata della vita (5 s), severità iniziale e finale (0,10 → 0,80), leggi di crescita: numeri senza fonte | alta (regola "nessun numero inventato") |
+| tutte le traiettorie hanno la stessa legge: RUL = funzione della severità | alta (rende inutile l'LSTM) |
+| ricopia il codice di `genera_impulsi_guasto.m` invece di riusarlo | media |
+| non verifica l'impulso trasmesso (`impulso_cum`) come fa `simula_prova_guasto.m` | media |
+| non salva con `salva_prova.m` (formato D21–D27): un solo file `-v7.3` | media |
+| feature su finestre da 0,5 s (53 periodi di BPFO invece di 215): non confrontabili con quelle su cui è allenata la ridge | media |
+| colonne delle feature prese per posizione (`T{:,11:end}`) | bassa |
+
+### 5.3 Le tre strade
+
+**(a) Legge di crescita con fonte → sequenze simulate con il nostro modello**
+
+- *Come funziona.* Per ogni "vita" simulata si sceglie una curva s(t); lungo la curva si simulano prove come quelle del dataset (2 s, formato standard, `salva_prova.m`) a severità crescente; da ogni prova le 19 feature; la sequenza delle feature, con l'etichetta "vita residua", va al modello. Perché il RUL non sia una semplice funzione della severità, **la velocità di crescita deve cambiare da vita a vita** (come nei cuscinetti veri).
+- *Fonti per la forma della legge.* Legge di tipo Paris per il difetto del cuscinetto, con costanti "da determinare sperimentalmente": Li, Billington, Zhang, Kurfess, Danyluk, Liang, *Adaptive prognostics for rolling element bearing condition*, MSSP 13(1), 1999, 103–113, DOI 10.1006/mssp.1998.0183 (**la forma esatta dell'equazione va letta sul testo completo, non ancora in `report/documentazione/`**). Crescita in due fasi, lenta e poi rapida: Rosado, Forster, Thompson, Cooke, *Rolling contact fatigue life and spall propagation of AISI M50, M50NiL, and AISI 52100, Part I*, Tribology Transactions 53(1), 2010, DOI 10.1080/10402000903226366 (cuscinetti obliqui taglia 208, 2,10–2,41 GPa); Kotzalas, Harris, *Fatigue failure progression in ball bearings*, J. Tribology 123(2), 2001, 238–242, DOI 10.1115/1.1308013; stessa forma misurata sul 6205 da Zhang et al., MSSP 166, 2022 (UNSW, già letto).
+- *Cosa serve.* Fine vita con fonte (candidata: s = 1, il difetto CWRU più grande e limite di validità del modello del colpo); distribuzione della velocità di crescita fra le vite; ~20 vite × 20 passi = 400 simulazioni (25–30 s l'una: ~3 h in serie, meno di 1 h con 4–5 processi).
+- *Pro.* Tutto resta sul nostro modello; controllo completo; costo basso.
+- *Contro.* **I numeri della legge non sono verificabili per il nostro caso**: le fonti danno la forma, non costanti valide per un 6205 a 150–1480 N. A 150 N siamo sotto il limite di fatica. Nei dati reali la nostra scala (≤ 0,53 mm) è nella fase in cui il difetto quasi non cresce. Il risultato è una **dimostrazione di metodo**, con il RUL in frazione di vita e non in ore.
+
+**(b) Dataset pubblici run-to-failure**
+
+- *Come funziona.* Le nostre feature (stesso codice, con geometria e banda di ogni banco), normalizzate sul valore a inizio vita; etichetta = frazione di vita residua; modello di base + LSTM; test per cuscinetto, mai finestre della stessa vita in allenamento e test.
+- *Fonti / dati.* XJTU-SY (15 vite, LDK UER204; Wang, Lei, Li, Li, IEEE Trans. Reliability 69(1), 2020, DOI 10.1109/TR.2018.2882682); FEMTO-PRONOSTIA (17 vite; IEEE PHM 2012 Data Challenge, hal-00719503); IMS-NASA (3 prove × 4 cuscinetti Rexnord ZA-2115); UNSW (Nachi 6205, 4 vite, sfaldamento misurato; Zhang et al., MSSP 166, 2022); KAIST (NSK 6205, una vita; Jung, Yun, Park, Data in Brief 54, 2024). Dettagli e verifiche in `ricerca_dataset_reali.md` §2.
+- *Cosa serve.* Scaricare i dati (UNSW 9,7 GB); geometria dell'UER204 con fonte; scelta della banda dell'inviluppo per ogni banco (U04); 1–2 settimane di lavoro (stima), in gran parte del collega.
+- *Pro.* Nessuna legge inventata; fine vita definita dagli autori; confronto con la letteratura.
+- *Contro.* Il RUL si stacca dal modello fisico (altro banco, carichi a P/C = 0,5–0,9, nei dati non c'è la severità): **è la strada (i) che l'utente ha già scartato**. Poche vite (15–17 al massimo, 3 con il nostro cuscinetto e il nostro anello).
+
+**(c) Ibrido: indicatore di salute dalle nostre feature + modello di degrado**
+
+- *Come funziona.* 1) Un **indicatore di salute**: la severità stimata dalla nostra ridge, ŝ(t), oppure una combinazione delle feature scelte per monotonia. 2) Un **modello di degrado** che descrive come l'indicatore cresce nel tempo, per esempio esponenziale: h(t) = φ + θ·exp(β·t + ε − σ²/2). I parametri θ e β sono **aggiornati a ogni nuova misura** (aggiornamento bayesiano): il modello impara la velocità di crescita *di quel cuscinetto* dalla sua storia. 3) Il RUL è il tempo dopo cui h(t) raggiunge la soglia di fine vita, con il suo intervallo di confidenza.
+- *Fonti.* Gebraeel, Lawley, Li, Ryan, *Residual-life distributions from component degradation signals: A Bayesian approach*, IIE Transactions 37(6), 2005, 543–557, DOI 10.1080/07408170590929018 (modello esponenziale con aggiornamento bayesiano, provato su cuscinetti). Esempio MathWorks *Wind Turbine High-Speed Bearing Prognosis* (Predictive Maintenance Toolbox, letto l'11/11/2026): feature → scelta con `monotonicity` (> 0,3) → PCA → `exponentialDegradationModel` → `predictRUL`, valutazione con il grafico α–λ (Saxena et al., IJPHM 1(1), 2010); l'esempio dichiara che gli storici run-to-failure aiutano ma non sono richiesti. Rassegna generale (indicatore di salute, divisione in fasi, previsione): Lei, Li, Guo, Li, Yan, Lin, MSSP 104, 2018, 799–834, DOI 10.1016/j.ymssp.2017.11.016.
+- *Cosa serve.* Predictive Maintenance Toolbox 25.2: installato (verificato: `exponentialDegradationModel`, `monotonicity`). Alcune traiettorie su cui provarlo: poche vite simulate della strada (a), oppure le vite reali della strada (b). Una soglia di fine vita con fonte. Niente addestramento su molte vite.
+- *Pro.* Risolve in modo trasparente il punto 5: non serve che la legge sia nota in anticipo, il modello la stima dalla storia. Usa la nostra stima della severità (il "ponte" di D46). Dà l'incertezza. Ogni passaggio si spiega. Costo basso.
+- *Contro.* Servono comunque traiettorie su cui provarlo e una fine vita con fonte: da sola non elimina (a) o (b), le riduce. La forma esponenziale è un'ipotesi (nei dati UNSW la crescita è in due fasi). Non è deep learning: se è richiesto un LSTM, resta come confronto. Si farebbe in MATLAB, mentre il ML è in Python (D49): va concordato chi lo fa.
+
+### 5.4 Quale consiglierei (non è una decisione)
+
+**(c) come ossatura, con una versione piccola e dichiarata di (a) per i dati, e l'LSTM del collega come confronto sugli stessi dati.** Motivi:
+1. tiene insieme diagnosi e prognosi sullo stesso modello fisico, che è ciò che l'utente ha chiesto scartando la strada (i);
+2. evita il difetto principale di (a) da sola (RUL = funzione della severità), perché ogni vita ha la sua velocità di crescita e il modello la deve stimare;
+3. non spaccia per veri numeri inventati: la forma della legge ha una fonte, i suoi parametri sono dichiarati come scelta di progetto, il RUL è in frazione di vita;
+4. costa poco: meno di un'ora di simulazioni in parallelo e il toolbox è già installato.
+
+La strada (b) resterebbe facoltativa, come verifica esterna su UNSW (stesso cuscinetto). **Resta valida anche l'alternativa A07** (niente RUL, verifica sul reale): se il professore non lo richiede, è la più solida.
+
+**Cose da decidere prima** (utente + collega): se il RUL si fa (sentire il professore); a quale carico simulare le vite (a 150 N la fatica non è un fattore; a 740/1480 N sì, ma la ridge è allenata a 150 N e non regge altri carichi, §4); fine vita; forma della legge e quanto varia fra le vite; chi fa il modello di degrado (MATLAB) e chi l'LSTM (Python).
+
+## 6. Revisione del codice e refactoring (11/11/2026)
+
+**Fotografia prima delle modifiche.** Feature ricalcolate per tutte le 1120 prove dei 5 gruppi e confrontate con le tabelle salvate: **differenza 0, bit per bit**. Numeri di `verifica_notebook_ridge.m` e `valuta_test_carico.m` salvati su file. Elenco dei 924 lavori di `genera_dataset.m` salvato.
+
+**Controlli sui numeri dei documenti** (nessuna differenza che cambi i risultati):
+- indici dei 5 gruppi: 280 / 40 / 160 / 320 / 320 file, classi come dichiarate, errore massimo sull'impulso 0,138 % (`test_velocita`);
+- tutti i 1120 seed seguono la regola D35 (+ scarto D57); 910 semi dei colpi e 1120 semi del rumore tutti diversi, nessuno in comune;
+- `env_bpfo_1x_rel`: sani 0,0113 (max 0,0280), guasti 0,895 (min 0,3925), rapporto 14,0; per velocità 19,6 / 26,2 / 14,9 / 23,2; `cv_intervallo` 0,0113;
+- rumore: media dell'rms dei sani CWRU 0,06642 g = 0,6516 m/s²; nel codice `0.0664*9.81` = 0,6514 m/s² (valore salvato in `info.sigma_rumore`); nei documenti 0,652. Differenza 0,03 %, solo di arrotondamento: annotata in `params_guasto.m`, nessuna correzione ai dati;
+- costante di Hertz: ricalcolata 8,7566·10⁹, nei parametri 8,757·10⁹ (+0,004 %);
+- severità mai viste: 0,262 e 0,783 sono le medie in `test_velocita` (2500 e 4000 rpm); nel gruppo `test_severita` le stesse severità sono stimate in media **0,284 e 0,794** (precisazione del §3.4).
+
+**Refactoring** (versioni precedenti in `_archivio/refactoring_20261111/`):
+
+| Cosa | Prima | Dopo |
+|---|---|---|
+| Griglia del dataset (livelli, velocità, run, carico, cartelle) | riscritta a mano in `genera_dataset.m`, `costruisci_tabella_feature.m`, `esporta_ml_ready.m` | solo in `script/griglia_dataset.m` |
+| Calcoli della ridge di riferimento | copiati identici in `verifica_notebook_ridge.m` e `valuta_test_carico.m` | solo in `script/ridge_riferimento.m` |
+| Colonne delle feature | per posizione (`T{:,6:end}`) | per nome (tutto ciò che non è etichetta) |
+| Soglia lieve/grave in `esporta_ml_ready.m` | 0,5 scritto a mano | `soglia_lieve_grave` di `params_guasto.m` |
+| `genera_dataset.m` | — | "prova a secco" (4° argomento: restituisce l'elenco dei lavori senza simulare), controllo degli argomenti, conteggio degli errori nel log |
+| `costruisci_tabella_feature.m` | log aperto senza controllo | controllo sul numero di prove attese, log chiuso anche in caso di errore |
+| `verifica_albero_rigido.m` | due file con lo stesso codice (breve e commentato) | resta solo la versione commentata |
+| `rigidezza_hertz_6205.m`, `verifica_feature.m` | 150 N, 0,539 kg, 0,652, 0,01, 20000, 40000 scritti a mano | letti dai file dei parametri |
+| Prova di non regressione | — | `script/verifica_regressione_feature.m` |
+
+**Verifica dopo le modifiche.** Elenco dei lavori identico (924 righe, `isequal`); uscita di `verifica_notebook_ridge.m` identica carattere per carattere; `valuta_test_carico.m` identica tranne la riga corretta (`NaN` → "livelli non presenti"); feature ricalcolate identiche; tabelle rigenerate con gli script nuovi uguali (`isequal` su `T` e `PF`) e **tutti i CSV identici byte per byte** (md5). I file `.mat` e i log rigenerati differivano solo per la data: sono stati rimessi gli originali, quindi `dati/` è invariata. `rigidezza_hertz_6205.m` e `verifica_feature.m` rieseguiti senza errori (figure e log originali rimessi al loro posto): stessi numeri di prima; nel log di `verifica_feature.m` cambia solo la riga 1B, perché il rumore di prova ora usa `sigma_rumore` (0,651) invece di 0,652 scritto a mano (rms in banda 0,4395 contro atteso 0,4370, errore 0,6 % come prima). Non rieseguiti: `verifica_albero_rigido.m` (codice identico alla versione breve, confrontato togliendo i commenti) e `prova_pilota_guasto.m` (cambiata una riga del grafico; richiede ~5 min di simulazioni e riscrive la figura della pilota). Analisi statica (`checkcode`) su tutti i file toccati: nessun avviso nuovo.
+
+**Refactoring proposto e non fatto** (file grossi o condivisi: serve l'accordo dell'utente, e per `costruisci_sequenze.m` quello del collega): geometria del cuscinetto in un solo file di parametri (oggi in `params_guasto.m`, `bearing_params.m`, `run_baseline_sano.m`, `rigidezza_hertz_6205.m`); `genera_impulsi_guasto.m` con severità variabile nel tempo, così `costruisci_sequenze.m` la riusa; funzione unica "simula e taglia il transitorio" per `simula_prova_guasto.m`, `costruisci_sequenze.m`, `verifica_passo_colpi_corti.m`; `run_baseline_sano.m` e `verifica_feature.m` da script a funzioni; funzione unica per la classe dalla severità.

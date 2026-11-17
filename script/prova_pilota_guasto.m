@@ -31,7 +31,10 @@ for k = 1:size(casi,1)
     % 2) intervallo medio tra i colpi
     if ris.n_colpi > 1, T_medio = mean(diff(ris.imp.t_k)); else, T_medio = NaN; end
 
-    % 3) spettro d'inviluppo del segnale con rumore (banda 1,5-5 kHz, dove stanno le risonanze)
+    % 3) spettro d'inviluppo del segnale con rumore (banda 1,5-5 kHz, dove stanno le risonanze).
+    %    Nota: la pilota e' del 27/09, prima della Fase 3. La banda delle FEATURE e' un'altra,
+    %    1-5,5 kHz (D41, modello/params_feature.m); qui resta 1,5-5 kHz perche' con questa
+    %    sono stati ottenuti i numeri e la figura della pilota riportati nel report.
     [Ev, fe] = spettro_inviluppo(ris.acc_y_mis, Fs, [1500 5000]);
     [p1, q1] = picco_rel(Ev, fe, BPFO_k);  [p2, q2] = picco_rel(Ev, fe, 2*BPFO_k);
 
@@ -84,7 +87,7 @@ title('Modello: difetto 0,18 mm (s = 0,33), 1800 rpm - supporto A');
 subplot(3,1,2);
 [Ev, fe] = spettro_inviluppo(ris033.acc_y_mis, Fs, [1500 5000]);
 plot(fe, Ev, 'b'); xlim([0 600]); grid on; hold on;
-for m = 1:5, xline(m*k_BPFO*30, 'r--'); end
+for m = 1:5, xline(m*k_BPFO*casi(1,2)/60, 'r--'); end      % casi(1,2) = 1800 rpm -> fr = 30 Hz
 xlabel('Frequenza [Hz]'); ylabel('|inviluppo|');
 title('Modello (con rumore): spettro d''inviluppo, linee rosse = multipli di BPFO');
 subplot(3,1,3);

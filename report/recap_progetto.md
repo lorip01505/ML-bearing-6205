@@ -273,6 +273,8 @@ Il **banco di prova comune** (C1 di `STATO_PROGETTO.md`) sarebbe esattamente i p
 
 Le ho trovate scrivendo questo recap. **Non le ho corrette**: le sistemiamo quando decidi tu.
 
+> **11/11/2026: corrette tutte e sette** nella revisione generale (diario dell'11/11). Per la n. 5 la casella "dataset consegnato al collega" resta aperta finché non confermi la release `dati-v2`.
+
 | # | Dove | Cosa non torna |
 |---|---|---|
 | 1 | `STATO_PROGETTO.md` §5 A.2 | Dice "commit e push del lavoro del 27/10" da fare. Ma il commit f3ef8e6 contiene quel lavoro e il `main` locale coincide con `origin/main` (all'ultimo aggiornamento noto): sembra già fatto |

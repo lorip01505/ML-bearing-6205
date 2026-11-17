@@ -193,6 +193,8 @@ Non abbiamo dati in cui il difetto cresce nel tempo. Le strade possibili sono du
 
 In entrambi i casi il RUL è su condizioni diverse da quelle del modello fisico: o simulate, o su un altro banco e con altri carichi.
 
+*Aggiornamento dell'11/11/2026.* I motivi del blocco, la prova dello script delle sequenze e il confronto di tre strade (legge di crescita + sequenze simulate; dataset reali; indicatore di salute + modello di degrado) sono in `report/note_tecniche/fase4_note_tecniche.md` §5. Spiegazione semplice in `report/spiegazioni_da_zero.md` §R.
+
 ---
 
 ## L10. CWRU 197.mat non mostra la BPFO

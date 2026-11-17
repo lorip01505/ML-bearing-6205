@@ -148,7 +148,8 @@ end
 
 %% 4) Picchi dell'inviluppo (D44): forma e regolarita' dei colpi
 % Ogni colpo e' una "gobba" dell'inviluppo. Mi aspetto UN colpo per periodo
-% di BPFO, quindi cerco K = n_per gobbe, le piu' alte (prominenti).
+% di BPFO, quindi cerco K = n_per gobbe, le piu' ALTE (findpeaks con
+% 'SortStr' ordina per altezza del picco, non per prominenza).
 K   = n_per;
 % Distanza minima fra due gobbe = mezzo periodo di BPFO: due colpi veri
 % distano un periodo (+-1 % di jitter), quindi cosi' non perdo colpi, ma
