@@ -76,10 +76,12 @@ Il progetto ha tre strati *(piano finale §2)*:
 |---|---|---|
 | Frequenze di guasto (BPFO, BPFI, BSF) | **Sì** | Dipendono solo dalla geometria del cuscinetto e dalla velocità |
 | Metodo di analisi (filtro, inviluppo, feature) | **Sì, con accortezze** | È lo stesso degli strumenti industriali; va scelta la banda giusta per la nuova macchina (U04). Verificato: sul CWRU trova la BPFO nei file 130 e 234 |
-| Classificatore addestrato | **No, così com'è** | Ha imparato i valori delle feature del nostro sistema; sul CWRU l'ampiezza relativa a BPFO è circa 10 volte più bassa |
+| Rete addestrata sul simulato | **No, così com'è** | Nel test zero-shot MLP sul CWRU, 4 record corretti su 7 (balanced accuracy 33,3 %); i due record guasti diagnosticabili, 130 e 234, sono classificati male |
 
 ### Perché succede
 Si chiama **cambio di dominio** (*domain shift*): i dati di allenamento (il "dominio sorgente", il simulato) e quelli d'uso (il "dominio destinazione", la macchina vera) hanno distribuzioni diverse. Ogni modello di ML funziona bene solo su dati simili a quelli su cui è stato allenato.
+
+La verifica è stata eseguita il 10/11/2026 su 7 record CWRU, aggregando 85 finestre per record: la rete MLP allenata solo sul simulato ha accuracy 57,1 %, balanced accuracy 33,3 % e MAE di severità 0,2958. È una verifica preliminare con un solo record per condizione di guasto, non una stima generale delle prestazioni; conferma però che il buon risultato simulato non si trasferisce automaticamente. Il CWRU 197 non mostra BPFO con la catena corrente e resta incluso come caso difficile.
 
 ### Cosa si potrebbe fare
 Ci sono diversi modi per avvicinare i due domini. Sono descritti nell'upgrade **U14** (`upgrade_futuri/U14_classificatore_trasferibile.md`): feature normalizzate rispetto al sano della stessa macchina, dati simulati con parametri variati a caso, adattamento di dominio, riallenamento con pochi dati veri. La verifica naturale è il CWRU: ha lo stesso cuscinetto e difetti di 0,18 / 0,36 / 0,53 mm, cioè proprio s = 0,33 / 0,67 / 1 della nostra scala.
@@ -178,20 +180,18 @@ Per stimare la severità l'rms da solo **non basta**: servono anche le feature c
 
 ## L8. I limiti dei risultati del ML
 
-1. **Tutti i risultati sono su dati simulati.** RMSE 0,027 e "nessun errore fra le prove decise" valgono per il nostro modello fisico, non per un cuscinetto vero (L2).
+1. **Le prestazioni sul simulato non predicono quelle sul reale.** Sul simulato la ridge ha RMSE 0,027 e MLP/RF hanno buone metriche; sul CWRU zero-shot la MLP ha balanced accuracy 0,333 (L2).
 2. **La fascia δ è ricavata dalla validazione.** È calcolata sugli stessi dati su cui si misura, quindi il risultato della validazione è un po' ottimista. I gruppi di test, mai usati per scegliere δ, danno però lo stesso esito. *(note tecniche Fase 4 §3.7)*
-3. **Un solo modello provato** (ridge): non sappiamo ancora se altri modelli fanno meglio o peggio.
-4. **Il confronto con il riferimento non è alla pari**: i bagged trees erano su `dati-v1` e usavano anche gli rpm.
+3. **CWRU ancora troppo piccolo per generalizzare.** Sono 7 record, con un solo record per condizione di guasto; le finestre all'interno di un record non sono prove indipendenti.
+4. **Il confronto sul simulato non elegge un modello universalmente migliore.** MLP ha RMSE medio 0,0317 contro 0,0272 della ridge; RF ha RMSE 0,0670 ma accuracy media 100 % nella validazione. Le metriche dipendono dall'obiettivo e dal dominio.
 
 ---
 
-## L9. Il RUL non c'è ancora
+## L9. Il RUL è stato rimosso dagli obiettivi (D58)
 
-Non abbiamo dati in cui il difetto cresce nel tempo. Le strade possibili sono due:
-- **sequenze simulate**, con una legge di crescita che andrebbe presa da una fonte e che resterebbe comunque inventata nei dettagli;
-- **dataset reali run-to-failure**, cioè cuscinetti fatti lavorare fino alla rottura (vedi `report/ricerca_dataset_reali.md`).
+Il RUL era nell'obiettivo iniziale D02, ma è stato rimosso il 10/11/2026. Non si svilupperanno sequenze di degrado né una LSTM per predire il tempo residuo: nelle condizioni del progetto non ci sono dati reali run-to-failure adeguati e verificabili.
 
-In entrambi i casi il RUL è su condizioni diverse da quelle del modello fisico: o simulate, o su un altro banco e con altri carichi.
+`script/costruisci_sequenze.m` resta codice storico non usato. La Fase 4 verifica invece la stima di severità/classificazione e il trasferimento della rete dal simulato al CWRU; il limite emerso è descritto in L2.
 
 *Aggiornamento dell'11/11/2026.* I motivi del blocco, la prova dello script delle sequenze e il confronto di tre strade (legge di crescita + sequenze simulate; dataset reali; indicatore di salute + modello di degrado) sono in `report/note_tecniche/fase4_note_tecniche.md` §5. Spiegazione semplice in `report/spiegazioni_da_zero.md` §R.
 
@@ -251,12 +251,12 @@ Decisione A08 chiusa con **D57** (03/11/2026): opzioni (a) + (b). Gruppi `test_c
 | Limite | Upgrade che lo affronterebbe | Stato |
 |---|---|---|
 | L1 modello più pulito | U02, U03 (+ risposta più smorzata) | rimandati |
-| L2 classificatore non trasferibile | **U14** | rimandato (03/11/2026) |
+| L2 classificatore non trasferibile | **U14** | baseline zero-shot verificata (10/11/2026), trasferimento non dimostrato; adattamento da valutare su dati reali indipendenti |
 | L3 rumore bianco | U02 | rimandato, Fase 5 |
 | L4 niente modulazione a 1× | U03 | rimandato, Fase 5 |
 | L5 albero rigido | U01 | rimandato |
 | L5 velocità esatta | U09 | rimandato |
 | L7 dipendenza dalla velocità | U05 | rimandato, priorità alta |
 | L7 un solo livello di rumore | U06 | rimandato, Fase 5 |
-| L9 RUL | decisione aperta A06 | da decidere |
+| L9 RUL | **D58** | rimosso dagli obiettivi; nessuna LSTM/RUL in Fase 4 |
 | L11 un solo carico, il minimo | gruppi `test_carico_740N` / `_1480N` | verificato (D57): il riconoscimento regge, la severità no; il "non so" funziona |

@@ -1,36 +1,64 @@
-# Fase 4 — Modello ML (classificazione + RUL)
+# Fase 4 — Modello ML e verifica sim-to-real
 
-Obiettivo: addestrare i modelli ML sulla tabella di feature prodotta in Fase 3.
+Obiettivo: stimare la severita' e classificare il guasto dalle feature di Fase 3,
+poi verificare se una rete allenata solo sui dati simulati trasferisce a segnali
+reali CWRU. Il RUL e' stato rimosso dallo scope con D58.
 
-## 4a. Classificazione (prima priorita')
+## 4a. Modelli sui dati simulati
 
-Con la tabella di feature, classificare sano / guasto lieve / guasto grave usando:
-- `fitcsvm` (SVM), oppure
-- `fitcensemble` (random forest), oppure
-- Classification Learner app (prova piu' algoritmi automaticamente, mostra confusion matrix e accuracy senza scrivere codice)
+Mantenere la ridge come riferimento e aggiungere almeno una Random Forest per
+la regressione della severita' e la classificazione sano / lieve / grave. La
+rete neurale va valutata con lo stesso protocollo. Riportare MAE/RMSE,
+accuracy, balanced accuracy e matrici di confusione.
 
-**Punto importante**: dividere train/test per velocita' operativa (es. allenare su 1500 e 3000 rpm, testare su 2000 rpm), non con uno split casuale. Questo dimostra generalizzazione vera, non memorizzazione dei dati.
+**Validazione**: leave-one-speed-out sul gruppo principale; usare i gruppi
+`test_velocita` e `test_severita` solo per la valutazione finale, senza scegliere
+modelli o parametri su quei risultati. `test_carico` e' una verifica separata
+di robustezza a un dominio fisico diverso.
 
-## 4b. RUL — predizione del tempo residuo (seconda priorita', se il tempo lo consente)
+## 4b. Rete neurale: trasferimento simulato -> reale
 
-Richiede un elemento in piu' rispetto alla classificazione: simulare la severita' che aumenta progressivamente nel tempo (non piu' valori fissi separati, ma una "vita" del cuscinetto che degrada), estraendo le feature a intervalli regolari lungo questa vita simulata.
+1. Addestrare e validare la rete usando solo il gruppo simulato.
+2. Estrarre le stesse feature a finestre di 2 s dai record CWRU con
+   `script/costruisci_feature_cwru.m`.
+3. Eseguire una verifica zero-shot: nessun dato CWRU etichettato entra in
+   addestramento o nella scelta degli iperparametri. Aggregare le finestre per
+   record prima di calcolare le metriche, per non trattare finestre correlate
+   come prove indipendenti.
+4. Riportare i risultati per record, inclusi i casi non diagnosticabili; il
+   CWRU disponibile e' un test preliminare piccolo, non una dimostrazione di
+   trasferibilita' generale.
+5. Considerare l'adattamento di dominio solo dopo la misura zero-shot, con
+   regole separate per dati reali non etichettati e un test reale tenuto da
+   parte.
 
-Si ottengono cosi' sequenze temporali di feature, date in input a una rete LSTM:
-- `sequenceInputLayer` + `lstmLayer`
-- addestramento con `trainnet`
-- la rete impara a predire il tempo residuo alla soglia di guasto grave
+Il CWRU 197 non mostra una componente BPFO evidente con la catena corrente:
+va riportato come caso difficile, non escluso dopo aver visto la previsione.
 
 ## Metriche di valutazione
 
-- Classificazione: accuracy, confusion matrix
-- RUL: RMSE, MAE tra RUL predetto e RUL reale
+- Regressione: MAE e RMSE della severita' (anche in mm, moltiplicando per
+  0,533 mm).
+- Classificazione: accuracy, balanced accuracy e matrice di confusione.
+- Sim-to-real: metriche per record CWRU, con numero di record e finestre
+  espliciti; non usare il numero di finestre come numerosita' statistica.
 
 ## Checklist di chiusura Fase 4
 
 - [x] Tabella feature divisa in train/test per velocita' operativa (non split casuale) — `ML/classification.ipynb`, una velocita' esclusa per volta + gruppi di verifica (27/10/2026)
-- [ ] Classificatore addestrato (SVM o random forest, o via Classification Learner) — fatto il modello lineare di riferimento (ridge + RidgeClassifier, D52–D53, 27/10/2026); mancano i modelli non lineari
-- [ ] Confusion matrix e accuracy calcolate e salvate
-- [ ] (Se RUL incluso) Simulazione di degrado progressivo generata
-- [ ] (Se RUL incluso) Sequenze di feature nel tempo estratte
-- [ ] (Se RUL incluso) LSTM addestrata con `trainnet`
-- [ ] (Se RUL incluso) RMSE/MAE calcolati sul set di test
+- [x] Modello lineare di riferimento (ridge + RidgeClassifier, D52–D53)
+- [x] Random Forest confrontata con il riferimento, con 10 seed e metriche per fold (notebook, 10/11/2026)
+- [x] Rete MLP confrontata sul simulato con leave-one-speed-out e test finali (notebook, 10/11/2026)
+- [x] Feature CWRU estratte e verifica zero-shot eseguita per record (7 record, 10/11/2026)
+- [x] Risultati e limiti del trasferimento riportati; nessuna selezione del modello sui test reali
+- [ ] Eventuale adattamento di dominio valutato solo dopo il baseline zero-shot
+
+Esito essenziale del baseline: sul simulato MLP RMSE medio 0,0317 (ridge 0,0272);
+la Random Forest ha RMSE 0,0670 ma accuracy media 100% nella validazione. Sul
+CWRU la MLP ha accuracy 4/7 e balanced accuracy 1/3, con errore MAE di severita'
+0,2958. Il trasferimento zero-shot non e' quindi dimostrato; questi sette record
+non sono sufficienti per una conclusione generale. Per qualsiasi adattamento
+successivo occorre un test reale indipendente, non gia' usato per analisi o taratura.
+
+Il RUL, la simulazione di degrado progressivo e l'LSTM per RUL non fanno piu'
+parte della checklist di questa fase.
