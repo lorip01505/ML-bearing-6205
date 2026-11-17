@@ -1,6 +1,6 @@
 # Obiettivo approvato: dal modello simulato al cuscinetto reale
 
-*A07 approvata dall'utente il 10/11/2026 e formalizzata con D58: il RUL viene rimosso dagli obiettivi e la Fase 4 include la verifica di una rete allenata sul simulato e applicata a dati reali. Resta da condividere con collega e professore l'eventuale requisito accademico sul RUL.*
+*A07 approvata dall'utente il 10/11/2026 e formalizzata con D59: il RUL viene rimosso dagli obiettivi e la Fase 4 include la verifica di una rete allenata sul simulato e applicata a dati reali. Resta da condividere con collega e professore l'eventuale requisito accademico sul RUL.*
 
 ---
 
@@ -33,7 +33,7 @@ Per il RUL mancavano dati, per questo obiettivo invece ci sono, e corrispondono 
 
 | Dataset reale | Difetti sull'anello esterno | Nella nostra scala (s = mm / 0,533) | Velocità | Stato |
 |---|---|---|---|---|
-| **CWRU** (SKF 6205, quello di riferimento del progetto) | 0,18 / 0,36 / 0,53 mm a ore 6, 4 carichi (0–3 hp) | **s = 0,33 / 0,67 / 1** | ~1730–1797 rpm | record 97–100 sani e 130/197/234 guasti disponibili localmente; il 197 non mostra BPFO con la catena corrente |
+| **CWRU** (SKF 6205, quello di riferimento del progetto) | 0,18 / 0,36 / 0,53 mm a ore 6, 4 carichi (0–3 hp) | **s = 0,33 / 0,67 / 1** | ~1730–1797 rpm | record 97–100 sani (48 kHz) e 130/197/234 guasti (12 kHz) usati nella verifica zero-shot (17/11/2026: sano/guasto 7/7, ma il difetto da 0,36 mm non mostra la BPFO; difetti grandi sottostimati, L12); altri 21 record degli stessi difetti in `dati/cwru_esteso/`, tenuti come test cieco (A09); il 197 non mostra BPFO con la catena corrente |
 | **UNSW** (Nachi 6205, stessa geometria) | difetti iniziali misurati: Ø 0,5 e 1,0 mm (prime registrazioni di ogni prova) | s ≈ 0,94 e 1,88 | 360–1200 rpm | pubblico, 9,7 GB |
 | **SDUST** (6205) | 0,2 / 0,4 / 0,6 mm (secondo un elenco curato; significato della misura da verificare) | s ≈ 0,38 / 0,75 / 1,13 | 1000–3000 rpm | pubblico, da verificare |
 | **HUST** (6205) | 0,2 mm | s ≈ 0,38 | — (3 carichi) | pubblico |
@@ -63,7 +63,7 @@ Per il RUL mancavano dati, per questo obiettivo invece ci sono, e corrispondono 
 
 ## 6. Cosa cambia nel progetto
 
-- **Il RUL esce dagli obiettivi** (D58 supera l'obiettivo RUL originario di D02): non si sviluppano sequenze di degrado né LSTM per RUL.
+- **Il RUL esce dagli obiettivi** (D59 supera l'obiettivo RUL originario di D02): non si sviluppano sequenze di degrado né LSTM per RUL.
 - **Niente di quanto fatto si butta**: modello, dataset, feature, ridge e fascia restano la base. Si aggiungono una parte di verifica sul reale e, se serve, una parte del dataset più varia.
 - **La parte di deep learning** diventa la rete per stima/classificazione, allenata sul simulato e valutata in zero-shot sul reale; l'adattamento di dominio non si presume efficace e si affronta solo dopo il baseline.
 - **Upgrade che diventano parte del progetto**: U14 (trasferibilità), in parte U02, U03, U10 (CWRU esteso).

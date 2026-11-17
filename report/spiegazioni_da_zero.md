@@ -930,6 +930,8 @@ Esempio con le 9 sfere vere, una in fondo:
 
 *Dettagli, numeri e fonti: `report/note_tecniche/fase4_note_tecniche.md` §5. Qui la versione da raccontare.*
 
+*Aggiornamento del 17/11/2026: il 10/11 il RUL è stato tolto dagli obiettivi (D59) e sostituito dalla prova sul cuscinetto vero (§S). Questa sezione resta come spiegazione del perché.*
+
 **Diagnosi e prognosi sono due domande diverse.**
 - *Diagnosi*: "quanto è grande il difetto **adesso**?" → la sappiamo fare (severità stimata con errore ≈ 0,03).
 - *Prognosi (RUL)*: "**quanto manca** alla fine vita?" → per rispondere bisogna sapere **quanto in fretta il difetto cresce**.
@@ -953,3 +955,29 @@ Esempio con le 9 sfere vere, una in fondo:
 
 **Come dirlo all'esame.**
 > "Il modello fisico descrive l'effetto di un difetto di dimensione data, non la sua crescita nel tempo. Per questo la diagnosi (severità) è completa e verificata, mentre la prognosi richiede un'informazione esterna, la legge di crescita, che per il nostro cuscinetto e il nostro carico non è disponibile. Abbiamo verificato che con una legge unica il RUL coincide con la severità, quindi non richiede una rete ricorrente; diventa un problema di storia solo quando la velocità di crescita varia da cuscinetto a cuscinetto."
+
+## S. La prova sul cuscinetto vero (CWRU), 17/11/2026
+
+*Dettagli e numeri: `report/note_tecniche/fase4_note_tecniche.md` §7–§8; decisioni D59 e A09. Qui la versione da raccontare.*
+
+**Che cosa si è provato.** La rete (MLP) è stata allenata **solo** sulle prove simulate e poi applicata, senza nessuna modifica, ai segnali veri del banco CWRU: 4 cuscinetti sani e 3 con il difetto sull'anello esterno, largo 0,18 / 0,36 / 0,53 mm (s = 0,33 / 0,67 / 1 nella nostra scala). Si chiama prova *zero-shot*: la rete non ha mai visto un dato vero.
+
+**Un errore trovato e corretto.** La prima prova (10/11) dava un risultato pessimo: i guasti erano presi per sani. La causa era nello script che prepara i dati veri. Calcolava le feature come se il segnale fosse campionato a 20 kHz (il valore del nostro modello), mentre i guasti CWRU sono a 12 kHz e i sani a 48 kHz. Con la frequenza sbagliata la catena cerca i colpi alla frequenza sbagliata: è come contare i battiti del cuore con un orologio che va più piano. Corretta la frequenza, il risultato cambia molto.
+
+**Il risultato corretto.**
+- **Sano o guasto: giusto per tutti e 7 i cuscinetti** (ma per il difetto da 0,36 mm per il motivo sbagliato, vedi sotto). La rete riconosce un difetto vero pur avendo visto solo il modello. È la prova che il modello fisico riproduce la cosa più importante: la firma del guasto, cioè i colpi alla BPFO.
+- **Difetto piccolo (0,18 mm): stimato bene**, s = 0,42 contro 0,33 (0,05 mm di errore).
+- **Difetti grandi: sottostimati.** 0,36 mm stimato quasi zero, 0,53 mm stimato come difetto piccolo (0,44).
+
+**Perché i difetti grandi sono sottostimati.** Nel nostro modello la forza del colpo è proporzionale alla larghezza del difetto (D31): difetto più largo → colpo più forte → più vibrazione. La rete ha imparato proprio questo: "più vibrazione = difetto più largo". Sul banco vero non è così: il difetto da 0,53 mm vibra **meno** di quello da 0,18 mm (rms 5,7 contro 6,5 m/s²), e quello da 0,36 mm quasi non si vede. Nella realtà la vibrazione dipende anche da come la sfera entra ed esce dal difetto e da come il difetto è fatto, non solo dalla larghezza. Il modello semplifica questo legame, e la rete eredita la semplificazione.
+
+**Che cosa vuol dire.** Il modello fisico basta per **riconoscere** il guasto su una macchina vera. Per **misurarne la grandezza**, oltre il difetto più piccolo, serve una legge più realistica fra larghezza del difetto e forza del colpo. Ma con soli tre difetti CWRU, per di più non in ordine, non si può tarare.
+
+**La prova sui dati a 0 hp registrati a 48 kHz e la "variante B" (17/11).** Il CWRU ha registrato gli stessi tre difetti anche a 48 kHz. Risultato: lo stesso difetto, misurato due volte, dà segnali molto diversi (il difetto da 0,18 mm ha rms 6,5 in una registrazione e 12,2 nell'altra), e il difetto da 0,36 mm non mostra i colpi in **nessuna** delle due. Quindi per quel difetto la rete dice "guasto" solo perché il segnale non somiglia a niente di quello che ha visto, non perché vede il difetto: dei 7 "giusti" sano/guasto, 5 lo sono per il motivo giusto.
+
+Abbiamo anche provato a togliere alla rete le feature che misurano *quanto* vibra (variante B), per costringerla a guardare la *forma* del segnale invece dell'ampiezza. È andata peggio: sul banco vero la forma dello spettro cambia da una registrazione all'altra ancora più dell'ampiezza. L'informazione che si trasferisce dal modello al reale è proprio l'ampiezza dei colpi alla BPFO. Variante scartata (D60).
+
+**Dati in più.** Il CWRU ha registrato gli stessi difetti con il motore caricato a 1, 2 e 3 hp (velocità 1772, 1750, 1730 rpm) e anche a 48 kHz: 21 registrazioni, scaricate il 17/11 e **mai guardate**. Servono come prova finale "alla cieca": un metodo si mette a punto sui dati già visti (0 hp) e si controlla una volta sola su questi (A09). Se si guardassero prima, non sarebbero più una prova onesta.
+
+**Come dirlo all'esame.**
+> "La rete allenata solo sul modello riconosce il guasto sui cuscinetti reali del CWRU quando il difetto produce colpi alla BPFO, e stima bene il difetto più piccolo. Sottostima i difetti grandi perché nel modello la forza del colpo cresce con la larghezza del difetto, mentre sul banco reale l'ampiezza della vibrazione non cresce con la larghezza. La diagnosi si trasferisce dal modello al reale; la misura della grandezza del difetto richiede un modello del colpo più realistico."

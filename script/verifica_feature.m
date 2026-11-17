@@ -84,15 +84,17 @@ end
 pr('\n5) cv_intervallo sui guasti: misurato %.4f, vero (t_colpi) %.4f, jitter imposto (D32) %.4f\n\n', ...
    mean(T.cv_intervallo(~san)), mean(cv_vero(~san)), jitter_std);
 
-%% 6) Dati reali CWRU (12 kHz, in g -> m/s^2)
-casi = {'97','X097','sano'; '130','X130','OR 0,007"'; '197','X197','OR 0,014"'; '234','X234','OR 0,021"'};
-pr('6) CWRU (canale DE, 12 kHz):\n');
+%% 6) Dati reali CWRU (in g -> m/s^2)
+% Il sano 97 e' campionato a 48 kHz, i guasti a 12 kHz (verificato il 17/11/2026
+% dalla riga a 1x; fino ad allora anche il 97 era letto a 12 kHz, note tecniche Fase 3 §4.3).
+casi = {'97','X097','sano',48000; '130','X130','OR 0,007"',12000; '197','X197','OR 0,014"',12000; '234','X234','OR 0,021"',12000};
+pr('6) CWRU (canale DE; sano 48 kHz, guasti 12 kHz):\n');
 pr('   %-10s %6s %8s %8s %10s %10s %10s %8s %8s\n', 'file', 'rpm', 'rms', 'kurt', 'env1x_rel', 'env2x_rel', 'cv_int', 'dur_ms', 'frac3_4k');
 for i = 1:size(casi,1)
     D = load(fullfile(root,'dati','cwru',[casi{i,1} '.mat']));
     x = D.([casi{i,2} '_DE_time'])*9.81;
     if isfield(D, [casi{i,2} 'RPM']), r = double(D.([casi{i,2} 'RPM'])); else, r = 1797; end
-    F = estrai_feature(x, 12000, r, PF);
+    F = estrai_feature(x, casi{i,4}, r, PF);
     pr('   %-10s %6.0f %8.3f %8.2f %10.4f %10.4f %10.4f %8.3f %8.3f   (%s)\n', [casi{i,1} '.mat'], r, F.rms, F.kurtosis, ...
        F.env_bpfo_1x_rel, F.env_bpfo_2x_rel, F.cv_intervallo, F.dur_picco_ms, F.frac_3_4k, casi{i,3});
 end

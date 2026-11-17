@@ -6,6 +6,64 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 17/11/2026 (3) — Piano per migliorare il CWRU zero-shot (da rivedere)
+
+**Cosa**: nuovo `planning/piano_miglioramento_zero_shot.md`: obiettivo realistico (234/238 → grave, 197/201 → "non so"), 7 metodi che non usano il CWRU nell'allenamento (con costo ed effetto atteso; adattamento di dominio e U15 esclusi), passi 0–3 e punti da decidere. Rimando aggiunto in A09 e in `STATO_PROGETTO.md`.
+**Perché**: richiesta dell'utente di mettere per iscritto i metodi e rivederli con il collega la settimana successiva.
+**File**: nuovo `planning/piano_miglioramento_zero_shot.md`; modificati `report/registro_decisioni.md` (nota in A09), `STATO_PROGETTO.md`.
+**Aperti**: tutto il piano; nessun passo iniziato.
+
+---
+
+## 17/11/2026 (2) — Variante B della MLP sul CWRU a 0 hp (D60) e limiti della severità sul reale (L12, U15)
+
+**Cosa**
+- **Variante B** (decisione dell'utente): la stessa MLP allenata senza le 6 feature di ampiezza assoluta (`rms`, `picco_picco`, `rms_banda_inv`, `env_bpfo_1x/2x/3x`), fissata prima di vedere i risultati. Nuova sezione §3c del notebook, notebook rieseguito.
+- `script/costruisci_feature_cwru.m` ha ora un argomento `gruppo`: `'base'` (i 7 record, invariato: tabella identica byte per byte) e `'hp0_48k'` (135, 201, 238: gli stessi difetti a 0 hp registrati a 48 kHz) → `dati/cwru/feature_tabella_cwru_hp0_48k.csv`. I record a 1–3 hp non sono stati letti.
+- **Esito: variante B non adottata (D60).** Simulato RMSE 0,089 contro 0,032; CWRU 0 hp MAE 0,319 contro 0,262 e sano 97 classificato lieve. Con le registrazioni a 48 kHz si vede che sul banco reale lo stesso difetto dà spettri e ampiezze molto diversi fra due registrazioni, e che il difetto da 0,014" non mostra la BPFO in nessuna delle due (197, 201): per quei record la risposta "guasto" non viene dal difetto. Note tecniche Fase 4 §9.
+- **Limiti della severità sul reale** scritti in `report/limiti_del_modello.md` §L12 (tre cause: D31, variabilità fra registrazioni, difetto 0,014" non visibile); nuovo upgrade rimandato **U15** (legame fra geometria del difetto e forza del colpo). Precisato ovunque che il "7 su 7" sano/guasto vale per 5 record per il motivo giusto.
+- Report: paragrafo della verifica su cuscinetti reali riscritto; `spiegazioni_da_zero.md` §S aggiornata.
+
+**Perché**
+Verificare l'ipotesi del §8.6 (sottostima dovuta al legame ampiezza–larghezza) senza usare il test cieco, e scrivere i limiti da dichiarare.
+
+**File**
+- Modificati: `script/costruisci_feature_cwru.m`, `ML/classification.ipynb` (§3c + conclusione, rieseguito), `report/registro_decisioni.md` (D60, nota in A09), `report/note_tecniche/fase4_note_tecniche.md` (§9, precisazione in §8.5), `report/limiti_del_modello.md` (§L12, righe L2 e riepilogo), `report/report_progetto_meccatronica.md`, `report/spiegazioni_da_zero.md`, `report/upgrade_futuri/README.md`, `report/upgrade_futuri/U14_classificatore_trasferibile.md`, `report/proposta_sim_to_real.md`, `planning/fase4_modello_ml.md`, `planning/piano_finale_progetto.md`.
+- Nuovi: `report/upgrade_futuri/U15_legame_difetto_forza_colpo.md`; in `dati/` (non in git): `dati/cwru/feature_tabella_cwru_hp0_48k.csv`.
+
+**Aperti**
+- A09: test cieco sui record 1–3 hp con la variante A; decidere prima se aggiungere l'uscita "non so" (Mahalanobis, come per i carichi).
+- U15 rimandato finché non c'è una fonte.
+
+---
+
+## 17/11/2026 — Revisione del notebook (RF, MLP, CWRU): feature CWRU corrette, lavoro del collega ripristinato, record CWRU aggiuntivi
+
+**Cosa**
+- **Revisione delle parti nuove di `ML/classification.ipynb`** (commit del collega fd8ad69): Random Forest e MLP sul simulato corrette, numeri riprodotti fuori dal notebook (note tecniche Fase 4 §8.1).
+- **Tre errori in `script/costruisci_feature_cwru.m`**, corretti: (1) `params_feature` era chiamato dopo `Fs = 12000` e la sovrascriveva con 20000, quindi tutte le feature CWRU erano calcolate con Fs = 20 kHz (verificato: lo script originale riproduce esattamente i numeri del notebook del 10/11); (2) i sani 97–100 sono campionati a **48 kHz**, non a 12 kHz (verificato dalla riga a 1× e dalla durata); (3) 98 e 99 non hanno il campo RPM: ora 1772 e 1750 rpm dal sito invece di 1797. Tabella CWRU rigenerata (32 finestre invece di 85), identica a una ricostruzione indipendente.
+- **Verifica zero-shot rifatta** (notebook rieseguito; numeri sul simulato identici): sano/guasto giusto in 7 record su 7 (prima 4), accuracy 5/7, balanced accuracy 66,7 % (prima 33,3 %), MAE della severità 0,180 (prima 0,296). Il 130 è stimato 0,42 (vero 0,33); i difetti grandi sono sottostimati (197: 0,07; 234: 0,44), perché nel CWRU l'ampiezza non cresce con la larghezza del difetto, nel modello sì (D31). Note tecniche Fase 4 §8.5–§8.6.
+- Lo stesso errore dei 48 kHz c'era nella verifica della Fase 3: corretti `script/verifica_feature.m` §6 (log rigenerato) e note tecniche Fase 3 §4.3 (riga del 97).
+- Notebook: quattro "?" al posto di "—", "è", "à" corretti.
+- **Ripristinato il lavoro del collega perso nel merge** 71d1cfa: il merge aveva tenuto solo la versione dell'11/11 di registro, diario, note tecniche Fase 4 e report. Rimessi dal commit fd8ad69: decisione del 10/11 (RUL fuori dagli obiettivi, A06/A07 chiuse), voce del diario del 10/11, sezione delle note tecniche (ora §7), modifiche al report. La decisione, chiamata D58 dal collega come il refactoring dell'11/11, è diventata **D59** ovunque.
+- **Scaricati 21 record CWRU** con difetto sull'anello esterno a ore 6 in `dati/cwru_esteso/` (12 kHz a 1–3 hp: 131–133, 198–200, 235–237; 48 kHz a 0–3 hp: 135–138, 201–204, 238–241), elenco verificato sul sito CWRU. Controllati solo frequenza di campionamento e durata, **nessuna feature estratta**: i record a 1–3 hp sono tenuti come test cieco. Nuova decisione aperta **A09** (come usarli).
+- Nuova sezione semplice `report/spiegazioni_da_zero.md` §S (la prova sul CWRU e perché i difetti grandi sono sottostimati).
+
+**Perché**
+Richiesta dell'utente: controllare le parti aggiunte al notebook e cercare altri dati CWRU utili. Il risultato scarso sul CWRU veniva soprattutto da un errore di frequenza di campionamento, non dal modello.
+
+**File**
+- Modificati: `script/costruisci_feature_cwru.m`, `script/verifica_feature.m`, `script/estrai_feature.m` (solo commento), `ML/classification.ipynb` (rieseguito), `report/registro_decisioni.md` (D59 ripristinata, A06/A07 chiuse, A09 nuova), `report/note_tecniche/fase4_note_tecniche.md` (§3.6, nota in §5, nuove §7 e §8), `report/note_tecniche/fase3_note_tecniche.md` (§4.3), `report/report_progetto_meccatronica.md`, `report/spiegazioni_da_zero.md` (§S, nota in §R), `report/limiti_del_modello.md`, `report/upgrade_futuri/U14_classificatore_trasferibile.md`, `report/upgrade_futuri/U10_confronto_cwru_esteso.md`, `report/upgrade_futuri/README.md`, `report/proposta_sim_to_real.md`, `planning/fase4_modello_ml.md`, `planning/piano_finale_progetto.md`, `planning/fase0_setup_scope.md` (D58 → D59).
+- Generati (in `dati/`, non in git): `dati/cwru/feature_tabella_cwru.csv` (rigenerata), `dati/dataset_features/verifica_feature_log.txt` (rigenerato), `dati/cwru_esteso/` (21 file `.mat` + `LEGGIMI.md`).
+
+**Aperti**
+- **A09**: come usare i record aggiuntivi (consigliato: metodo scelto prima, messo a punto a 0 hp, verificato una sola volta a 1–3 hp).
+- Chiedere al collega se sul suo Drive c'è il vecchio `feature_tabella_cwru.csv`: va sostituito con quello nuovo (in `dati/`, non arriva con il push).
+- Fascia lieve/grave (D55) non ancora ricalcolata per la MLP.
+- La sottostima dei difetti grandi dipende da D31 (forza del colpo proporzionale alla larghezza): da discutere, senza fonte per una legge diversa.
+
+---
+
 ## 11/11/2026 — Revisione generale: errori, refactoring verificato, analisi del blocco RUL
 
 **Cosa**
@@ -39,6 +97,32 @@ Richiesta dell'utente: revisione degli errori, codice a standard professionale s
 - RUL: A06/A07 da decidere con il collega; chiedere al professore se è obbligatorio.
 - Articolo di Li et al. (1999) da scaricare a mano per leggere la forma esatta della legge di crescita, se si sceglie la strada (a).
 - README: l'attribuzione "Estrazione delle feature: Sirio" non coincide con `LEGGIMI_PER_CLAUDE.md` (collega = pipeline ML); non toccata, la decide l'utente.
+
+---
+
+## 10/11/2026 — Chiusura A07: confronto non lineare e verifica rete sim-to-real (D59)
+
+*Voce scritta dal collega (con la decisione chiamata D58), persa nel merge del 17/11 e ripristinata lo stesso giorno come D59. I risultati CWRU qui sotto sono superati: feature calcolate con Fs = 20 kHz (voce del 17/11).*
+
+**Cosa**
+- Aggiunti al notebook `ML/classification.ipynb` i confronti Random Forest e MLP: regressione severità e classificazione, leave-one-speed-out, 10 seed, metriche e matrici di confusione. La ridge resta il riferimento; i test simulati sono solo valutazione finale.
+- Approvata A07 e registrata D59: il RUL e l'LSTM per RUL escono dagli obiettivi. La nuova verifica è una rete MLP allenata solo sul simulato e applicata in zero-shot al CWRU; l'adattamento di dominio sarà considerato solo dopo aver misurato questa baseline.
+- Nuovo `script/costruisci_feature_cwru.m`: estrae le stesse feature in finestre non sovrapposte da 2 s dai record CWRU locali, conserva `record_id` e scrive `dati/cwru/feature_tabella_cwru.csv`. Notebook e note specificano di aggregare le finestre per record e includere il 197 come caso difficile.
+- Estrattore eseguito con MATLAB: 85 finestre, 7 record, tabella 85 × 26 senza valori mancanti. Notebook eseguito: su simulato MLP RMSE medio 0,0317 (ridge 0,0272), Random Forest 0,0670; sul CWRU zero-shot MLP accuracy 4/7, balanced accuracy 33,33 %, MAE severità 0,2958 (0,1576 mm). Conclusione: trasferimento non dimostrato, prestazioni simulate non generalizzano ai record reali disponibili.
+- Aggiornati piano Fase 4, proposta sim-to-real, note tecniche e obiettivo nel report.
+
+**Perché**
+Scelta dell'utente: togliere il RUL e verificare se la rete allenata sul modello fisico si trasferisce a dati reali.
+
+**File**
+- Nuovo: `script/costruisci_feature_cwru.m`.
+- Modificati: `ML/classification.ipynb`, `planning/fase0_setup_scope.md`, `planning/fase4_modello_ml.md`, `planning/piano_finale_progetto.md`, `report/proposta_sim_to_real.md`, `report/registro_decisioni.md` (D59, A07 chiusa, A06 superata), `report/note_tecniche/fase4_note_tecniche.md`, `report/report_progetto_meccatronica.md`, `report/limiti_del_modello.md`, `report/upgrade_futuri/U14_classificatore_trasferibile.md`, `report/upgrade_futuri/README.md`.
+- Generato: `dati/cwru/feature_tabella_cwru.csv`.
+
+**Aperti**
+- Valutare normalizzazione/adattamento solo con un nuovo set reale indipendente; i record CWRU già esaminati non possono fungere da test cieco dopo la taratura.
+- Il CWRU locale ha pochi record e un solo record per classe di guasto: i risultati sono preliminari; prima di rivendicare trasferibilità generale serve una verifica su un secondo dataset reale mai visto.
+- Confermare con collega/professore che il RUL non sia un requisito obbligatorio.
 
 ---
 

@@ -1,6 +1,6 @@
 # Piano finale del progetto — cosa avremo e come chiuderlo
 
-*Piano iniziale del 13/10/2026, aggiornato il 10/11/2026 dopo la decisione D58. Il RUL/LSTM è stato rimosso; la Fase 4 ora confronta i modelli sul simulato e verifica il trasferimento zero-shot della rete al CWRU. La verifica attuale non ha dimostrato il trasferimento (vedi note tecniche Fase 4 §5).*
+*Piano iniziale del 13/10/2026, aggiornato il 10/11/2026 dopo la decisione D59. Il RUL/LSTM è stato rimosso; la Fase 4 ora confronta i modelli sul simulato e verifica il trasferimento zero-shot della rete al CWRU. La verifica rifatta il 17/11/2026 con le feature CWRU corrette riconosce sano/guasto su tutti i 7 record (5 per il motivo giusto), ma sottostima la severità dei difetti grandi (note tecniche Fase 4 §7–§8).*
 
 ---
 
@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 1 | **Modello fisico** Simscape del sistema (albero, cuscinetti, supporti), sano e con difetto sull'anello esterno, costruito da script e con ogni numero giustificato: il "banco prova virtuale" | utente | fatto (Fasi 1–2) |
 | 2 | **Generatore di dati**: prove a velocità e severità a piacere, con rumore (oggi 180 prove) | utente | fatto (Fase 2) |
-| 3 | **Catena di diagnosi e trasferimento**: segnale → feature → regressione della severità/classificazione → verifica rete simulato/reale | feature: fatto (Fase 3); ML e test CWRU preliminare: eseguiti (Fase 4) | in corso; zero-shot CWRU negativo |
+| 3 | **Catena di diagnosi e trasferimento**: segnale → feature → regressione della severità/classificazione → verifica rete simulato/reale | feature: fatto (Fase 3); ML e test CWRU preliminare: eseguiti (Fase 4) | in corso; zero-shot CWRU: sano/guasto 7/7 (5 per il motivo giusto), severità dei difetti grandi sottostimata |
 | 4 | **Risultati misurati**: metriche su velocità/severità mai viste e sul CWRU, con limiti espliciti | entrambi | Fasi 4–5 |
 | 5 | **Documentazione d'esame**: report, registro decisioni, spiegazioni da zero, figure | entrambi | aggiornata fase per fase |
 
@@ -60,7 +60,7 @@ Tutto è costruito da script e i parametri stanno nei file `params_*.m`, quindi 
 
 ### C. La rete simulata applicata a una macchina reale — **non trasferibile senza verifica**
 
-Il baseline MLP è stato applicato zero-shot al CWRU: 4 record corretti su 7, balanced accuracy 33,3 %. Non va presentato come un classificatore trasferibile. Il metodo di analisi si applica al reale, ma il modello allenato sul simulato richiede ulteriore studio e un test reale indipendente.
+Il baseline MLP è stato applicato zero-shot al CWRU (rifatto il 17/11/2026 con le feature corrette): sano/guasto giusto in 7 record su 7 (per il difetto da 0,36 mm, che non mostra la BPFO, per il motivo sbagliato: L12), classe giusta in 5 su 7 (balanced accuracy 66,7 %); i due difetti grandi sono stimati come lievi. Non va presentato come un classificatore trasferibile per la severità. Il metodo di analisi si applica al reale, ma il modello allenato sul simulato richiede ulteriore studio e un test reale indipendente.
 
 ## 4. Il messaggio per l'esame
 
@@ -80,7 +80,7 @@ Il baseline MLP è stato applicato zero-shot al CWRU: 4 record corretti su 7, ba
 4. **Selezione delle feature** (mRMR, ReliefF o Diagnostic Feature Designer): da 19 a poche.
 5. Velocità nota con incertezza dell'1–2 %: frequenza esatta contro picco in finestra (metodo del collega). *Fase 5.*
 6. Banda adattiva con il kurtogramma (U04). *Fase 5.*
-7. Confronto più ampio con il CWRU: tutti i file dell'anello esterno, 4 carichi. *Fase 5.*
+7. Confronto più ampio con il CWRU: tutti i file dell'anello esterno, 4 carichi. *File scaricati il 17/11/2026 (`dati/cwru_esteso/`), da tenere come test cieco (A09).*
 8. Figure per il report: correlazione fra feature, proiezione PCA.
 
 ### 5.2 Ambiente di lavoro per il ML (cartella `ML/`)
@@ -92,7 +92,7 @@ Il baseline MLP è stato applicato zero-shot al CWRU: 4 record corretti su 7, ba
 5. Lettura in MATLAB e in Python.
 6. Registro dei record reali e dei relativi gruppi di adattamento/test, senza leakage fra record.
 
-Il RUL e l'LSTM per RUL non fanno piu' parte del progetto (D58). Per l'adattamento di dominio non si deve usare il CWRU gia' esaminato come test cieco: serve un nuovo dataset reale indipendente.
+Il RUL e l'LSTM per RUL non fanno piu' parte del progetto (D59). Per l'adattamento di dominio non si deve usare il CWRU gia' esaminato come test cieco: serve un gruppo reale indipendente: i record CWRU a 1–3 hp, scaricati il 17/11/2026 e mai guardati (A09), oppure un altro dataset.
 
 ## 6. Scelte aperte (da decidere con il collega)
 
@@ -108,7 +108,7 @@ Il RUL e l'LSTM per RUL non fanno piu' parte del progetto (D58). Per l'adattamen
 
 1. Chiudere la Fase 3 (revisione dell'utente, consegna al collega, eventuale ampliamento del §5.1).
 2. Preparare l'ambiente ML (§5.2) e passarlo al collega.
-3. Fase 4: confronto ridge/Random Forest/MLP e verifica sim-to-real; baseline zero-shot già eseguita, trasferimento non dimostrato. Per l'adattamento serve un test reale nuovo e indipendente.
+3. Fase 4: confronto ridge/Random Forest/MLP e verifica sim-to-real; baseline zero-shot già eseguita (sano/guasto si trasferisce, la severità dei difetti grandi no). Per l'adattamento: messa a punto sui record a 0 hp, verifica una sola volta sui record a 1–3 hp (A09).
 4. Fase 5: robustezza (rumore, U02–U04, velocità incerta, CWRU).
 5. Prodotto finale: dashboard (versione A) e guida per adattare il progetto (versione B).
 6. Report finale con il messaggio del §4 e la presentazione.

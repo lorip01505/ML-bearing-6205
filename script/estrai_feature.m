@@ -6,7 +6,7 @@ function [F, extra] = estrai_feature(x, Fs, rpm, PF)
 %   INGRESSI
 %   x   : accelerazione misurata [m/s^2]. Per il dataset: acc_y_mis (con
 %         rumore), MAI acc_y (senza rumore il problema diventa banale).
-%   Fs  : frequenza di campionamento [Hz] (20000 per il dataset, 12000 CWRU)
+%   Fs  : frequenza di campionamento [Hz] (20000 per il dataset; CWRU: 12000 i guasti, 48000 i sani 97-100)
 %   rpm : velocita' dell'albero [giri/min]
 %   PF  : parametri, creati da modello/params_feature.m
 %

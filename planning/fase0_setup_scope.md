@@ -56,7 +56,7 @@ Passare alla **Fase 1 — modello Simscape del sistema sano**: costruire motore 
 # Nota di stato (10/11/2026)
 
 Questo documento conserva lo scope originario del 20/09/2026. L'obiettivo
-iniziale "classificazione + RUL/LSTM" è stato aggiornato con D58: il RUL è
+iniziale "classificazione + RUL/LSTM" è stato aggiornato con D59: il RUL è
 fuori scope e la Fase 4 include la verifica della rete dal simulato al CWRU.
 Fa fede `planning/fase4_modello_ml.md` per lo scope attuale.
 

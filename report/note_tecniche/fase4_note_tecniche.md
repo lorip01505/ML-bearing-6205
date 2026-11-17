@@ -140,8 +140,11 @@ I coefficienti della ridge sulle feature standardizzate non sono un'importanza: 
 1. ~~Classe ricavata dalla severità (D46)~~ → **decisa (D54)**: classe dal classificatore, uscite severità + classe; tabella delle uscite nel notebook (§3.7).
 2. ~~Ciclo sulle 4 velocità nel notebook~~ → fatto il 27/10 (§3.7), con RMSE stampato.
 3. ~~Rieseguire il notebook~~ → eseguito sul PC il 27/10 (§3.7); su Colab va solo rieseguito per avere i grafici nel proprio ambiente.
-4. Altri modelli (SVM, alberi, rete) con lo stesso protocollo; riferimento da battere: questa ridge. Per i modelli casuali, 10 seed. Per ogni modello va ricalcolata la fascia (δ dipende dagli errori del modello) e ricontrollato che fuori dalla fascia non restino errori.
-5. RUL: legge di crescita del difetto con fonte, sequenze (`script/costruisci_sequenze.m`, arrivato con il commit d2add71, non ancora rivisto).
+4. Confronto Random Forest e rete MLP con lo stesso protocollo leave-one-speed-out; misurare la variabilità su 10 seed e ricalcolare la fascia lieve/grave per il modello scelto. *(Confronto fatto il 10/11, §7; la fascia per la MLP non è ancora ricalcolata, §8.)*
+5. Verifica zero-shot della rete MLP sui record CWRU, con risultati aggregati per record; nessun dato reale etichettato per fit o scelta degli iperparametri. *(Fatta il 10/11, §7; rifatta con le feature corrette il 17/11, §8.)*
+6. Eventuale adattamento di dominio solo dopo la baseline zero-shot e con un protocollo reale separato (decisione aperta A09).
+
+Il RUL, la legge di crescita, le sequenze e l'LSTM sono stati rimossi dagli obiettivi della Fase 4 con D59; `script/costruisci_sequenze.m` resta codice storico e non viene usato. *(Testo del collega del 10/11, ripristinato il 17/11: era andato perso nel merge, §8.6.)*
 
 ### 3.7 Fascia lieve/grave (D55) e notebook ricostruito (27/10/2026)
 
@@ -225,6 +228,8 @@ Distanza di ogni prova dalla distribuzione delle feature di allenamento (feature
 ## 5. RUL: perché è fermo e confronto di tre strade (revisione dell'11/11/2026)
 
 *Analisi richiesta dall'utente. Non è una decisione: A06 e A07 restano aperte e si chiudono con il collega (e, per l'obbligo del RUL, con il professore).*
+
+*Nota del 17/11/2026: questa sezione è stata scritta l'11/11 senza sapere che il 10/11 il collega aveva già chiuso A07 e tolto il RUL dagli obiettivi (D59, §7). Resta come analisi storica.*
 
 ### 5.1 Perché il RUL è fermo (da quello che dicono i documenti)
 
@@ -328,3 +333,212 @@ La strada (b) resterebbe facoltativa, come verifica esterna su UNSW (stesso cusc
 **Verifica dopo le modifiche.** Elenco dei lavori identico (924 righe, `isequal`); uscita di `verifica_notebook_ridge.m` identica carattere per carattere; `valuta_test_carico.m` identica tranne la riga corretta (`NaN` → "livelli non presenti"); feature ricalcolate identiche; tabelle rigenerate con gli script nuovi uguali (`isequal` su `T` e `PF`) e **tutti i CSV identici byte per byte** (md5). I file `.mat` e i log rigenerati differivano solo per la data: sono stati rimessi gli originali, quindi `dati/` è invariata. `rigidezza_hertz_6205.m` e `verifica_feature.m` rieseguiti senza errori (figure e log originali rimessi al loro posto): stessi numeri di prima; nel log di `verifica_feature.m` cambia solo la riga 1B, perché il rumore di prova ora usa `sigma_rumore` (0,651) invece di 0,652 scritto a mano (rms in banda 0,4395 contro atteso 0,4370, errore 0,6 % come prima). Non rieseguiti: `verifica_albero_rigido.m` (codice identico alla versione breve, confrontato togliendo i commenti) e `prova_pilota_guasto.m` (cambiata una riga del grafico; richiede ~5 min di simulazioni e riscrive la figura della pilota). Analisi statica (`checkcode`) su tutti i file toccati: nessun avviso nuovo.
 
 **Refactoring proposto e non fatto** (file grossi o condivisi: serve l'accordo dell'utente, e per `costruisci_sequenze.m` quello del collega): geometria del cuscinetto in un solo file di parametri (oggi in `params_guasto.m`, `bearing_params.m`, `run_baseline_sano.m`, `rigidezza_hertz_6205.m`); `genera_impulsi_guasto.m` con severità variabile nel tempo, così `costruisci_sequenze.m` la riusa; funzione unica "simula e taglia il transitorio" per `simula_prova_guasto.m`, `costruisci_sequenze.m`, `verifica_passo_colpi_corti.m`; `run_baseline_sano.m` e `verifica_feature.m` da script a funzioni; funzione unica per la classe dalla severità.
+
+## 7. Aggiornamento A07/D59: rete simulato -> reale (10/11/2026, collega)
+
+*Sezione scritta dal collega il 10/11 come §5, con la decisione chiamata "D58". È andata persa nel merge del 17/11 ed è stata ripristinata lo stesso giorno, rinumerata §7 e D59 (§5 e D58 erano già usati dalla revisione dell'11/11). **I risultati CWRU di questa sezione sono superati**: erano calcolati con feature sbagliate (Fs = 20 kHz per tutti i record); risultati corretti in §8.*
+
+D59 rimuove il RUL e l'LSTM per RUL dagli obiettivi. La nuova verifica sim-to-real
+procede in due passaggi: confronto sul simulato con split leave-one-speed-out,
+poi applicazione zero-shot della rete MLP al CWRU. La Random Forest e' il
+confronto non lineare; ridge resta il riferimento. Il notebook usa 10 seed per
+Random Forest e MLP e riporta accuracy, balanced accuracy, MAE/RMSE e matrici
+di confusione. I gruppi di test simulati non vengono usati per selezionare
+iperparametri.
+
+Nuovo `script/costruisci_feature_cwru.m`: applica la stessa `estrai_feature`
+alle finestre non sovrapposte di 2 s dei file CWRU locali, convertendo
+l'accelerazione da g a m/s². Etichette di severita' fissate dalle dimensioni
+note del difetto: 130 -> 0,33; 197 -> 0,67; 234 -> 1; 97-100 sani -> 0.
+L'estrattore e' stato eseguito in MATLAB sui 7 file disponibili: produce 85
+finestre in `dati/cwru/feature_tabella_cwru.csv`. La velocita' dei record senza
+campo RPM viene impostata a 1797 rpm, come nella verifica CWRU di Fase 3.
+
+La rete viene allenata sul dataset simulato completo e non viene adattata al
+CWRU. Le sue predizioni sulle finestre vengono mediate per `record_id`, così
+le metriche hanno come unita' statistica i 7 record, non le 85 finestre.
+
+**Risultati dell'esecuzione del notebook (10/11/2026).** Nella validazione
+simulata su 10 seed la rete MLP ha RMSE medio **0,0317 ± 0,0159** e accuracy
+**98,39 % ± 2,45 %**; la ridge resta migliore sulla severita' (RMSE 0,0272).
+La Random Forest ha RMSE **0,0670 ± 0,0448** e accuracy media 100 %. Sui gruppi
+simulati finali, MLP: RMSE 0,0309 e accuracy 99,38 % su `test_velocita`; RMSE
+0,0220 e accuracy 100 % su `test_severita`. Random Forest: rispettivamente
+RMSE 0,0469 / accuracy 100 % e RMSE 0,0417 / accuracy 100 %.
+
+Sul CWRU zero-shot la rete predice sano per i quattro record sani e anche per
+130 e 197; predice lieve per 234. A livello dei 7 record: accuracy **4/7
+(57,14 %)**, balanced accuracy **33,33 %**, MAE di severita' **0,2958**
+(**0,1576 mm**) e RMSE 0,4805. Il record 197 non mostra BPFO con la catena
+attuale; anche 130 e 234 sono classificati male dal modello trasferito. Il
+risultato e' una chiara evidenza che l'ottima prestazione simulata non basta a
+garantire il trasferimento. Non va "corretto" usando questi stessi record per
+tarare e poi presentato come test indipendente.
+
+Un record per condizione di guasto e sette record totali non consentono una
+conclusione generale. Il CWRU locale e' ora un set esplorativo già esaminato:
+per valutare normalizzazione o domain adaptation con una metrica finale serve
+un nuovo gruppo reale tenuto da parte (per esempio altri carichi CWRU o un
+dataset indipendente). L'adattamento non fa ancora parte dei risultati.
+
+## 8. Revisione delle parti nuove del notebook e verifica CWRU corretta (17/11/2026)
+
+*Revisione richiesta dall'utente dopo il commit del collega fd8ad69 ("MLP and Random Forest + CWRU feature estraction"). Tutti i numeri di questa sezione sono stati ricalcolati e verificati sul PC.*
+
+### 8.1 Random Forest e MLP sul simulato: corretti
+
+Protocollo giusto: stesse 4 velocità escluse a turno della ridge, 10 seed, iperparametri fissati senza guardare i test, gruppi `test_velocita` e `test_severita` usati solo alla fine. Rifatta la MLP finale (seed 42) fuori dal notebook: stessi numeri (`test_velocita` MAE 0,0243, RMSE 0,0309, accuracy 99,38 %). La RF sbaglia di più a 1500 rpm (RMSE 0,137) perché gli alberi non estrapolano fuori dall'intervallo delle feature di allenamento: è atteso.
+
+Punti minori: quattro "?" nel testo del notebook al posto di "—", "è", "à" (codifica persa; corretti); la fascia lieve/grave D55 non è ricalcolata per la MLP (aperto, §3.6 punto 4); sul CWRU si valuta solo la MLP, scelta prima di guardare i risultati (corretto per il protocollo).
+
+### 8.2 Errore 1: tutte le feature CWRU erano calcolate con Fs = 20 kHz
+
+In `script/costruisci_feature_cwru.m` la riga `Fs = 12000` stava **prima** della chiamata a `params_feature`. `params_feature` richiama `params_guasto` e quindi `params_modello_sano`, che crea `Fs = 20000` (la frequenza del dataset simulato): la variabile dello script veniva sovrascritta. Le finestre erano tagliate a 24 000 campioni (2·12 000, calcolato prima), ma `estrai_feature` riceveva Fs = 20 000. Effetto: tutte le frequenze sbagliate di un fattore 12/20 per i guasti (sul segnale vero la catena misurava l'inviluppo a 64 Hz invece che alla BPFO di 107,5 Hz, e la banda 1–5,5 kHz diventava in realtà 0,6–3,3 kHz) e di 48/20 per i sani.
+
+**Verifica**: lanciando lo script originale (dal commit fd8ad69) si ottengono esattamente le predizioni salvate nel notebook del 10/11 (130: s = −0,003, probabilità sano/lieve 0,508/0,492; 234: probabilità lieve 0,884). Lo stesso script con Fs = 12 000 forzato dà invece 130 → s = 0,42.
+
+**Correzione**: `params_feature` spostato in cima alla funzione, con un commento che spiega il perché. Gli altri script che chiamano i file dei parametri lo fanno già all'inizio (controllato con una ricerca su `script/`).
+
+### 8.3 Errore 2: i sani CWRU 97–100 sono a 48 kHz, non a 12 kHz
+
+Il sito CWRU dà la frequenza solo per i dati di guasto (12 kHz, più una serie a 48 kHz lato motore); per i sani non la dice. Verificato sui file:
+- nel 97 la riga di rotazione (1× = 29,93 Hz a 1796 rpm) compare a **29,91 Hz solo con Fs = 48 kHz**; con 12 kHz cadrebbe a 7,5 Hz; nel 100 lo stesso (28,76 Hz a 1725 rpm, più 2× a 57,5 Hz);
+- con 48 kHz la durata è ~10 s (5 s per il 97), come tutti gli altri record CWRU; con 12 kHz sarebbe 20–40 s;
+- nel 130 (guasto) la riga a 1× compare invece a 29,9 Hz con 12 kHz.
+
+Lo stesso errore c'era nella verifica della Fase 3 (`script/verifica_feature.m` §6 e note tecniche Fase 3 §4.3, riga del 97): corretto, vedi la nota in quel paragrafo.
+
+**Correzione**: frequenza di campionamento per file (`Fs_file`, 48 kHz per 97–100, 12 kHz per 130/197/234), finestre di 2 s = 2·Fs campioni, colonna `Fs` aggiunta alla tabella. Le finestre diventano 32 (97: 2; gli altri: 5) invece di 85: le 85 di prima erano in parte spezzoni da 0,5 s dei sani.
+
+### 8.4 Errore 3: velocità di 98 e 99
+
+98.mat e 99.mat non hanno il campo `RPM`; lo script usava 1797 per entrambi. Il sito dà 1772 rpm (1 hp) e 1750 rpm (2 hp): ora si usano questi (`rpm_sito`). Effetto piccolo (BPFO spostata di 1,4 % e 2,7 %), ma la misura dell'ampiezza a BPFO (D20) è alla frequenza esatta.
+
+### 8.5 Risultati zero-shot con le feature corrette
+
+Tabella rigenerata con lo script corretto (`dati/cwru/feature_tabella_cwru.csv`, 32 × 27, nessun valore mancante), identica alla ricostruzione indipendente fatta prima della correzione (differenza massima 0). Notebook rieseguito sul PC: **tutti i numeri sul simulato identici** a quelli del 10/11; cambia solo il CWRU.
+
+| Record | s vera | s stimata (MLP) | Classe vera → stimata | Probabilità della classe stimata |
+|---|---|---|---|---|
+| 97 (0 hp) | 0 | −0,009 | sano → sano | 0,93 |
+| 98 (1 hp) | 0 | −0,003 | sano → sano | 0,98 |
+| 99 (2 hp) | 0 | −0,002 | sano → sano | 0,98 |
+| 100 (3 hp) | 0 | −0,001 | sano → sano | 0,99 |
+| 130 (0,007") | 0,33 | 0,417 | lieve → **lieve** | 1,00 |
+| 197 (0,014") | 0,67 | 0,073 | grave → lieve | 0,99 |
+| 234 (0,021") | 1,00 | 0,439 | grave → lieve | 1,00 |
+
+| Metrica (7 record) | 10/11 (feature sbagliate) | 17/11 (corrette) |
+|---|---|---|
+| Sano/guasto giusto | 4 / 7 | **7 / 7** |
+| Accuracy (3 classi) | 57,1 % | 71,4 % |
+| Balanced accuracy | 33,3 % | 66,7 % |
+| MAE severità | 0,296 (0,158 mm) | 0,180 (0,096 mm) |
+| RMSE severità | 0,481 | 0,312 |
+
+*Precisazione dopo la §9.3: per il 197 la risposta "guasto" non viene dalla BPFO (assente) ma da uno spettro fuori dall'intervallo del simulato. I record riconosciuti per il motivo giusto sono 5 su 7.*
+
+Il risultato è stabile: con 10 seed della MLP le severità stimate cambiano al più di 0,03 e le classi mai.
+
+*Solo per informazione, non per scegliere il modello*: con le stesse feature la ridge di riferimento dà 3/7 (stima i sani 97 e 98 a −0,49 e −0,34, cioè estrapola male fuori dall'intervallo di allenamento, e li classifica lievi; MAE 0,371) e la Random Forest 5/7 (MAE 0,213, stessi errori della MLP). Il protocollo D59 resta: il modello valutato è la MLP, scelta prima di guardare il CWRU.
+
+### 8.6 Perché i difetti grandi sono sottostimati
+
+Mediane delle feature, CWRU contro modello a 1800 rpm:
+
+| | rms [m/s²] | `env_bpfo_1x` [m/s²] | `env_bpfo_1x_rel` | kurtosis | `frac_3_4k` |
+|---|---|---|---|---|---|
+| CWRU 130 (0,007") | 6,48 | 2,67 | 0,40 | 7,6 | 0,73 |
+| CWRU 197 (0,014") | 0,97 | 0,03 | 0,04 | 3,0 | 0,76 |
+| CWRU 234 (0,021") | 5,66 | 3,14 | 0,57 | 20,1 | 0,62 |
+| modello s = 0,33 | 5,55 | 5,11 | 0,94 | 17,1 | 0,69 |
+| modello s = 0,67 | 16,10 | 14,91 | 0,93 | 18,6 | 0,65 |
+| modello s = 1 | 20,46 | 19,36 | 0,94 | 19,1 | 0,53 |
+
+Nel modello l'ampiezza della vibrazione cresce con la severità, perché l'ampiezza del colpo è s·Q_max (D31). Nel CWRU no: il 234, con il difetto tre volte più largo del 130, vibra meno (rms 5,7 contro 6,5). La rete ha imparato soprattutto "più vibrazione = difetto più largo", e sul CWRU questo legame non vale. Il 130 è stimato bene perché la sua ampiezza è vicina a quella del modello a s = 0,33 (rms −14 %, come il −16 % sull'intero record visto in Fase 2). Il 197 non mostra BPFO (Fase 3 §4.3).
+
+Conseguenza: le strade di U14 che correggono le differenze di struttura e di rumore (normalizzazione sul sano, adattamento di dominio) possono migliorare la parte sano/lieve, ma **non** questo errore, che viene dal legame fra ampiezza e larghezza del difetto nel modello del colpo. Per correggerlo bisognerebbe rivedere D31 con una fonte che leghi la forza del colpo alla larghezza del difetto. Il CWRU stesso però è poco monotono, quindi una legge nuova non si potrebbe tarare solo su questi tre record.
+
+Nota: i sani CWRU a 48 kHz hanno frazioni di banda fuori dall'intervallo di allenamento (`frac_4_5k5` 0,53–0,83 contro un massimo di 0,35 nel simulato), eppure sono riconosciuti sani con probabilità ≥ 0,93: l'ampiezza a BPFO, quasi nulla, domina.
+
+### 8.7 Il merge del 17/11 aveva perso il lavoro del collega
+
+Il merge 71d1cfa (fra la revisione dell'11/11 e il commit del collega fd8ad69) ha tenuto solo la versione dell'11/11 di quattro file: `report/registro_decisioni.md`, `report/diario_modifiche.md`, questo file e `report/report_progetto_meccatronica.md`. Si erano persi la decisione del collega (RUL fuori dagli obiettivi, A06 e A07 chiuse), la sua voce del diario del 10/11, la sua sezione delle note tecniche e le sue modifiche al report. Ripristinati il 17/11 dal commit fd8ad69. La decisione, che il collega aveva chiamato D58 come il refactoring dell'11/11, è diventata **D59** in tutti i documenti (registro, diario, piano, proposta sim-to-real, limiti, U14). Gli altri file del commit del collega erano arrivati integri.
+
+### 8.8 Record CWRU aggiuntivi (scaricati, non guardati)
+
+Elenco verificato sul sito CWRU (pagine 12k e 48k "drive end bearing fault data" e "normal baseline data", lette il 17/11/2026). Scaricati in `dati/cwru_esteso/` i 21 file con difetto sull'anello esterno **a ore 6** (come il modello, D28) non ancora presenti:
+- 12 kHz, 1/2/3 hp: 131–133 (0,007"), 198–200 (0,014"), 235–237 (0,021");
+- 48 kHz, 0/1/2/3 hp: 135–138, 201–204, 238–241.
+
+Controllati solo variabili, durata, campo `RPM` (1719–1796 rpm) e frequenza di campionamento (righe a 1×, 2×, 3×). **Nessuna feature estratta**: i record a 1–3 hp sono l'unico test che nessuno ha ancora guardato. Regola d'uso proposta nel `LEGGIMI.md` della cartella e nella decisione aperta **A09**.
+
+Scartati: difetti a ore 3 e 12 (fuori dalla zona di carico, fisica diversa dal modello) e 0,028" (non esistono sull'anello esterno; sono cuscinetti NTN). Di sani CWRU ce ne sono solo quattro (97–100).
+
+### 8.9 File toccati e verifiche
+
+- `script/costruisci_feature_cwru.m`: errori 1–3. `script/verifica_feature.m` §6: il 97 ora a 48 kHz (log rigenerato: cambiano solo la riga del 97 e la riga 1B, già spiegata in §6). `script/estrai_feature.m`: solo il commento su Fs.
+- `ML/classification.ipynb`: quattro "?" corretti, rieseguito con `py -m nbconvert --execute`; confrontati tutti gli output prima/dopo: cambiano solo il percorso dei dati e la parte CWRU.
+- Nessun file in `dati/dataset*` toccato. La prova di non regressione delle feature non serve: in `estrai_feature.m` è cambiato solo un commento.
+
+## 9. Variante B: MLP senza feature di ampiezza assoluta, sul CWRU a 0 hp (D60, 17/11/2026)
+
+*Richiesta dell'utente: provare l'idea del §8.6 (la sottostima viene dal legame ampiezza–larghezza, D31) con la sola MLP, usando solo i record CWRU a 0 hp. Notebook §3c.*
+
+### 9.1 Cosa si è fatto (fissato prima di vedere i risultati)
+
+- **Variante B**: stessa MLP di §7 (2 strati da 32 e 16 neuroni, `alpha = 1`, `lbfgs`), senza le 6 feature che misurano quanto vibra in m/s²: `rms`, `picco_picco`, `rms_banda_inv`, `env_bpfo_1x`, `env_bpfo_2x`, `env_bpfo_3x`. Restano 13 feature: kurtosis, skewness, crest, le 4 frazioni di banda, le 3 ampiezze relative a BPFO, durata dei picchi, intervallo relativo, dispersione degli intervalli.
+- **Perché non la normalizzazione sul sano** (U14 strada 1): verificato prima con un conto che non risolve il problema. rms del guasto diviso rms del sano: CWRU 130 ≈ 9,1, CWRU 234 ≈ 7,9; modello s = 0,33 ≈ 8,5, s = 1 ≈ 31. Anche normalizzato il 234 assomiglia a un difetto piccolo.
+- **Dati reali, solo 0 hp**: 97 (sano, 48 kHz), 130/197/234 (12 kHz) e gli stessi tre difetti registrati a 48 kHz, 135/201/238 (5 s ciascuno, 2 finestre). Nuovo gruppo `costruisci_feature_cwru('hp0_48k')` → `dati/cwru/feature_tabella_cwru_hp0_48k.csv`; la tabella base è rimasta identica byte per byte. I record a 1–3 hp non sono stati letti.
+
+### 9.2 Risultati
+
+Simulato, stesso protocollo di §1b (4 velocità escluse a turno × 10 seed):
+
+| | MAE | RMSE | accuracy | RMSE a 3000 rpm |
+|---|---|---|---|---|
+| A (19 feature) | 0,025 | 0,032 | 98,4 % | 0,058 |
+| B (13 feature) | 0,066 | 0,089 | 92,6 % | 0,214 |
+
+Gruppi di test simulati (modello finale, seed 42): `test_velocita` RMSE 0,031 (A) e 0,098 (B); `test_severita` 0,022 (A) e 0,079 (B).
+
+CWRU a 0 hp, una riga per record:
+
+| Record | Fs | s vera | A: s stimata | A: classe | B: s stimata | B: classe |
+|---|---|---|---|---|---|---|
+| 97 | 48 kHz | 0 | −0,01 | sano | −0,02 | **lieve** |
+| 130 | 12 kHz | 0,33 | 0,42 | lieve | 0,62 | lieve |
+| 135 | 48 kHz | 0,33 | 0,55 | lieve | 0,32 | lieve |
+| 197 | 12 kHz | 0,67 | 0,07 | lieve | 0,10 | lieve |
+| 201 | 48 kHz | 0,67 | 0,69 | lieve | 1,30 | grave |
+| 234 | 12 kHz | 1 | 0,44 | lieve | 0,46 | lieve |
+| 238 | 48 kHz | 1 | 0,66 | lieve | 0,83 | grave |
+| **Riassunto** | | | MAE 0,262; sano/guasto 7/7; classe 3/7 | | MAE 0,319; sano/guasto 6/7; classe 4/7 | |
+
+**La variante B non è adottata**: peggiora molto sul simulato, sul CWRU non riduce l'errore sulla severità e sbaglia il sano. Le due classi in più indovinate da B (201 e 238 "grave") vengono da stime irregolari (201 stimato 1,30), non da un miglioramento sistematico.
+
+### 9.3 Cosa si impara dalle feature
+
+Mediane per record (CWRU, 0 hp):
+
+| Record | rms | kurtosis | `env_bpfo_1x` | `cv_intervallo` | `frac_2_3k` | `frac_3_4k` |
+|---|---|---|---|---|---|---|
+| 130 (0,007", 12 kHz) | 6,48 | 7,6 | 2,67 | 0,016 | 0,25 | 0,73 |
+| 135 (0,007", 48 kHz) | 12,25 | 6,7 | 3,97 | 0,010 | 0,24 | 0,76 |
+| 197 (0,014", 12 kHz) | 0,97 | 3,0 | 0,03 | 0,39 | 0,07 | 0,76 |
+| 201 (0,014", 48 kHz) | 1,42 | 4,1 | 0,05 | 0,41 | **0,76** | 0,20 |
+| 234 (0,021", 12 kHz) | 5,66 | 20,1 | 3,14 | 0,11 | 0,36 | 0,62 |
+| 238 (0,021", 48 kHz) | 6,59 | 20,9 | 3,20 | 0,15 | **0,68** | 0,30 |
+| simulato, guasti (min–max) | 0,79–30,7 | 4,7–23,2 | 0,26–30,1 | 0,008–0,047 | 0,20–0,60 | 0,36–0,71 |
+| simulato, sani (min–max) | 0,64–0,66 | 2,9–3,1 | 0,001–0,012 | 0,34–0,45 | 0,20–0,24 | 0,20–0,24 |
+
+1. **La forma dello spettro non è stabile sul reale.** Lo stesso difetto ha distribuzioni di energia molto diverse nelle due registrazioni (0,021": 36 % contro 68 % dell'energia fra 2 e 3 kHz). Il sito CWRU non dice se le due serie vengono da prove separate (cuscinetto rimontato) o da catene di misura diverse; i file hanno durate diverse (10 s contro 5 s), quindi non sono la stessa registrazione ricampionata. Le feature di forma dipendono dalla macchina e dalla prova, come già visto con i carichi diversi (§4): toglierle o tenerle è la scelta sbagliata solo in modi diversi.
+2. **Anche l'ampiezza varia fra registrazioni**: 0,007" ha rms 6,5 e 12,2. Con questa variabilità, due registrazioni dello stesso difetto differiscono fra loro quanto difetti diversi: nessun modello può stimare la severità con precisione da questi dati.
+3. **Il difetto da 0,014" non si vede in nessuna delle due registrazioni** (`env_bpfo_1x` 0,03 e 0,05, `cv_intervallo` 0,39 e 0,41, cioè valori da sano). Il 197 non è un'eccezione: è il difetto. Per 197 e 201 la risposta "guasto" della rete viene dalla forma dello spettro, fuori dall'intervallo del simulato (`frac_3_4k` 0,76 nel 197 e `frac_2_3k` 0,76 nel 201, sopra il massimo dei guasti simulati e lontane dai sani; `cv_intervallo` e `env_bpfo_1x` invece da sano), **non** dal riconoscimento dei colpi alla BPFO. Il "7 su 7" di sano/guasto va quindi letto così: 5 record su 7 riconosciuti per il motivo giusto (4 sani e i difetti 0,007" e 0,021" con la BPFO), 2 per un motivo che non è il guasto.
+4. Le ampiezze a BPFO (`env_bpfo_1x`) dei difetti visibili sono invece coerenti fra le due registrazioni (2,7 e 4,0; 3,1 e 3,2): l'informazione che si trasferisce è proprio quella di ampiezza alla BPFO, cioè quella che la variante B toglie.
+
+### 9.4 Conseguenze
+
+- Per il test cieco (A09) resta la variante A.
+- La rete non ha un'uscita "non so": su dati diversi da quelli di allenamento risponde comunque. Il "non so" con la distanza di Mahalanobis di §4.3 (soglia ricavata dalla sola validazione simulata) è il candidato naturale. Se si vuole usarlo nel test cieco va fissato **prima**, provandolo solo sui record a 0 hp.
+- La severità sul reale ha tre limiti distinti (D31, variabilità fra registrazioni, difetto 0,014" non visibile): `report/limiti_del_modello.md` §L12. La revisione di D31 è rimandata (upgrade U15).

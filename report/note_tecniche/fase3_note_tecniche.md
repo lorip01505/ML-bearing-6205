@@ -73,18 +73,20 @@ acc_y_mis ─┬─► statistiche nel tempo (rms, kurtosis, skewness, crest, pi
 - **Ampiezza assoluta a BPFO contro severità**: a 3000 rpm cresce in modo monotono (1,47 → 4,53 → 9,72 → 15,6 → 22,3 → 25,8 m/s²); lo stesso a 1800 e 2000 rpm. A **1500 rpm** non è monotona (s = 1: 12,6 < s = 0,83: 14,3): è la stessa fisica dell'rms descritta nelle note della Fase 2 §8 (un colpo più lungo eccita meno i modi alti). Non è un errore.
 - **Dispersione degli intervalli**: sui guasti la feature misura **0,0103**; la dispersione vera dei colpi simulati, letta da `info.t_colpi`, è **0,0100**, e il jitter imposto nel modello (D32) è 1 %. La feature ritrova il parametro del modello senza conoscerlo. Sui sani vale circa 0,40 (picchi casuali).
 
-### 4.3 Stessa catena sui dati reali CWRU (12 kHz, canale DE)
+### 4.3 Stessa catena sui dati reali CWRU (canale DE; guasti a 12 kHz, sano a 48 kHz)
+
+*Correzione del 17/11/2026: il sano 97 è campionato a **48 kHz**, non a 12 kHz come si era assunto (verificato dalla riga a 1×: 29,91 Hz solo con 48 kHz; note tecniche Fase 4 §8.3). La sua riga qui sotto è ricalcolata con Fs = 48 kHz (prima: env 1× rel 0,0038, cv intervalli 0,51). Le righe dei guasti non cambiano.*
 
 | File | rpm | rms | kurtosis | env 1× rel | cv intervalli | Riga più forte dell'inviluppo |
 |---|---|---|---|---|---|---|
-| 97 sano | 1796 | 0,71 | 2,76 | 0,0038 | 0,51 | — |
+| 97 sano | 1796 | 0,71 | 2,76 | 0,0006 | 0,12 | — |
 | 130 OR 0,007" | 1796 | 6,56 | 7,65 | **0,096** | 0,016 | **107,6 Hz = BPFO** |
 | 197 OR 0,014" | 1796 | 0,98 | 3,06 | 0,012 | 0,39 | 179 Hz (non è BPFO) |
 | 234 OR 0,021" | 1796 | 5,72 | 21,0 | 0,017 | 0,11 | **107,5 Hz = BPFO** |
 | modello s = 0,33 / 0,67 / 1 a 1800 rpm | 1800 | 5,5 / 16,1 / 20,4 | 17 / 19 / 19 | 0,92 / 0,93 / 0,95 | 0,010 | BPFO |
 
 Cosa dice il confronto:
-1. **La catena funziona sui dati reali**: nel 130 e nel 234 la riga più forte dell'inviluppo è BPFO. Nel 130 l'ampiezza relativa è 25 volte quella del sano 97 e la dispersione degli intervalli (1,6 %) è vicina al valore di letteratura (1–2 %, Randall & Antoni 2011) e a quella misurata in Fase 2 (1,4 %).
+1. **La catena funziona sui dati reali**: nel 130 e nel 234 la riga più forte dell'inviluppo è BPFO. Nel 130 l'ampiezza relativa è circa 160 volte quella del sano 97 (25 volte con il valore sbagliato del 97 letto a 12 kHz) e la dispersione degli intervalli (1,6 %) è vicina al valore di letteratura (1–2 %, Randall & Antoni 2011) e a quella misurata in Fase 2 (1,4 %).
 2. **Nel modello il guasto è molto più "pulito" che nel reale**: a parità di difetto l'ampiezza relativa è circa 10 volte più alta (0,92 contro 0,096). Nel segnale reale la banda 1–5,5 kHz contiene molto altro oltre ai colpi (altre sorgenti del banco, rumore non bianco); nel modello quasi solo i colpi. È coerente con la kurtosis più alta del modello già vista in Fase 2. **Conseguenza per la Fase 4/5**: un classificatore addestrato solo sul modello e applicato a dati reali troverebbe valori fuori dal suo intervallo di addestramento. Da tenere presente se si proverà il trasferimento al CWRU.
 3. **197.mat non mostra BPFO** con questa catena (né con la banda scelta dal kurtogramma). Da verificare nella letteratura di riferimento sul CWRU (Smith & Randall 2015, che hanno analizzato sistematicamente tutti i file) se questo caso è noto come poco diagnosticabile.
 4. **Il 234 ha kurtosis 21 ma ampiezza relativa bassa** (0,017) e dispersione 0,11: i colpi ci sono e cadono a BPFO, ma sono irregolari e accompagnati da molto altro segnale. È l'argomento a favore di una banda scelta caso per caso (upgrade U04).

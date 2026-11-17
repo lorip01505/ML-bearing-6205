@@ -76,12 +76,12 @@ Il progetto ha tre strati *(piano finale §2)*:
 |---|---|---|
 | Frequenze di guasto (BPFO, BPFI, BSF) | **Sì** | Dipendono solo dalla geometria del cuscinetto e dalla velocità |
 | Metodo di analisi (filtro, inviluppo, feature) | **Sì, con accortezze** | È lo stesso degli strumenti industriali; va scelta la banda giusta per la nuova macchina (U04). Verificato: sul CWRU trova la BPFO nei file 130 e 234 |
-| Rete addestrata sul simulato | **No, così com'è** | Nel test zero-shot MLP sul CWRU, 4 record corretti su 7 (balanced accuracy 33,3 %); i due record guasti diagnosticabili, 130 e 234, sono classificati male |
+| Rete addestrata sul simulato | **In parte** | Nel test zero-shot MLP sul CWRU (rifatto il 17/11/2026) riconosce sano/guasto in 7 record su 7 (per il difetto da 0,36 mm, che non mostra la BPFO, per il motivo sbagliato: L12) e stima bene il difetto piccolo (130: 0,42 contro 0,33), ma sottostima molto i due difetti grandi (197: 0,07 contro 0,67; 234: 0,44 contro 1): classe giusta 5 su 7 |
 
 ### Perché succede
 Si chiama **cambio di dominio** (*domain shift*): i dati di allenamento (il "dominio sorgente", il simulato) e quelli d'uso (il "dominio destinazione", la macchina vera) hanno distribuzioni diverse. Ogni modello di ML funziona bene solo su dati simili a quelli su cui è stato allenato.
 
-La verifica è stata eseguita il 10/11/2026 su 7 record CWRU, aggregando 85 finestre per record: la rete MLP allenata solo sul simulato ha accuracy 57,1 %, balanced accuracy 33,3 % e MAE di severità 0,2958. È una verifica preliminare con un solo record per condizione di guasto, non una stima generale delle prestazioni; conferma però che il buon risultato simulato non si trasferisce automaticamente. Il CWRU 197 non mostra BPFO con la catena corrente e resta incluso come caso difficile.
+La verifica è stata eseguita il 10/11/2026 su 7 record CWRU e rifatta il 17/11/2026, dopo aver trovato che lo script calcolava le feature CWRU con una frequenza di campionamento sbagliata (20 kHz invece di 12 kHz per i guasti e 48 kHz per i sani; note tecniche Fase 4 §8). Con le feature corrette, aggregando 32 finestre da 2 s per record, la rete MLP allenata solo sul simulato ha accuracy 71,4 % (5 su 7), balanced accuracy 66,7 % e MAE di severità 0,180 (prima della correzione: 57,1 %, 33,3 % e 0,296). Sano contro guasto è giusto in tutti e 7 i record, ma per il difetto da 0,36 mm (197), che non mostra la BPFO, la risposta "guasto" viene da uno spettro diverso dal simulato e non dal difetto (L12). L'errore resta sulla **severità dei difetti grandi**, e ha una causa fisica: nel CWRU l'rms del segnale vale 6,5 / 1,0 / 5,7 m/s² per i difetti di 0,007" / 0,014" / 0,021", cioè **non cresce** con la larghezza del difetto, mentre nel modello cresce (5,5 / 16 / 20 m/s² a 1800 rpm), perché l'ampiezza del colpo è proporzionale alla severità (D31). Il modello quindi lega la severità soprattutto all'ampiezza della vibrazione, e sul banco reale questo legame non c'è. È una verifica preliminare con un solo record per condizione di guasto, non una stima generale delle prestazioni. Il CWRU 197 non mostra BPFO con la catena corrente e resta incluso come caso difficile.
 
 ### Cosa si potrebbe fare
 Ci sono diversi modi per avvicinare i due domini. Sono descritti nell'upgrade **U14** (`upgrade_futuri/U14_classificatore_trasferibile.md`): feature normalizzate rispetto al sano della stessa macchina, dati simulati con parametri variati a caso, adattamento di dominio, riallenamento con pochi dati veri. La verifica naturale è il CWRU: ha lo stesso cuscinetto e difetti di 0,18 / 0,36 / 0,53 mm, cioè proprio s = 0,33 / 0,67 / 1 della nostra scala.
@@ -180,14 +180,14 @@ Per stimare la severità l'rms da solo **non basta**: servono anche le feature c
 
 ## L8. I limiti dei risultati del ML
 
-1. **Le prestazioni sul simulato non predicono quelle sul reale.** Sul simulato la ridge ha RMSE 0,027 e MLP/RF hanno buone metriche; sul CWRU zero-shot la MLP ha balanced accuracy 0,333 (L2).
+1. **Le prestazioni sul simulato non predicono quelle sul reale.** Sul simulato la ridge ha RMSE 0,027 e MLP/RF hanno buone metriche; sul CWRU zero-shot la MLP riconosce tutti i guasti ma sottostima i due difetti grandi, con balanced accuracy 0,667 (L2, valori rifatti il 17/11/2026).
 2. **La fascia δ è ricavata dalla validazione.** È calcolata sugli stessi dati su cui si misura, quindi il risultato della validazione è un po' ottimista. I gruppi di test, mai usati per scegliere δ, danno però lo stesso esito. *(note tecniche Fase 4 §3.7)*
-3. **CWRU ancora troppo piccolo per generalizzare.** Sono 7 record, con un solo record per condizione di guasto; le finestre all'interno di un record non sono prove indipendenti.
+3. **CWRU ancora troppo piccolo per generalizzare.** Sono 7 record, con un solo record per condizione di guasto; le finestre all'interno di un record non sono prove indipendenti. Il 17/11/2026 sono stati scaricati altri 21 record CWRU dello stesso difetto (1–3 hp a 12 kHz, 0–3 hp a 48 kHz) da tenere come test cieco (`dati/cwru_esteso/`, decisione aperta A09).
 4. **Il confronto sul simulato non elegge un modello universalmente migliore.** MLP ha RMSE medio 0,0317 contro 0,0272 della ridge; RF ha RMSE 0,0670 ma accuracy media 100 % nella validazione. Le metriche dipendono dall'obiettivo e dal dominio.
 
 ---
 
-## L9. Il RUL è stato rimosso dagli obiettivi (D58)
+## L9. Il RUL è stato rimosso dagli obiettivi (D59)
 
 Il RUL era nell'obiettivo iniziale D02, ma è stato rimosso il 10/11/2026. Non si svilupperanno sequenze di degrado né una LSTM per predire il tempo residuo: nelle condizioni del progetto non ci sono dati reali run-to-failure adeguati e verificabili.
 
@@ -246,17 +246,51 @@ Decisione A08 chiusa con **D57** (03/11/2026): opzioni (a) + (b). Gruppi `test_c
 
 ---
 
+## L12. Sul cuscinetto vero la severità non si stima (oltre il difetto più piccolo)
+
+*Misurato il 17/11/2026 sui record CWRU a 0 hp (note tecniche Fase 4 §8–§9, D59, D60).*
+
+### Cosa abbiamo misurato
+La rete MLP allenata solo sul modello, applicata ai record CWRU a 0 hp (un sano e tre difetti, ognuno registrato due volte: a 12 e a 48 kHz):
+- **riconosce il guasto** quando la BPFO c'è: i difetti da 0,18 mm e 0,53 mm sono sempre guasti, il sano è sano;
+- **stima bene solo il difetto piccolo**: 0,18 mm (s = 0,33) stimato 0,42 e 0,55;
+- **sottostima il difetto grande**: 0,53 mm (s = 1) stimato 0,44 e 0,66, cioè "lieve";
+- sul difetto da 0,36 mm dà risposte che non dipendono dal difetto (0,07 e 0,69).
+
+### Perché: tre cause diverse
+1. **Nel modello più difetto vuol dire più vibrazione; sul banco vero no.** Nel modello la forza del colpo è proporzionale alla larghezza del difetto (D31): passando da 0,18 a 0,53 mm l'rms cresce da 5,5 a 20 m/s². Nel CWRU il difetto da 0,53 mm vibra **meno** di quello da 0,18 mm (rms 5,7 contro 6,5 a 12 kHz). La rete ha imparato un legame che sul banco reale non c'è. È una semplificazione del **modello del colpo**: nella realtà la forza dipende da come la sfera entra ed esce dal difetto (profondità, bordi, forma), non solo dalla larghezza.
+2. **Lo stesso difetto, misurato due volte, dà segnali diversi.** Il difetto da 0,18 mm ha rms 6,5 in una registrazione e 12,2 nell'altra; quello da 0,53 mm ha il 36 % dell'energia fra 2 e 3 kHz in una e il 68 % nell'altra. Due registrazioni dello stesso difetto differiscono fra loro quanto due difetti diversi. Con dati così, **nessun modello** potrebbe stimare la severità con precisione: è un limite dei dati reali di riferimento, non solo del nostro modello. Il sito CWRU non dice se le due serie vengono da prove separate o da catene di misura diverse.
+3. **Il difetto da 0,36 mm non si vede.** In nessuna delle due registrazioni ci sono i colpi alla BPFO (già visto per il 197 in L10; il 201 a 48 kHz conferma). Per quei record la rete risponde "guasto" solo perché lo spettro è diverso da tutto ciò che ha visto in allenamento, non perché riconosce il difetto. La rete **non ha un'uscita "non so"**: su dati che non somigliano all'allenamento risponde comunque.
+
+### Cosa abbiamo provato: togliere l'ampiezza (D60)
+Se il problema è "più vibrazione = difetto più largo", si può allenare la rete senza le feature di ampiezza, costringendola a usare la forma del segnale. **Non funziona**: sul simulato l'errore triplica, sul CWRU la severità non migliora e il sano viene classificato lieve. La forma dello spettro, sul banco reale, cambia da una registrazione all'altra (causa 2), quindi si trasferisce **peggio** dell'ampiezza alla BPFO, che invece è coerente fra le due registrazioni (2,7 e 4,0 m/s² per 0,18 mm; 3,1 e 3,2 per 0,53 mm).
+
+### Che conseguenze ha
+- Il sistema allenato sul modello serve, su una macchina vera, per **rilevare** il guasto, non per **misurarne la grandezza**.
+- Il risultato sano/guasto del CWRU va dichiarato con onestà: 5 record riconosciuti per il motivo giusto (la BPFO), 2 (il difetto da 0,36 mm) "giusti" per un motivo sbagliato.
+
+### Cosa si potrebbe fare
+- **Uscita "non so"** basata sulla distanza dai dati di allenamento (Mahalanobis), già provata con successo sui carichi diversi (L11). È economica; se si usa nel test cieco va fissata prima (A09).
+- **Rivedere il modello del colpo** (D31), con una legge fra geometria del difetto e forza che abbia una fonte: upgrade **U15**, rimandato. Non si può tarare sul CWRU (tre difetti, non in ordine, e variabili fra registrazioni).
+- Verificare su un secondo dataset reale con la dimensione del difetto misurata (L2, U14).
+
+### Come dirlo all'esame
+> "La rete allenata sul modello riconosce il guasto sul cuscinetto reale quando il difetto produce colpi alla BPFO, ma non ne stima la grandezza oltre il difetto più piccolo. Le cause sono tre: nel modello la forza del colpo cresce con la larghezza del difetto, mentre sul banco reale no; due registrazioni dello stesso difetto reale differiscono tanto quanto difetti diversi; il difetto intermedio del CWRU non produce colpi visibili. Abbiamo verificato che togliere le feature di ampiezza peggiora il risultato, perché sul reale la forma dello spettro è ancora meno stabile dell'ampiezza alla BPFO."
+
+---
+
 ## Riepilogo: limite → upgrade
 
 | Limite | Upgrade che lo affronterebbe | Stato |
 |---|---|---|
 | L1 modello più pulito | U02, U03 (+ risposta più smorzata) | rimandati |
-| L2 classificatore non trasferibile | **U14** | baseline zero-shot verificata (10/11/2026), trasferimento non dimostrato; adattamento da valutare su dati reali indipendenti |
+| L2 classificatore non trasferibile | **U14** | baseline zero-shot verificata (10/11/2026, rifatta il 17/11 con le feature corrette): sano/guasto 7/7 (5 per il motivo giusto, L12), severità dei difetti grandi sottostimata; variante senza ampiezza provata e scartata (D60); adattamento da valutare sul test cieco CWRU 1–3 hp (A09) |
 | L3 rumore bianco | U02 | rimandato, Fase 5 |
 | L4 niente modulazione a 1× | U03 | rimandato, Fase 5 |
 | L5 albero rigido | U01 | rimandato |
 | L5 velocità esatta | U09 | rimandato |
 | L7 dipendenza dalla velocità | U05 | rimandato, priorità alta |
 | L7 un solo livello di rumore | U06 | rimandato, Fase 5 |
-| L9 RUL | **D58** | rimosso dagli obiettivi; nessuna LSTM/RUL in Fase 4 |
+| L9 RUL | **D59** | rimosso dagli obiettivi; nessuna LSTM/RUL in Fase 4 |
 | L11 un solo carico, il minimo | gruppi `test_carico_740N` / `_1480N` | verificato (D57): il riconoscimento regge, la severità no; il "non so" funziona |
+| L12 severità sul reale | U15 (modello del colpo), "non so" (L11), secondo dataset reale (U14) | misurato il 17/11/2026 (D60); U15 rimandato |
