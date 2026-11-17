@@ -1,6 +1,6 @@
 # Piano finale del progetto — cosa avremo e come chiuderlo
 
-*Scritto il 13/10/2026 dopo la discussione con l'utente su "qual è il finale del progetto". È un piano, non una decisione: le scelte aperte sono in fondo (§6) e vanno prese con il collega.*
+*Piano iniziale del 13/10/2026, aggiornato il 10/11/2026 dopo la decisione D58. Il RUL/LSTM è stato rimosso; la Fase 4 ora confronta i modelli sul simulato e verifica il trasferimento zero-shot della rete al CWRU. La verifica attuale non ha dimostrato il trasferimento (vedi note tecniche Fase 4 §5).*
 
 ---
 
@@ -10,8 +10,8 @@
 |---|---|---|---|
 | 1 | **Modello fisico** Simscape del sistema (albero, cuscinetti, supporti), sano e con difetto sull'anello esterno, costruito da script e con ogni numero giustificato: il "banco prova virtuale" | utente | fatto (Fasi 1–2) |
 | 2 | **Generatore di dati**: prove a velocità e severità a piacere, con rumore (oggi 180 prove) | utente | fatto (Fase 2) |
-| 3 | **Catena di diagnosi**: segnale → feature → classificatore sano/lieve/grave → stima della vita residua (RUL, LSTM) | feature: fatto (Fase 3); ML: collega (Fase 4) | in corso |
-| 4 | **Risultati misurati**: accuratezza anche a velocità mai viste e con più rumore, e dove sbaglia | entrambi | Fasi 4–5 |
+| 3 | **Catena di diagnosi e trasferimento**: segnale → feature → regressione della severità/classificazione → verifica rete simulato/reale | feature: fatto (Fase 3); ML e test CWRU preliminare: eseguiti (Fase 4) | in corso; zero-shot CWRU negativo |
+| 4 | **Risultati misurati**: metriche su velocità/severità mai viste e sul CWRU, con limiti espliciti | entrambi | Fasi 4–5 |
 | 5 | **Documentazione d'esame**: report, registro decisioni, spiegazioni da zero, figure | entrambi | aggiornata fase per fase |
 
 In una frase: il progetto è una **dimostrazione di metodo**. Un modello fisico permette di generare dati di guasto senza rompere cuscinetti veri, e da quei dati un algoritmo impara a riconoscere il guasto.
@@ -58,13 +58,13 @@ Tutto è costruito da script e i parametri stanno nei file `params_*.m`, quindi 
 
 È un lavoro, non un pulsante: si consegna come file `.md` "Come adattare il progetto al tuo cuscinetto", con l'elenco dei parametri da cambiare e l'ordine degli script.
 
-### C. Il nostro classificatore applicato al segnale di chiunque — **da evitare**
+### C. La rete simulata applicata a una macchina reale — **non trasferibile senza verifica**
 
-Darebbe risposte inaffidabili, per il motivo dello strato 3. Va detto esplicitamente nel report.
+Il baseline MLP è stato applicato zero-shot al CWRU: 4 record corretti su 7, balanced accuracy 33,3 %. Non va presentato come un classificatore trasferibile. Il metodo di analisi si applica al reale, ma il modello allenato sul simulato richiede ulteriore studio e un test reale indipendente.
 
 ## 4. Il messaggio per l'esame
 
-> Il metodo e la catena di analisi sono generali; il classificatore va riaddestrato per ogni macchina, e il modello fisico serve proprio a generare i dati per farlo.
+> Il modello fisico genera dati utili per lo sviluppo ML, ma una buona prestazione sul simulato non garantisce il trasferimento: la baseline MLP sul CWRU ha balanced accuracy 33,3 %. Servono dati reali indipendenti per verificare l'adattamento.
 
 È una conclusione forte e onesta, e risponde in anticipo alla domanda "ma funziona sul mio cuscinetto?".
 
@@ -76,7 +76,7 @@ Darebbe risposte inaffidabili, per il motivo dello strato 3. Va detto esplicitam
 
 1. **Feature meno dipendenti dalla velocità**: è il punto debole misurato; gli errori stanno tutti alla velocità mai vista. *Priorità alta.*
 2. **Robustezza al rumore**: feature ricalcolate con rumore ×2, ×4, ×8, senza nuove simulazioni. *Priorità alta, costo minimo.*
-3. **Feature su finestre corte**: preparazione delle sequenze per l'LSTM del RUL.
+3. **Feature reali CWRU a finestre di 2 s**: estrazione completata; aggregazione per record usata nella prima verifica zero-shot.
 4. **Selezione delle feature** (mRMR, ReliefF o Diagnostic Feature Designer): da 19 a poche.
 5. Velocità nota con incertezza dell'1–2 %: frequenza esatta contro picco in finestra (metodo del collega). *Fase 5.*
 6. Banda adattiva con il kurtogramma (U04). *Fase 5.*
@@ -90,9 +90,9 @@ Darebbe risposte inaffidabili, per il motivo dello strato 3. Va detto esplicitam
 3. Banco di prova unico: accuratezza per velocità, matrice di confusione, errore sulla severità, con 10 inizializzazioni.
 4. Modello di riferimento da battere: bagged trees, 95,6 % a 3000 rpm (note tecniche Fase 3 §10).
 5. Lettura in MATLAB e in Python.
-6. Formato delle sequenze per il RUL (la legge di crescita del difetto si sceglie in Fase 4, con fonte).
+6. Registro dei record reali e dei relativi gruppi di adattamento/test, senza leakage fra record.
 
-Non si scelgono per il collega modelli, iperparametri e architettura dell'LSTM: sono la sua parte d'esame.
+Il RUL e l'LSTM per RUL non fanno piu' parte del progetto (D58). Per l'adattamento di dominio non si deve usare il CWRU gia' esaminato come test cieco: serve un nuovo dataset reale indipendente.
 
 ## 6. Scelte aperte (da decidere con il collega)
 
@@ -101,14 +101,14 @@ Non si scelgono per il collega modelli, iperparametri e architettura dell'LSTM: 
 | 1 | Forma della dashboard (versione A) | **App MATLAB** (App Designer) / **pagina web** | MATLAB: naturale per l'esame e riusa il codice così com'è, ma serve MATLAB per usarla (per distribuirla senza MATLAB servirebbe MATLAB Compiler, licenza da verificare). Web: la apre chiunque, ma l'analisi va riscritta in JavaScript e la parte di ML è difficile da includere |
 | 2 | Quando farla | dopo la Fase 4 / in Fase 5 | Dopo la Fase 4 potrebbe mostrare anche il classificatore *del nostro sistema*, dichiarato come tale |
 | 3 | Guida della versione B | sì / no | Costo basso: è soprattutto documentazione |
-| 4 | Ampliamento della Fase 3 (§5.1) | quali punti | Proposta: 1 e 2 subito, 3 se il collega vuole iniziare presto con l'LSTM |
+| 4 | Ampliamento della Fase 3 (§5.1) | quali punti | Proposta: 1 e 2 subito; il punto 3 è stato sostituito dalla verifica CWRU zero-shot |
 | 5 | Ambiente ML (§5.2) | linguaggio (MATLAB / Python / entrambi); quali punti; prima o dopo il §5.1 punto 1 | Se il §5.1 punto 1 si fa prima, la tabella consegnata è già quella migliorata |
 
 ## 7. Ordine proposto per chiudere
 
 1. Chiudere la Fase 3 (revisione dell'utente, consegna al collega, eventuale ampliamento del §5.1).
 2. Preparare l'ambiente ML (§5.2) e passarlo al collega.
-3. Fase 4: classificazione e RUL (collega), scelta della legge di crescita del difetto (con fonte).
+3. Fase 4: confronto ridge/Random Forest/MLP e verifica sim-to-real; baseline zero-shot già eseguita, trasferimento non dimostrato. Per l'adattamento serve un test reale nuovo e indipendente.
 4. Fase 5: robustezza (rumore, U02–U04, velocità incerta, CWRU).
 5. Prodotto finale: dashboard (versione A) e guida per adattare il progetto (versione B).
 6. Report finale con il messaggio del §4 e la presentazione.

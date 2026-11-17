@@ -1,6 +1,6 @@
-# Proposta: al posto del RUL, "dal modello al cuscinetto vero"
+# Obiettivo approvato: dal modello simulato al cuscinetto reale
 
-*Proposta di Claude del 03/11/2026, dopo che l'utente ha scartato il RUL fatto con due parti separate (diagnosi sul simulato, RUL su dati reali di un altro banco). Decisione aperta **A07** nel registro. Da discutere con il collega e, se il RUL era richiesto, con il professore.*
+*A07 approvata dall'utente il 10/11/2026 e formalizzata con D58: il RUL viene rimosso dagli obiettivi e la Fase 4 include la verifica di una rete allenata sul simulato e applicata a dati reali. Resta da condividere con collega e professore l'eventuale requisito accademico sul RUL.*
 
 ---
 
@@ -33,7 +33,7 @@ Per il RUL mancavano dati, per questo obiettivo invece ci sono, e corrispondono 
 
 | Dataset reale | Difetti sull'anello esterno | Nella nostra scala (s = mm / 0,533) | Velocità | Stato |
 |---|---|---|---|---|
-| **CWRU** (SKF 6205, quello di riferimento del progetto) | 0,18 / 0,36 / 0,53 mm a ore 6, 4 carichi (0–3 hp) | **s = 0,33 / 0,67 / 1** | ~1730–1797 rpm | 3 file già scaricati (0 hp); quelli a 1–3 hp si scaricano con `websave` |
+| **CWRU** (SKF 6205, quello di riferimento del progetto) | 0,18 / 0,36 / 0,53 mm a ore 6, 4 carichi (0–3 hp) | **s = 0,33 / 0,67 / 1** | ~1730–1797 rpm | record 97–100 sani e 130/197/234 guasti disponibili localmente; il 197 non mostra BPFO con la catena corrente |
 | **UNSW** (Nachi 6205, stessa geometria) | difetti iniziali misurati: Ø 0,5 e 1,0 mm (prime registrazioni di ogni prova) | s ≈ 0,94 e 1,88 | 360–1200 rpm | pubblico, 9,7 GB |
 | **SDUST** (6205) | 0,2 / 0,4 / 0,6 mm (secondo un elenco curato; significato della misura da verificare) | s ≈ 0,38 / 0,75 / 1,13 | 1000–3000 rpm | pubblico, da verificare |
 | **HUST** (6205) | 0,2 mm | s ≈ 0,38 | — (3 carichi) | pubblico |
@@ -46,11 +46,13 @@ Per il RUL mancavano dati, per questo obiettivo invece ci sono, e corrispondono 
 | 1 | **Misura di partenza**: la ridge di oggi, allenata solo sul simulato, applicata ai file CWRU dell'anello esterno. Errore sulla severità e classe per difetto e carico | noi | basso: si calcolano le feature su 12–15 file |
 | 2 | **Feature normalizzate sulla macchina sana**: ogni feature divisa per il valore della stessa macchina sana (CWRU 97–100 sono i sani dello stesso banco). Si rifà il passo 1 | noi | basso, senza nuove simulazioni (U14, strada 1) |
 | 3 | **Simulato "meno pulito" e più vario** (*domain randomization*): si rigenera una parte del dataset variando, entro intervalli con fonte, rigidezza e massa dei supporti (quindi le risonanze), lo smorzamento, il fondo reale al posto del bianco (U02) e la modulazione a 1× (U03). Il modello impara a riconoscere il guasto **qualunque sia la struttura** | noi (MATLAB) | medio: qualche ora di simulazioni in parallelo |
-| 4 | **Rete neurale con adattamento di dominio** (per esempio una rete "avversaria" che impara feature uguali per simulato e reale, usando i segnali reali **senza** etichetta). Prende il posto dell'LSTM come parte di deep learning del collega | collega | medio |
+| 4 | **Baseline zero-shot della rete** allenata solo sul simulato e applicata al CWRU senza riaddestramento. L'adattamento di dominio viene dopo, solo come esperimento separato e senza usare etichette reali per allenare o tarare | noi + collega | medio |
 | 5 | **"Non so"**: il sistema segnala quando un segnale è troppo diverso da quelli di allenamento, invece di dare una risposta sbagliata con sicurezza. È l'estensione naturale della fascia `lieve/grave` (D55) | noi + collega | basso–medio |
 | 6 | **Verifica finale su dati mai usati**: si tiene da parte un dataset (per esempio SDUST o UNSW) e lo si usa una sola volta alla fine, come per `test_velocita` | entrambi | basso |
 
 **Regola anti-imbroglio**: i dati reali con etichetta servono **solo per misurare**, mai per allenare o scegliere i parametri. Altrimenti il risultato smette di essere "il modello fisico basta" (rischio già scritto in U14).
+
+**Limite del test locale**: i record CWRU disponibili sono poche registrazioni, non cuscinetti indipendenti replicati. Le finestre dello stesso file sono correlate e vanno aggregate a livello di record. Il 197 va incluso e segnalato come caso difficile, non usato per decidere a posteriori quali prove mostrare. Il risultato è una verifica preliminare sul CWRU, non una prova di trasferibilità generale; per una valutazione più forte occorre un secondo dataset reale mai visto.
 
 ## 5. Cosa verrebbe fuori
 
@@ -61,9 +63,9 @@ Per il RUL mancavano dati, per questo obiettivo invece ci sono, e corrispondono 
 
 ## 6. Cosa cambia nel progetto
 
-- **Il RUL esce dagli obiettivi** (D02 lo prevedeva come estensione): va deciso e motivato con il §1. Se il professore lo considera obbligatorio, si può tenere una versione minima dichiarata come esercizio di metodo.
+- **Il RUL esce dagli obiettivi** (D58 supera l'obiettivo RUL originario di D02): non si sviluppano sequenze di degrado né LSTM per RUL.
 - **Niente di quanto fatto si butta**: modello, dataset, feature, ridge e fascia restano la base. Si aggiungono una parte di verifica sul reale e, se serve, una parte del dataset più varia.
-- **La parte di deep learning del collega** diventa la rete con adattamento di dominio (passo 4) al posto dell'LSTM.
+- **La parte di deep learning** diventa la rete per stima/classificazione, allenata sul simulato e valutata in zero-shot sul reale; l'adattamento di dominio non si presume efficace e si affronta solo dopo il baseline.
 - **Upgrade che diventano parte del progetto**: U14 (trasferibilità), in parte U02, U03, U10 (CWRU esteso).
 
 ## 7. Altre due idee, più piccole, che si possono aggiungere

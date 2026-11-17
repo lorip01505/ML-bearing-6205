@@ -1,7 +1,7 @@
 # Diagnostica predittiva di un cuscinetto a rotolamento mediante modello Simscape e Machine Learning
 
 *Report di progetto — AI/controlli in meccatronica*
-*Ultimo aggiornamento: 03/11/2026 — stato: Fase 4 in corso (ML in Python, D49; primo modello di riferimento verificato, D52–D55; verifica a carichi diversi, D57)*
+*Ultimo aggiornamento: 10/11/2026 — stato: Fase 4 in corso (confronto ridge/Random Forest/MLP e verifica zero-shot CWRU eseguiti; trasferimento sim-to-real non dimostrato, D58)*
 
 > Documento di consegna, da mantenere "pulito". Tutte le scelte tecniche, con alternative e motivazioni, sono in `registro_decisioni.md`; lo storico delle modifiche è in `diario_modifiche.md`; i dettagli tecnici, i calcoli e i problemi incontrati sono in `note_tecniche/`; i miglioramenti valutati e rimandati sono in `upgrade_futuri/`.
 
@@ -9,10 +9,12 @@
 
 ## 1. Obiettivo del progetto
 
-Il progetto riguarda la diagnostica predittiva di un cuscinetto a rotolamento. Un modello fisico in Simscape Multibody simula un sistema rotante in cui viene introdotto un guasto progressivo. Una pipeline estrae feature dal segnale di vibrazione e dei modelli di Machine Learning:
+Il progetto riguarda la diagnostica predittiva di un cuscinetto a rotolamento. Un modello fisico in Simscape Multibody simula un sistema rotante con un guasto a severità controllata. Una pipeline estrae feature dal segnale di vibrazione e i modelli di Machine Learning:
 
-- **(a)** classificano lo stato di salute del sistema (sano / guasto lieve / guasto grave);
-- **(b)** stimano la vita utile residua (*Remaining Useful Life*, RUL).
+- stimano la severità e classificano lo stato di salute (sano / guasto lieve / guasto grave);
+- verificano se una rete allenata solo sui dati simulati trasferisce a cuscinetti reali CWRU (A07/D58).
+
+Il RUL, previsto nell'obiettivo iniziale, è stato rimosso con D58 perché non verificabile con i dati disponibili.
 
 Il progetto unisce le competenze dei due membri del gruppo: la modellazione fisica e il controllo (meccanica) da una parte, la pipeline ML e il training (AI/robotica) dall'altra.
 
@@ -36,7 +38,7 @@ Le principali scelte sono riassunte qui; l'elenco completo (con ID, alternative 
 | Modello del guasto | Coppia di forze impulsive a semi-sinusoide alla frequenza BPFO; ampiezza e durata legate alla larghezza del difetto | Ogni valore viene da una formula, da una fonte o da una misura sui dati CWRU; la severità in mm permette il confronto diretto con il CWRU |
 | Rumore di misura | Bianco gaussiano, σ = 0,652 m/s² | Rappresenta le sorgenti di vibrazione non modellate con l'intensità misurata su un banco reale con cuscinetto sano (CWRU) |
 | Classi | sano (s = 0), lieve (s ≤ 0,5), grave (s > 0,5) | La classe lieve comprende il difetto CWRU più piccolo (0,18 mm) |
-| Obiettivo ML | Stima della severità del difetto (regressione) e classificazione sano / lieve / grave; RUL (LSTM) come estensione | La severità dà più informazione delle tre classi ed è il ponte verso il RUL (D46) |
+| Obiettivo ML | Stima della severità del difetto e classificazione sano / lieve / grave; verifica sim-to-real di una rete allenata sul simulato e valutata su CWRU (D58) | La severità conserva informazione continua; il test sul reale misura il limite di trasferibilità del modello fisico. Il RUL/LSTM è stato rimosso dagli obiettivi (D58) |
 | Tempistiche | 6 settimane, con margine fino a 8 | — |
 | Toolbox | Simscape (+ Multibody, Driveline), Signal Processing, Statistics and ML, Deep Learning, Predictive Maintenance | Tutti disponibili con la licenza universitaria (MATLAB R2025b) |
 
@@ -272,18 +274,20 @@ Sani e guasti sono separati da più di un ordine di grandezza. Lieve e grave son
 | 1 | Modello Simscape sano e baseline | ✔ modello completo e verificato (carico, rigidezza di Hertz, albero rigido, supporti con massa); baseline a 1500–3000 rpm; formato dei dati definito |
 | 2 | Guasto (impulsi a BPFO) e generazione del dataset | ✔ completata: modello del guasto verificato (prova pilota, confronto con il CWRU); dataset generato (280 prove di allenamento più 200 di verifica, D50–D51); decisione A02 chiusa con D39 |
 | 3 | Estrazione delle feature nel tempo e in frequenza | ✔ completata: 19 feature costruite e verificate (D40–D45), tabelle per il ML esportate per i tre gruppi |
-| 4 | Modelli ML: stima della severità, classificazione + LSTM per il RUL | in corso (in Python, D49): modello lineare di riferimento (ridge) verificato; sbilanciamento corretto con D52–D53; uscite severità + classe con fascia lieve/grave (D54–D55) |
+| 4 | Modelli ML e verifica sim-to-real: severità, classificazione e rete allenata sul simulato/applicata al CWRU | in corso (in Python, D49/D58): ridge di riferimento, confronto Random Forest/MLP e baseline zero-shot CWRU eseguiti; il trasferimento della rete non è dimostrato |
 | 5 | Validazione su condizioni non viste e report finale | da iniziare |
 
 **Primo modello di riferimento della Fase 4.** Una regressione ridge (α = 1, feature standardizzate) stima la severità dalle 19 feature, senza usare la velocità come ingresso; un classificatore ridge assegna la classe. Nell'addestramento i sani sono ridotti a 5 per velocità, come ogni livello di guasto (D52), e il classificatore pesa le classi in modo che contino allo stesso modo (D53). Validato escludendo a turno una velocità dall'addestramento, il modello stima la severità con un errore (radice dell'errore quadratico medio, RMSE) di 0,015–0,025 alle velocità interne (1800, 2000 rpm) e all'estremo inferiore (1500 rpm), e di 0,045 all'estremo superiore (3000 rpm); media 0,027. La classe è corretta in 270 prove su 280. Sui gruppi di verifica, mai usati in addestramento, l'errore vale 0,033 sulle velocità nuove (accuratezza 96,3 %) e 0,014 sulle severità nuove (accuratezza 100 %). Le stime delle severità mai viste (0,27 e 0,79) cadono in media a 0,262 e 0,783, quindi il modello interpola fra i livelli invece di riconoscere solo quelli di addestramento. Tutti gli errori di classificazione sono difetti gravi appena sopra la soglia (s = 0,6 e 0,67) attribuiti alla classe lieve, alle velocità estreme (3000 e 4000 rpm). Il sistema fornisce per ogni prova sia la severità stimata sia la classe del classificatore (D54): ricavare la classe dalla severità dà la stessa accuratezza, ma richiederebbe una soglia fra sano e guasto lieve priva di fonte. Vicino alla soglia lieve/grave la classe è incerta, perché la soglia è una convenzione e la stima ha un errore di qualche centesimo. Per questo, quando la severità stimata cade nella fascia 0,5 ± δ oppure le due uscite non concordano, la classe in uscita è "lieve/grave" (D55). La semiampiezza δ = 0,064 è il 95° percentile dell'errore misurato nella validazione. Con questa regola il 10 % circa delle prove risulta al limite (27 su 280 in validazione, 16 su 160 sulle velocità nuove, nessuna sulle severità nuove), e fra le prove con una classe netta non c'è alcun errore. Risultati replicati in modo indipendente in MATLAB (`script/verifica_notebook_ridge.m`).
 
 **Verifica a carichi mai visti (D57).** Due gruppi di verifica aggiuntivi sono stati simulati con il carico radiale a 0,05·C (740 N) e 0,1·C (1480 N), i limiti delle classi di carico leggera e normale del catalogo SKF, al posto di 150 N: 640 prove con tutti i livelli alle quattro velocità di allenamento. Il carico cambia sia la forza dei colpi (proporzionale al carico) sia la rigidezza dei contatti, e quindi le frequenze proprie (da 2060/3255 a 2480/3959 Hz a 1480 N). Il riconoscimento del guasto resta perfetto: nessun sano classificato male, e un rapporto fra guasto più debole e sano più alto di 20 volte. La stima della severità invece non regge: è sovrastimata quasi in proporzione al carico (RMSE 1,03 a 740 N e 2,05 a 1480 N; s = 1 stimato 2,7 e 4,3). La vibrazione non distingue un difetto più largo da un carico più alto, e il modello, che ha visto un solo carico, attribuisce tutto alla severità. Togliere le feature di ampiezza assoluta non risolve, perché anche le feature di forma dipendono dalle frequenze proprie. Una misura di distanza dai dati di allenamento (distanza di Mahalanobis, con soglia ricavata dalla sola validazione) segnala come "non affidabile" circa l'80 % delle prove a carico diverso e nessuna prova di `test_velocita` e `test_severita`; fra le prove non segnalate non resta alcun errore di classe. Il modello di severità vale quindi per il carico su cui è allenato; in un'applicazione il carico va conosciuto o incluso nell'addestramento (note tecniche Fase 4 §4, `script/valuta_test_carico.m`).
 
+**Confronto Random Forest/MLP e verifica zero-shot CWRU (D58).** Sul simulato la MLP ottiene RMSE medio 0,0317 (10 seed, rispetto a 0,0272 della ridge) e accuracy media 98,39 %; la Random Forest ottiene RMSE 0,0670 e accuracy media 100 %. Sui test simulati finali entrambe mantengono accuracy ≥99 %, ma questo non predice la trasferibilità. La MLP allenata solo sul simulato, applicata senza adattamento ai 7 record CWRU disponibili (85 finestre aggregate per record), classifica correttamente solo i 4 sani: accuracy 57,14 %, balanced accuracy 33,33 %, MAE della severità 0,2958 (0,1576 mm). Anche i record 130 e 234 con difetto sono classificati male; il 197 resta un caso difficile già noto perché la catena non rileva BPFO. Il risultato zero-shot è negativo: l'accuratezza sui dati simulati non dimostra il trasferimento al reale. I record CWRU sono pochi e il test è esplorativo; dopo averli esaminati non vanno riutilizzati come test indipendente per tarare un adattamento. Prima di concludere serve un gruppo reale separato, per esempio altri carichi CWRU o un dataset indipendente (note tecniche Fase 4 §5).
+
 ## 9. Prossimi passi
 
-1. Fase 4: confronto della ridge con modelli non lineari (SVM, alberi, reti) con lo stesso protocollo (validazione per velocità non vista e verifica finale sui gruppi di test).
-2. Fase 4: legge di crescita del difetto per costruire le sequenze del RUL.
-3. Fase 5: prove di robustezza, fra cui il set con modulazione a 1× (U03) e la banda dell'inviluppo adattiva (U04).
+1. A07/D58: verificare normalizzazione e/o domain adaptation solo dopo aver raccolto dati reali non etichettati per l'adattamento e un test reale indipendente; non tarare e valutare sugli stessi record CWRU.
+2. Fase 5: prove di robustezza, fra cui il set con modulazione a 1× (U03) e la banda dell'inviluppo adattiva (U04).
+3. Confermare con il professore che il RUL non sia un requisito obbligatorio; D58 lo ha rimosso dagli obiettivi tecnici del progetto.
 
 ---
 

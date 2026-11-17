@@ -140,8 +140,11 @@ I coefficienti della ridge sulle feature standardizzate non sono un'importanza: 
 1. ~~Classe ricavata dalla severità (D46)~~ → **decisa (D54)**: classe dal classificatore, uscite severità + classe; tabella delle uscite nel notebook (§3.7).
 2. ~~Ciclo sulle 4 velocità nel notebook~~ → fatto il 27/10 (§3.7), con RMSE stampato.
 3. ~~Rieseguire il notebook~~ → eseguito sul PC il 27/10 (§3.7); su Colab va solo rieseguito per avere i grafici nel proprio ambiente.
-4. Altri modelli (SVM, alberi, rete) con lo stesso protocollo; riferimento da battere: questa ridge. Per i modelli casuali, 10 seed. Per ogni modello va ricalcolata la fascia (δ dipende dagli errori del modello) e ricontrollato che fuori dalla fascia non restino errori.
-5. RUL: legge di crescita del difetto con fonte, sequenze (`script/costruisci_sequenze.m`, arrivato con il commit d2add71, non ancora rivisto).
+4. Confronto Random Forest e rete MLP con lo stesso protocollo leave-one-speed-out; misurare la variabilità su 10 seed e ricalcolare la fascia lieve/grave per il modello scelto.
+5. Verifica zero-shot della rete MLP sui record CWRU, con risultati aggregati per record; nessun dato reale etichettato per fit o scelta degli iperparametri.
+6. Eventuale adattamento di dominio solo dopo la baseline zero-shot e con un protocollo reale separato.
+
+Il RUL, la legge di crescita, le sequenze e l'LSTM sono stati rimossi dagli obiettivi della Fase 4 con D58; `script/costruisci_sequenze.m` resta codice storico e non viene usato.
 
 ### 3.7 Fascia lieve/grave (D55) e notebook ricostruito (27/10/2026)
 
@@ -221,3 +224,48 @@ Distanza di ogni prova dalla distribuzione delle feature di allenamento (feature
 2. **Il "non so" basato sulla distanza** è semplice, ricavato senza guardare i test, ed efficace: candidato naturale per il passo 5 della proposta sim-to-real (A07).
 3. **Prossimi passi possibili** (da decidere): allenare su più carichi, per esempio una parte dei carichi nuovi, oppure carichi intermedi da simulare tenendo da parte quelli di verifica; dare il carico come ingresso; ripetere la prova "non so" sui dati CWRU.
 4. **Avvertenza**: 4.2 e 4.3 sono prove esplorative con la ridge di riferimento; vanno ripetute con i modelli definitivi.
+
+## 5. Aggiornamento A07/D58: rete simulato -> reale (10/11/2026)
+
+D58 rimuove il RUL e l'LSTM per RUL dagli obiettivi. La nuova verifica sim-to-real
+procede in due passaggi: confronto sul simulato con split leave-one-speed-out,
+poi applicazione zero-shot della rete MLP al CWRU. La Random Forest e' il
+confronto non lineare; ridge resta il riferimento. Il notebook usa 10 seed per
+Random Forest e MLP e riporta accuracy, balanced accuracy, MAE/RMSE e matrici
+di confusione. I gruppi di test simulati non vengono usati per selezionare
+iperparametri.
+
+Nuovo `script/costruisci_feature_cwru.m`: applica la stessa `estrai_feature`
+alle finestre non sovrapposte di 2 s dei file CWRU locali, convertendo
+l'accelerazione da g a m/s². Etichette di severita' fissate dalle dimensioni
+note del difetto: 130 -> 0,33; 197 -> 0,67; 234 -> 1; 97-100 sani -> 0.
+L'estrattore e' stato eseguito in MATLAB sui 7 file disponibili: produce 85
+finestre in `dati/cwru/feature_tabella_cwru.csv`. La velocita' dei record senza
+campo RPM viene impostata a 1797 rpm, come nella verifica CWRU di Fase 3.
+
+La rete viene allenata sul dataset simulato completo e non viene adattata al
+CWRU. Le sue predizioni sulle finestre vengono mediate per `record_id`, così
+le metriche hanno come unita' statistica i 7 record, non le 85 finestre.
+
+**Risultati dell'esecuzione del notebook (10/11/2026).** Nella validazione
+simulata su 10 seed la rete MLP ha RMSE medio **0,0317 ± 0,0159** e accuracy
+**98,39 % ± 2,45 %**; la ridge resta migliore sulla severita' (RMSE 0,0272).
+La Random Forest ha RMSE **0,0670 ± 0,0448** e accuracy media 100 %. Sui gruppi
+simulati finali, MLP: RMSE 0,0309 e accuracy 99,38 % su `test_velocita`; RMSE
+0,0220 e accuracy 100 % su `test_severita`. Random Forest: rispettivamente
+RMSE 0,0469 / accuracy 100 % e RMSE 0,0417 / accuracy 100 %.
+
+Sul CWRU zero-shot la rete predice sano per i quattro record sani e anche per
+130 e 197; predice lieve per 234. A livello dei 7 record: accuracy **4/7
+(57,14 %)**, balanced accuracy **33,33 %**, MAE di severita' **0,2958**
+(**0,1576 mm**) e RMSE 0,4805. Il record 197 non mostra BPFO con la catena
+attuale; anche 130 e 234 sono classificati male dal modello trasferito. Il
+risultato e' una chiara evidenza che l'ottima prestazione simulata non basta a
+garantire il trasferimento. Non va "corretto" usando questi stessi record per
+tarare e poi presentato come test indipendente.
+
+Un record per condizione di guasto e sette record totali non consentono una
+conclusione generale. Il CWRU locale e' ora un set esplorativo già esaminato:
+per valutare normalizzazione o domain adaptation con una metrica finale serve
+un nuovo gruppo reale tenuto da parte (per esempio altri carichi CWRU o un
+dataset indipendente). L'adattamento non fa ancora parte dei risultati.

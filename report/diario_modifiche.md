@@ -6,6 +6,30 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 10/11/2026 — Chiusura A07: confronto non lineare e verifica rete sim-to-real (D58)
+
+**Cosa**
+- Aggiunti al notebook `ML/classification.ipynb` i confronti Random Forest e MLP: regressione severità e classificazione, leave-one-speed-out, 10 seed, metriche e matrici di confusione. La ridge resta il riferimento; i test simulati sono solo valutazione finale.
+- Approvata A07 e registrata D58: il RUL e l'LSTM per RUL escono dagli obiettivi. La nuova verifica è una rete MLP allenata solo sul simulato e applicata in zero-shot al CWRU; l'adattamento di dominio sarà considerato solo dopo aver misurato questa baseline.
+- Nuovo `script/costruisci_feature_cwru.m`: estrae le stesse feature in finestre non sovrapposte da 2 s dai record CWRU locali, conserva `record_id` e scrive `dati/cwru/feature_tabella_cwru.csv`. Notebook e note specificano di aggregare le finestre per record e includere il 197 come caso difficile.
+- Estrattore eseguito con MATLAB: 85 finestre, 7 record, tabella 85 × 26 senza valori mancanti. Notebook eseguito: su simulato MLP RMSE medio 0,0317 (ridge 0,0272), Random Forest 0,0670; sul CWRU zero-shot MLP accuracy 4/7, balanced accuracy 33,33 %, MAE severità 0,2958 (0,1576 mm). Conclusione: trasferimento non dimostrato, prestazioni simulate non generalizzano ai record reali disponibili.
+- Aggiornati piano Fase 4, proposta sim-to-real, note tecniche e obiettivo nel report.
+
+**Perché**
+Scelta dell'utente: togliere il RUL e verificare se la rete allenata sul modello fisico si trasferisce a dati reali.
+
+**File**
+- Nuovo: `script/costruisci_feature_cwru.m`.
+- Modificati: `ML/classification.ipynb`, `planning/fase0_setup_scope.md`, `planning/fase4_modello_ml.md`, `planning/piano_finale_progetto.md`, `report/proposta_sim_to_real.md`, `report/registro_decisioni.md` (D58, A07 chiusa, A06 superata), `report/note_tecniche/fase4_note_tecniche.md`, `report/report_progetto_meccatronica.md`, `report/limiti_del_modello.md`, `report/upgrade_futuri/U14_classificatore_trasferibile.md`, `report/upgrade_futuri/README.md`.
+- Generato: `dati/cwru/feature_tabella_cwru.csv`.
+
+**Aperti**
+- Valutare normalizzazione/adattamento solo con un nuovo set reale indipendente; i record CWRU già esaminati non possono fungere da test cieco dopo la taratura.
+- Il CWRU locale ha pochi record e un solo record per classe di guasto: i risultati sono preliminari; prima di rivendicare trasferibilità generale serve una verifica su un secondo dataset reale mai visto.
+- Confermare con collega/professore che il RUL non sia un requisito obbligatorio.
+
+---
+
 ## 04/11/2026 — File per il collega e promemoria sull'articolo di Zhang
 
 **Cosa**
