@@ -6,6 +6,91 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 26/11/2026 (5) — Verifica di fattibilità e recap per il 3/12
+
+**Cosa**
+- Verifica di fattibilità del modello attuale a carichi alti e velocità basse (150 N–10,5 kN, 360–1800 rpm): 26–29 s per simulazione, solutore stabile, risonanze principali a 2,5–3,3 kHz, fino a circa il 10 % dell'energia sopra 6 kHz a 10,5 kN. Nuovo `script/prova_carichi_velocita.m`, log in `dati/prova_carichi_velocita_log.txt`, risultati nell'analisi §8.
+- Fonte per il colpo a due eventi trovata nel progetto: tesi di H. Zhang (`report/documentazione/public version.pdf`, §2.2.1 e §2.4).
+- Ricerca sulle masse dei supporti: trovato solo SNL 505 (circa 1,4 kg, dato di un distributore); da completare.
+- L'utente ha deciso di non lanciare simulazioni e di riprendere giovedì 3/12. Nuovo `planning/recap_per_03-12-2026.md` con le scelte fatte e i passi A–G.
+
+**Perché**: preparare la risimulazione da capo.
+
+**File**: nuovi `script/prova_carichi_velocita.m`, `planning/recap_per_03-12-2026.md`; modificati `report/analisi_problemi_ml_chat_claude_code.md` (§4, §7, §8), `STATO_PROGETTO.md`; in `dati/` il log della prova.
+
+**Aperti**: tutto il recap.
+
+---
+
+## 26/11/2026 (4) — Analisi dei problemi del ML per una risimulazione da capo
+
+**Cosa**: nuovo `report/analisi_problemi_ml_chat_claude_code.md`. È l'analisi di questa chat (17–26/11) e del progetto: 16 problemi che toccano il ML (CC-1…CC-16), impostazioni da cambiare in una nuova simulazione, cose da tenere, decisioni non ancora registrate, domande aperte, le 5 priorità. Stesso formato del prompt dato alle altre chat, per unire le analisi.
+**Perché**: decisione dell'utente del 26/11: risimulare da capo con le impostazioni migliori, partendo dall'analisi dei problemi emersi dal ML in poi.
+**File**: nuovo `report/analisi_problemi_ml_chat_claude_code.md`; modificato `STATO_PROGETTO.md`.
+**Aperti**: registrare le decisioni dell'utente del 26/11 (togliere `non classificabile`; risimulare da capo) dopo l'unione delle analisi; tutte le domande del §5 dell'analisi.
+
+---
+
+## 26/11/2026 (3) — Fondo di misura reale al posto del rumore bianco (D63)
+
+**Cosa**
+- Fonti: Rosa et al. 2024 (arXiv:2407.14625), che riporta Smith & Randall 2015: il difetto 0,014" sull'anello esterno non è diagnosticabile e la dimensione del difetto nel CWRU non è prevedibile; HUST bearing dataset (CC BY 4.0, BMC Res. Notes 16:138) per il fondo.
+- Scaricati in `dati/fondo_reale_hust/` i tre 6205 sani HUST (N500, N502, N504). Nuovo `script/fondo_reale.m`; `script/costruisci_tabella_feature.m` con argomento `fondo` (`'bianco'` default invariato, verificato byte per byte; `'hust'`). Tabelle con il fondo reale per tutti i 5 gruppi in `dati/dataset_features_fondo_hust/`, senza nuove simulazioni.
+- Notebook §3f: rete A + controllo D61 riallenati. Simulato invariato (RMSE 0,0325). CWRU: tutti i sani riconosciuti `sano`; 0 hp: 3 giusti su 7 (errori 197, 201, 234, 238). La soglia del controllo sale a 106 (sani simulati a 3000 rpm): il controllo non protegge più sui carichi diversi.
+- Documentati: registro D63, note tecniche Fase 4 §12, limiti L3, U02 (fatto), README degli upgrade.
+
+**Perché**
+Scelta dell'utente: un risultato pulito, senza note sul limite dei sani reali, e senza usare il CWRU per costruire il dataset.
+
+**File**
+- Nuovi: `script/fondo_reale.m`; in `dati/` (non in git) `dati/fondo_reale_hust/` (3 `.mat`) e `dati/dataset_features_fondo_hust/`.
+- Modificati: `script/costruisci_tabella_feature.m`, `ML/classification.ipynb` (§3f), `report/registro_decisioni.md` (D63), `report/note_tecniche/fase4_note_tecniche.md` (§12), `report/limiti_del_modello.md`, `report/upgrade_futuri/U02_rumore_fondo_reale.md`, `report/upgrade_futuri/README.md`, `STATO_PROGETTO.md`.
+
+**Aperti**
+- Obiettivo dell'utente (al massimo 2–3 errori sui 7 record a 0 hp): con le fonti trovate sembra non raggiungibile senza aggiustamenti; da discutere.
+- Controllo `non classificabile`: tenerlo con una regola della soglia diversa, o toglierlo.
+- Citare HUST (CC BY 4.0) nel report e nel README dei dati.
+
+---
+
+## 26/11/2026 (2) — Variante D62: "non classificabile" senza le frazioni di banda
+
+**Cosa**
+- Quarta e ultima variante ammessa (D62): distanza per `non classificabile` calcolata su 15 feature, senza le 4 frazioni di banda (solo nel controllo; la rete usa ancora tutte le 19). Nuova sezione §3e del notebook, con il confronto con D61 e il controllo del costo sui gruppi simulati; notebook rieseguito.
+- **Risultati**: sani CWRU 97–100 tornano `sano`; 197 torna "lieve" (motivo sbagliato); 201 resta `non classificabile`; su 0 hp classe giusta 3 su 7 (D61: 2 su 7). **Costo**: sui carichi mai visti il controllo lascia passare 80 (740 N) + 77 (1480 N) risposte sbagliate, con D61 nessuna.
+- Note tecniche Fase 4 §11; registro D62 con l'esito.
+
+**Perché**
+Scelta dell'utente, per vedere se togliendo le frazioni di banda i sani reali tornano classificabili.
+
+**File**
+- Modificati: `ML/classification.ipynb` (§3e), `report/registro_decisioni.md` (D62), `report/note_tecniche/fase4_note_tecniche.md` (§11), `planning/piano_miglioramento_zero_shot.md`, `STATO_PROGETTO.md`.
+
+**Aperti**
+- Scegliere fra D61 e D62 (consiglio: D61, con il limite sui sani dichiarato). Le 4 varianti ammesse sono esaurite: poi test cieco (A09) oppure U02.
+
+---
+
+## 26/11/2026 — Uscita "non classificabile" (D61); metodo 2 non fatto
+
+**Cosa**
+- Seguito del piano `planning/piano_miglioramento_zero_shot.md`. **Metodo 2 non fatto** (d'accordo con l'utente): le ampiezze delle tabelle di carico mostrano che il CWRU vibra come il nostro carico più basso (rms 6,5 e 5,7 m/s² contro 5,5 e 20,5 a 150 N, 25 e 76 a 740 N, 46 e 123 a 1480 N), quindi allenare anche a 740 e 1480 N spingerebbe il 234 ancora più in basso.
+- **Metodo 1 fatto (D61)** con l'etichetta scelta dall'utente, `non classificabile`: distanza di Mahalanobis dalle feature del train, soglia = massimo della validazione simulata (37,1). Registrate anche le regole del passo 0 (al massimo 4 varianti sui record già esaminati; usate 3). Nuova sezione §3d del notebook, rieseguito senza errori.
+- **Risultati**: simulato come la §4.3 (0 segnalate su velocità e severità nuove, 80 % sui carichi mai visti). CWRU: 197 e 201 (difetto senza BPFO) `non classificabili`; 130/135/234/238 decisi, tutti guasti (234/238 ancora lievi); **tutti i sani 97–100 `non classificabili`**, perché il fondo dei sani simulati è rumore bianco e quello reale è colorato (L3).
+- Documentati: note tecniche Fase 4 §10, limiti L3 e L12, U02, report, spiegazioni §S, piano zero-shot, checklist Fase 4.
+
+**Perché**
+Scelta dell'utente: provare il metodo 1, dato che il 2 andrebbe nella direzione sbagliata.
+
+**File**
+- Modificati: `ML/classification.ipynb` (§3d + conclusione), `report/registro_decisioni.md` (D61, nota in A09), `report/note_tecniche/fase4_note_tecniche.md` (§10), `report/limiti_del_modello.md` (L3, L12), `report/report_progetto_meccatronica.md`, `report/spiegazioni_da_zero.md`, `report/upgrade_futuri/U02_rumore_fondo_reale.md`, `report/upgrade_futuri/README.md`, `planning/piano_miglioramento_zero_shot.md`, `planning/fase4_modello_ml.md`.
+
+**Aperti**
+- Cosa fare per i sani reali prima del test cieco: fondo colorato nel modello (U02), distanza su meno feature (ultima variante ammessa) o accettare e dichiarare (note tecniche Fase 4 §10.5).
+- Test cieco 1–3 hp (A09).
+
+---
+
 ## 17/11/2026 (3) — Piano per migliorare il CWRU zero-shot (da rivedere)
 
 **Cosa**: nuovo `planning/piano_miglioramento_zero_shot.md`: obiettivo realistico (234/238 → grave, 197/201 → "non so"), 7 metodi che non usano il CWRU nell'allenamento (con costo ed effetto atteso; adattamento di dominio e U15 esclusi), passi 0–3 e punti da decidere. Rimando aggiunto in A09 e in `STATO_PROGETTO.md`.

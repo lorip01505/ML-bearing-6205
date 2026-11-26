@@ -53,7 +53,8 @@ va riportato come caso difficile, non escluso dopo aver visto la previsione.
 - [x] Risultati e limiti del trasferimento riportati; nessuna selezione del modello sui test reali
 - [x] Record CWRU aggiuntivi scaricati per un test cieco (21 file in `dati/cwru_esteso/`, 17/11/2026; non ancora guardati)
 - [x] Variante B (MLP senza feature di ampiezza) provata sui record CWRU a 0 hp, compresi 135/201/238 a 48 kHz: non adottata (D60, notebook §3c, 17/11/2026)
-- [ ] Uso del test cieco deciso (A09): resta la variante A; eventuale uscita "non so" da fissare prima
+- [x] Uscita `non classificabile` (Mahalanobis, soglia dal solo simulato) aggiunta e provata sui record CWRU già esaminati (D61, notebook §3d, 26/11/2026)
+- [ ] Uso del test cieco deciso (A09): variante A + `non classificabile`; prima decidere cosa fare per i sani reali (note tecniche Fase 4 §10.5)
 - [ ] Eventuale adattamento di dominio valutato solo dopo il baseline zero-shot
 
 Esito essenziale del baseline: sul simulato MLP RMSE medio 0,0317 (ridge 0,0272);

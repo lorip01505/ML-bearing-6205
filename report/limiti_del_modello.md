@@ -106,6 +106,11 @@ Il fondo vero del CWRU ha kurtosis 2,76–2,96, cioè quasi 3: si comporta **com
 ### Che conseguenze ha
 Nello spettro d'inviluppo del modello il fondo è piatto, quindi la riga a BPFO spicca da sola. In una macchina vera ci sono altre righe che possono confondere o nascondere quella del guasto. Il nostro problema è quindi **più facile** del reale.
 
+### Effetto misurato sul CWRU (26/11/2026)
+Il rumore bianco divide l'energia fra le bande sempre allo stesso modo: nei sani simulati le frazioni in 1–2 / 2–3 / 3–4 / 4–5,5 kHz valgono circa 0,22 / 0,22 / 0,22 / 0,33. Nei sani CWRU il fondo è colorato: 0,14 / 0,15 / 0,10 / 0,61. Così, con l'uscita `non classificabile` (D61), **tutti i sani reali risultano lontani da ogni sano simulato** e il sistema non dice mai "sano" su una macchina vera (note tecniche Fase 4 §10). Il fondo colorato (U02) è la correzione fisica.
+
+**Corretto il 26/11/2026 (D63)**: il rumore bianco è stato sostituito da un fondo registrato su cuscinetti 6205 sani di un altro banco (dataset HUST), senza nuove simulazioni. I sani CWRU ora sono riconosciuti come sani (note tecniche Fase 4 §12).
+
 ### Cosa si potrebbe fare
 Upgrade **U02**: al posto del rumore bianco si somma un pezzo di **registrazione vera** del CWRU sano. Non serve rifare le simulazioni, perché il rumore si aggiunge dopo (D27). Poi si vede di quanto peggiorano le feature e il classificatore.
 
@@ -270,7 +275,7 @@ Se il problema è "più vibrazione = difetto più largo", si può allenare la re
 - Il risultato sano/guasto del CWRU va dichiarato con onestà: 5 record riconosciuti per il motivo giusto (la BPFO), 2 (il difetto da 0,36 mm) "giusti" per un motivo sbagliato.
 
 ### Cosa si potrebbe fare
-- **Uscita "non so"** basata sulla distanza dai dati di allenamento (Mahalanobis), già provata con successo sui carichi diversi (L11). È economica; se si usa nel test cieco va fissata prima (A09).
+- **Uscita `non classificabile`** basata sulla distanza dai dati di allenamento (Mahalanobis, D61): **fatta il 26/11/2026**. Sul CWRU tace giustamente sul difetto da 0,36 mm (197, 201) e risponde sui difetti con la BPFO visibile, ma rende non classificabili anche tutti i sani reali, per il rumore bianco del modello (L3). Non corregge la severità.
 - **Rivedere il modello del colpo** (D31), con una legge fra geometria del difetto e forza che abbia una fonte: upgrade **U15**, rimandato. Non si può tarare sul CWRU (tre difetti, non in ordine, e variabili fra registrazioni).
 - Verificare su un secondo dataset reale con la dimensione del difetto misurata (L2, U14).
 

@@ -542,3 +542,169 @@ Mediane per record (CWRU, 0 hp):
 - Per il test cieco (A09) resta la variante A.
 - La rete non ha un'uscita "non so": su dati diversi da quelli di allenamento risponde comunque. Il "non so" con la distanza di Mahalanobis di §4.3 (soglia ricavata dalla sola validazione simulata) è il candidato naturale. Se si vuole usarlo nel test cieco va fissato **prima**, provandolo solo sui record a 0 hp.
 - La severità sul reale ha tre limiti distinti (D31, variabilità fra registrazioni, difetto 0,014" non visibile): `report/limiti_del_modello.md` §L12. La revisione di D31 è rimandata (upgrade U15).
+
+## 10. Uscita "non classificabile" (D61, 26/11/2026)
+
+*Passo 1 del piano `planning/piano_miglioramento_zero_shot.md`, scelto dall'utente il 26/11. Notebook §3d.*
+
+### 10.1 Perché non il metodo 2
+
+Il piano proponeva prima di allenare anche sui carichi 740 e 1480 N (metodo 2). Prima di farlo si sono guardate le ampiezze (rms mediano a 1800 rpm, m/s²):
+
+| | s = 0,33 | s = 1 |
+|---|---|---|
+| modello, 150 N | 5,5 | 20,5 |
+| modello, 740 N | 25,2 | 76,4 |
+| modello, 1480 N | 46,4 | 122,7 |
+| CWRU 130 / 234 (0 hp, 12 kHz) | 6,5 | 5,7 |
+
+Il CWRU vibra come il nostro carico **più basso**. Aggiungere carichi alti insegna alla rete che "poca vibrazione = difetto piccolo", cioè spinge il 234 ancora più in basso: la direzione sbagliata. Servirebbero difetti grandi che vibrano poco, cioè carichi sotto 150 N (sotto il minimo SKF, D10). Metodo 2 non fatto, d'accordo con l'utente.
+
+### 10.2 La regola
+
+- Distanza di Mahalanobis di ogni finestra dalla distribuzione delle 19 feature del train (`df_finale`), feature standardizzate con le statistiche del train, covarianza + 10⁻³·I (stessa ricetta di `script/valuta_test_carico.m`, §4.3).
+- **Soglia = 37,1**: la distanza massima nella validazione per velocità (280 prove, mediana 4,8). La §4.3 riportava 37,2 con MATLAB: la differenza è nell'arrotondamento.
+- Record reale: mediana delle distanze delle sue finestre; sopra soglia l'uscita è `non classificabile` al posto della classe.
+- Nome dell'uscita scelto dall'utente fra "non so", "fuori dominio", "non classificabile", "stima non affidabile", "da verificare", "segnale non riconosciuto".
+
+### 10.3 Risultati
+
+Gruppi simulati (modello finale):
+
+| Gruppo | Prove | `non classificabile` | Distanza mediana |
+|---|---|---|---|
+| `test_velocita` | 160 | 0 | 4,4 |
+| `test_severita` | 40 | 0 | 3,4 |
+| `test_carico_740N` | 320 | 256 | 55,3 |
+| `test_carico_1480N` | 320 | 260 | 103,4 |
+
+Uguale alla §4.3: la regola non tocca le condizioni in cui il modello funziona e segnala quelle in cui non funziona.
+
+CWRU, record già esaminati (MLP variante A):
+
+| Record | hp | Fs | s vera | s stimata | Classe della rete | Distanza mediana | Uscita |
+|---|---|---|---|---|---|---|---|
+| 97 sano | 0 | 48 kHz | 0 | −0,01 | sano | 118,7 | non classificabile |
+| 98 sano | 1 | 48 kHz | 0 | −0,00 | sano | 85,2 | non classificabile |
+| 99 sano | 2 | 48 kHz | 0 | −0,00 | sano | 68,1 | non classificabile |
+| 100 sano | 3 | 48 kHz | 0 | −0,00 | sano | 45,8 | non classificabile |
+| 130 (0,18 mm) | 0 | 12 kHz | 0,33 | 0,42 | lieve | 25,2 | **lieve** ✓ |
+| 135 (0,18 mm) | 0 | 48 kHz | 0,33 | 0,55 | lieve | 33,1 | **lieve** ✓ |
+| 197 (0,36 mm) | 0 | 12 kHz | 0,67 | 0,07 | lieve | 39,1 (4 finestre su 5 oltre) | non classificabile ✓ |
+| 201 (0,36 mm) | 0 | 48 kHz | 0,67 | 0,69 | lieve | 58,5 | non classificabile ✓ |
+| 234 (0,53 mm) | 0 | 12 kHz | 1 | 0,44 | lieve | 22,9 | lieve ✗ |
+| 238 (0,53 mm) | 0 | 48 kHz | 1 | 0,66 | lieve | 28,1 | lieve ✗ |
+
+Riassunto: 10 record, 6 `non classificabili`, 4 decisi; tutti e 4 i decisi riconosciuti come guasti, classe giusta in 2 (i difetti da 0,18 mm); errore medio sulla severità dei decisi 0,30.
+
+### 10.4 Cosa funziona e cosa no
+
+1. **Funziona sul difetto che non si vede**: 197 e 201 non ricevono più una classe data per il motivo sbagliato (§9.3). Sui difetti con la BPFO visibile la rete risponde sempre e dice sempre "guasto".
+2. **Non corregge la severità**: 234 e 238 restano "lieve" (limite L12, causa D31). Era atteso.
+3. **Rende non classificabili tutti i sani reali.** La causa è nel modello del fondo. Nel simulato i sani sono solo rumore bianco (D36), che divide l'energia fra le bande sempre allo stesso modo: frazioni 0,21–0,23 / 0,20–0,24 / 0,20–0,24 / 0,32–0,35 (bande da 1, 1, 1 e 1,5 kHz). I sani CWRU hanno un fondo colorato: mediane 0,14 / 0,15 / 0,10 / 0,61. Feature per feature lo scarto non è enorme (al massimo 5,9 deviazioni standard, su `frac_4_5k5`), ma i sani simulati sono un gruppo così stretto e regolare che la combinazione reale cade molto lontano (distanze 46–119). È il limite **L3** (rumore bianco al posto del fondo reale), che qui ha un effetto misurato.
+4. Il test cieco (A09) farebbe vedere lo stesso comportamento sui sani, perché i sani a 1–3 hp sono 98–100, già qui.
+
+### 10.5 Strade possibili (non fatte, da decidere)
+
+Delle 4 varianti ammesse dalle regole del passo 0 (D61) ne sono state usate 3 (A, B, A + `non classificabile`). Per i sani:
+- **Fondo colorato nel modello** (upgrade U02): fondo dei sani simulati con uno spettro realistico. È la correzione fisica. Ma se lo spettro si prende dai sani CWRU, come σ in D36, quei sani non sono più una verifica indipendente per il sano.
+- **Distanza calcolata su meno feature** (per esempio senza le frazioni di banda): più semplice, ma sarebbe scelta guardando i record a 0 hp, quindi è l'ultima variante ammessa.
+- **Accettare il comportamento** e dichiararlo: il sistema non dà falsi "guasto" sui sani reali, ma nemmeno dice "sano".
+
+## 11. "Non classificabile" senza le frazioni di banda (D62, 26/11/2026)
+
+*Quarta e ultima variante ammessa dalle regole del passo 0 (D61), scelta dall'utente. Notebook §3e.*
+
+### 11.1 Cosa cambia
+
+La distanza di Mahalanobis si calcola su 15 feature invece di 19: escono `frac_1_2k`, `frac_2_3k`, `frac_3_4k`, `frac_4_5k5`. Escono **solo dal controllo**: la rete (classe e severità) usa ancora tutte le 19 feature. La soglia, ricalcolata con la stessa regola (massimo della validazione simulata per velocità), vale **35,4** (37,1 con 19 feature). Avvertenza dichiarata prima di eseguire: la scelta delle feature è fatta guardando i record a 0 hp; 197 e 201 erano lontani proprio per le frazioni di banda.
+
+### 11.2 Risultati sul CWRU (record già esaminati)
+
+| Record | Classe vera | Classe della rete | Distanza 19 → 15 | Uscita D61 (19) | Uscita D62 (15) |
+|---|---|---|---|---|---|
+| 97 | sano | sano | 118,7 → 13,4 | non classificabile | **sano** ✓ |
+| 98 | sano | sano | 85,2 → 12,6 | non classificabile | **sano** ✓ |
+| 99 | sano | sano | 68,1 → 11,2 | non classificabile | **sano** ✓ |
+| 100 | sano | sano | 45,8 → 12,4 | non classificabile | **sano** ✓ |
+| 130 | lieve | lieve | 25,2 → 18,4 | lieve ✓ | lieve ✓ |
+| 135 | lieve | lieve | 33,1 → 28,7 | lieve ✓ | lieve ✓ |
+| 197 | grave | lieve | 39,1 → 18,1 | non classificabile | **lieve** (per il motivo sbagliato) |
+| 201 | grave | lieve | 58,5 → 47,8 | non classificabile | non classificabile |
+| 234 | grave | lieve | 22,9 → 17,8 | lieve ✗ | lieve ✗ |
+| 238 | grave | lieve | 28,1 → 25,1 | lieve ✗ | lieve ✗ |
+
+| Conteggi | D61, tutti (10) | D62, tutti (10) | D61, 0 hp (7) | D62, 0 hp (7) |
+|---|---|---|---|---|
+| `non classificabili` | 6 | 1 | 3 | 1 |
+| decisi | 4 | 9 | 4 | 6 |
+| decisi, classe giusta | 2 | 6 | 2 | 3 |
+| decisi, sano/guasto giusto | 4 | 9 | 4 | 6 |
+
+Come atteso: i sani tornano `sano`. Il 197 torna però "lieve", una risposta data per il motivo sbagliato (§9.3).
+
+### 11.3 Il costo: il controllo non vede più i carichi diversi
+
+Prove simulate che passano il controllo e risposte sbagliate fra queste (rete A, modello finale):
+
+| Gruppo | Prove | Decise D61 | Errori fra le decise D61 | Decise D62 | Errori fra le decise D62 |
+|---|---|---|---|---|---|
+| `test_velocita` | 160 | 160 | 1 | 160 | 1 |
+| `test_severita` | 40 | 40 | 0 | 40 | 0 |
+| `test_carico_740N` | 320 | 64 | **0** | 271 | **80** |
+| `test_carico_1480N` | 320 | 60 | **0** | 169 | **77** |
+
+Con 19 feature il controllo fermava tutte le risposte sbagliate a carico diverso. Con 15 ne lascia passare 157, tutte lievi stimati gravi, con RMSE sulla severità delle decise circa 0,69 invece di 0,21 e 0,01. Il motivo è fisico: il carico cambia la rigidezza dei contatti e quindi le frequenze proprie (da 2060/3255 a 2480/3959 Hz a 1480 N, D57). Questo sposta l'energia fra le bande, e sono proprio le frazioni di banda ad accorgersene.
+
+### 11.4 Conclusione
+
+Le frazioni di banda fanno due cose: rendono i sani reali "lontani" (perché il fondo simulato è bianco, L3) e rendono "lontani" i segnali a carico diverso (perché si spostano le risonanze). Toglierle risolve la prima cosa ma cancella la seconda. Non c'è una variante che tenga i vantaggi di entrambe senza cambiare il modello del fondo (U02).
+
+**Decisione fra D61 e D62 lasciata all'utente.** Consiglio di Claude: tenere D61 (19 feature) e dichiarare che sui sani reali il sistema risponde `non classificabile` (limite L3, correzione U02). Dare risposte sbagliate "sicure" quando cambia il carico è più grave, perché il carico di una macchina reale non è noto (al CWRU non si sa nemmeno quanto valga). Le 4 varianti ammesse sono esaurite: la prossima mossa è il test cieco (A09) oppure U02.
+
+## 12. Fondo di misura reale al posto del rumore bianco (D63, 26/11/2026)
+
+*Scelta dell'utente: un risultato pulito, senza note sul limite dei sani reali. Upgrade U02 fatto senza nuove simulazioni. Notebook §3f.*
+
+### 12.1 Fonti verificate prima di partire
+
+- **Rosa, Braga, Silva 2024** (arXiv:2407.14625, letto sul testo), che riporta i risultati di Smith & Randall 2015 (MSSP 64–65, non accessibile): il difetto da 0,014" sull'anello esterno lato motore è fra quelli *"difficult to diagnose or not diagnosable with any of the applied methods"*; *"the fault size seemed to have a lower impact on the diagnosis outcomes than the test rig assembly"*, quindi *"it may be impossible to predict fault sizes using this dataset"*; i sani CWRU *"only had a sampling rate of 48 kHz"* (conferma la §8.3).
+- **HUST bearing dataset** (Mendeley Data 10.17632/cbv7jyx4p9, CC BY 4.0; Thuan & Hong, BMC Research Notes 16:138, 2023, letto su Europe PMC, PMC10327369): banco con motore da 750 W comandato da inverter, freno a polvere come carico (0 / 200 / 400 W), accelerometro sul supporto del cuscinetto in verticale, 51,2 kHz, 10 s; 3 cuscinetti sani per tipo. File del 6205 sano: N500, N502, N504 (variabili `data`, `fs` = frequenza dell'albero 24,93 / 24,22 / 22,99 Hz). L'unità del segnale non è dichiarata.
+
+### 12.2 Cosa si è fatto
+
+- `script/fondo_reale.m` (nuovo): carica i tre sani HUST, toglie la media, ricampiona a 20 kHz (`resample(x,25,64)`), toglie 0,1 s a ogni estremo, normalizza a rms 1. Per ogni prova sceglie file e tratto con `info.seed_rumore`.
+- `script/costruisci_tabella_feature.m`: nuovo argomento `fondo` (`'bianco'` di default, `'hust'`). Con `'hust'` il segnale è `acc_y + sigma_rumore·fondo_reale(...)` e le tabelle vanno in `dati/dataset_features_fondo_hust/<gruppo>/`. Verifiche: con il default il CSV di `test_severita` è identico byte per byte (originali rimessi); `verifica_regressione_feature` "identiche" su tutti i gruppi; nessun avviso nuovo di `checkcode` (l'unico, su `PF`, c'era già).
+- Tabelle con il fondo reale per tutti i 5 gruppi (280 + 40 + 160 + 320 + 320 prove), nessuna simulazione.
+- Notebook §3f: MLP variante A e controllo D61 (19 feature, soglia = massimo della validazione) riallenati sulle tabelle nuove.
+
+### 12.3 Risultati
+
+Simulato (validazione per velocità, 10 seed): fondo reale RMSE 0,0325, accuracy 98,8 %; rumore bianco 0,0317 e 98,4 %. La rete funziona come prima.
+
+CWRU, record già esaminati:
+
+| Record | Classe vera | s stimata | Uscita | Giusto? |
+|---|---|---|---|---|
+| 97 (0 hp) | sano | −0,08 | sano | ✓ |
+| 98, 99, 100 (1–3 hp) | sano | da −0,06 a −0,04 | sano | ✓ |
+| 130 | lieve | 0,48 | lieve | ✓ |
+| 135 | lieve | 0,62 | lieve | ✓ |
+| 197 | grave | 0,06 | lieve | ✗ |
+| 201 | grave | 0,74 | lieve | ✗ |
+| 234 | grave | 0,48 | lieve | ✗ |
+| 238 | grave | 0,65 | lieve | ✗ |
+
+**Record a 0 hp: 3 giusti su 7, 4 errori, nessun `non classificabile`.** Tutti i record già visti: 6 su 10.
+
+Sano contro guasto: giusto su tutti i record; i sani reali ora sono riconosciuti come sani senza toccare la rete né il controllo.
+
+### 12.4 Il controllo `non classificabile` con il fondo reale
+
+La soglia (massimo della validazione) sale da 37,1 a **106,0**. Viene dai sani simulati a 3000 rpm quando quella velocità è esclusa dal train: percentili della distanza in validazione 50/90/95/99 % = 5,0 / 12,9 / 83,0 / 91,9 (con il rumore bianco 4,8 / 10,3 / 13,4 / 18,5). Con il fondo reale i sani non sono più tutti uguali fra una velocità e l'altra (le feature legate alla BPFO cadono su righe diverse dello spettro del fondo a ogni velocità), e la regola del massimo prende proprio questi casi. Conseguenza: il controllo lascia passare 60 risposte sbagliate a 740 N e 66 a 1480 N. Sul CWRU non segnala nulla.
+
+### 12.5 Conclusione
+
+1. Il fondo reale risolve in modo pulito il problema dei sani (L3): niente feature tolte, niente note.
+2. Sui 7 record a 0 hp restano 4 errori, gli stessi della rete senza controllo: 197 e 201 (difetto non diagnosticabile secondo Smith & Randall) e 234 e 238 (dimensione del difetto non prevedibile nel CWRU, stessa fonte). Con il conteggio scelto dall'utente il massimo raggiungibile senza aggiustamenti sui record visti sembra 3 su 7.
+3. Il controllo `non classificabile` con la regola di D61 non protegge più sui carichi diversi; sul CWRU non cambia nulla. Se lo si vuole tenere, va rivista la regola della soglia (scelta dell'utente).

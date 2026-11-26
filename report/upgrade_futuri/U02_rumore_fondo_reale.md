@@ -1,6 +1,8 @@
 # U02 — Rumore di fondo registrato (CWRU) al posto del rumore bianco
 
-*Valutato il 27/09/2026 durante la Fase 2 — rimandato.*
+*Valutato il 27/09/2026 durante la Fase 2 — rimandato. **Fatto il 26/11/2026 (D63)**: fondo registrato su cuscinetti 6205 sani del dataset HUST (non CWRU), sommato al segnale pulito già salvato, feature ricalcolate in `dati/dataset_features_fondo_hust/`; nessuna nuova simulazione. Note tecniche Fase 4 §12.*
+
+*Aggiornamento 26/11/2026: ora c'è un effetto misurato. Con l'uscita `non classificabile` (D61) tutti i sani CWRU risultano lontani dai sani simulati, perché il rumore bianco divide l'energia fra le bande in modo fisso (circa 0,22 / 0,22 / 0,22 / 0,33 in 1–2 / 2–3 / 3–4 / 4–5,5 kHz) e il fondo reale no (sani CWRU 0,14 / 0,15 / 0,10 / 0,61). Questo upgrade è la correzione fisica (note tecniche Fase 4 §10). Attenzione: se il fondo si prende dai sani CWRU, quei sani non sono più una verifica indipendente per il sano.*
 
 ## Cosa
 

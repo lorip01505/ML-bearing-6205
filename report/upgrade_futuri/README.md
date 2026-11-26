@@ -5,7 +5,7 @@ Miglioramenti del modello **valutati ma rimandati**: ognuno è una scelta consap
 | ID | Upgrade | Stato | Priorità | Scheda |
 |---|---|---|---|---|
 | U01 | Albero flessibile (trave invece di corpo rigido) | Rimandato il 27/09/2026 | Bassa | [U01_albero_flessibile.md](U01_albero_flessibile.md) |
-| U02 | Rumore di fondo registrato / colorato (CWRU) al posto del rumore bianco | Rimandato il 27/09/2026 | Media (Fase 5) | [U02_rumore_fondo_reale.md](U02_rumore_fondo_reale.md) |
+| U02 | Rumore di fondo registrato / colorato (CWRU) al posto del rumore bianco | **Fatto il 26/11/2026 (D63)** con il fondo registrato HUST, senza nuove simulazioni: i sani reali tornano `sano` | — | [U02_rumore_fondo_reale.md](U02_rumore_fondo_reale.md) |
 | U03 | Modulazione periodica a 1× dell'ampiezza dei colpi (A02 / D39) | Rimandato il 06/10/2026 | Media (Fase 5, prova di robustezza) | [U03_modulazione_1x.md](U03_modulazione_1x.md) |
 | U04 | Banda dell'inviluppo scelta con il kurtogramma invece che fissa (D41) | Rimandato il 06/10/2026 | Media (Fase 5, insieme ai test sul CWRU) | [U04_banda_inviluppo_adattiva.md](U04_banda_inviluppo_adattiva.md) |
 | U05 | Feature meno dipendenti dalla velocità | Rimandato il 13/10/2026 | Alta (prima del ML definitivo) | [U05_feature_indipendenti_velocita.md](U05_feature_indipendenti_velocita.md) |
