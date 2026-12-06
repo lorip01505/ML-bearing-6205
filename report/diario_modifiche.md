@@ -6,6 +6,23 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 06/12/2026 (8) — Commit, push e release `dati-v3` (utente)
+
+**Cosa**
+- L'utente ha fatto i commit **95ab1b8** "risimulato" (77 file, tutto il lavoro v3 dal 03/12) e **59d031b** "aggiornamento gitignore", e il push. Il PC e GitHub sono allineati.
+- `AGENTS.md` (istruzioni per Gemini/Antigravity) aggiunto al `.gitignore`: resta solo sul PC, come `CLAUDE.md`.
+- Release **`dati-v3`** pubblicata con `dati.zip` (2,7 MB).
+  - La prima pubblicazione aveva il tag sul commit precedente (96b27db), perché era stata fatta prima del push.
+  - Release e tag sono stati rifatti: il tag `dati-v3` punta ora a **59d031b**, verificato sul PC dopo `git fetch --tags`.
+
+**Perché**: consegna del lavoro v3 al collega e salvataggio su GitHub.
+
+**File**: modificato `.gitignore`.
+
+**Aperti** (utente): ricaricare `STATO_PROGETTO.md` nel Project di claude.ai; messaggio al collega (testo pronto in chat il 06/12); chiedere al professore se il RUL è obbligatorio; data dell'esame; prima di rendere pubblico il repository, togliere il PDF di Zhang anche dalla storia.
+
+---
+
 ## 06/12/2026 (7) — Zip per la release `dati-v3`
 
 **Cosa**
