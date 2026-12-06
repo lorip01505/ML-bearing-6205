@@ -983,3 +983,94 @@ Abbiamo anche provato a togliere alla rete le feature che misurano *quanto* vibr
 
 **Come dirlo all'esame.**
 > "La rete allenata solo sul modello riconosce il guasto sui cuscinetti reali del CWRU quando il difetto produce colpi alla BPFO, e stima bene il difetto più piccolo. Sottostima i difetti grandi perché nel modello la forza del colpo cresce con la larghezza del difetto, mentre sul banco reale l'ampiezza della vibrazione non cresce con la larghezza. La diagnosi si trasferisce dal modello al reale; la misura della grandezza del difetto richiede un modello del colpo più realistico."
+
+
+## T. La risimulazione (modello v3), 03/12/2026
+
+*Dettagli e numeri: `report/note_tecniche/fase6_note_tecniche.md`; decisioni D64–D90. Qui la versione da raccontare.*
+
+**Perché si è rifatto tutto.** La prima versione riconosceva il guasto sul cuscinetto vero, ma non ne misurava la grandezza (§S). Il motivo era nel modello: il colpo era una forza imposta da noi, con un'ampiezza che cresceva con la larghezza del difetto. In più c'erano una sola macchina e un rumore di fondo "finto" (bianco). Cambiare la rete non poteva correggere un difetto del modello: si è cambiato il modello.
+
+**Il difetto, nel modello nuovo.** Il difetto è una buca nella pista, lunga L e profonda D. La sfera ci passa sopra:
+1. **entra**: scende dolcemente nella buca, la compressione di Hertz cala e la sfera smette di portare una parte del carico;
+2. **esce**: risale contro il bordo e si ricarica di colpo.
+
+Il modello non impone nessuna forma del colpo. A ogni istante calcola quanto carico perde la sfera, partendo da quanto è compressa davvero, letto dallo spostamento fra perno e supporto. La forza persa si applica in direzioni opposte al perno e al supporto, come succede davvero (è una forza interna). Così la durata del calo è L/v (v = velocità della sfera sulla pista) e cresce con il difetto, come nei dati veri. La forza invece non cresce all'infinito: al massimo la sfera perde tutto il carico che portava.
+
+**Due modi di caricare il cuscinetto.**
+- Come il CWRU: carico sull'albero, supporto fermo.
+- Come il banco UNSW: supporto libero, spinto da una biella. La rigidezza della biella è stata misurata sui dati UNSW: 3,9·10⁷ N/m.
+
+Serve la seconda perché, quando la sfera è nella buca, il supporto libero "cade" un poco. Dalla durata di quella caduta si ricava la lunghezza del difetto (metodo di Zhang 2022): sui dati veri UNSW funziona sopra circa 1,5 mm.
+
+**Tante macchine diverse.** Ogni simulazione è una macchina nuova. Si sorteggiano:
+- velocità e carico;
+- frequenza propria e massa del supporto;
+- smorzamenti e sbilanciamento;
+- profondità del difetto e tipo di carico.
+
+Ogni intervallo viene da una fonte, oppure dalle risonanze misurate su cuscinetti sani veri (CWRU, HUST, UNSW). La rete impara a riconoscere il difetto "su qualsiasi macchina", non su una sola. Le lunghezze sono divise in 6 fasce, da 0,05 a 9 mm, con lo stesso numero di prove per fascia: 7000 prove per allenare, 1050 per verificare.
+
+**Il rumore vero.** Al segnale simulato si aggiunge il rumore registrato su cuscinetti sani veri (HUST). Siccome il modello vibra più forte del vero (circa 7 volte su UNSW), prima di aggiungere il rumore il segnale si abbassa a caso, da 1 a 10 volte. Non è una taratura: è un modo di dire alla rete "non so quanto sbaglia il modello in ampiezza, preparati a tutto". Per lo stesso motivo la rete non guarda mai l'ampiezza assoluta (rms, picchi). Guarda la forma del segnale e i millimetri: quanto è impulsivo, se i colpi arrivano al ritmo della BPFO, quanto dura il calo.
+
+**Cosa dice il sistema.**
+1. C'è un difetto? (sì/no)
+2. Se sì: quanto è lungo, in mm, e quanta usura (100 % = 6 mm).
+3. Classe di vita: **iniziale** (sotto 1,5 mm: il difetto resta fermo a lungo), **in crescita** (1,5–3,5 mm), **avanzato** (oltre 3,5 mm: **allarme**).
+4. RUL: quanti giri mancano a 6 mm.
+
+**Il RUL, spiegato.** Nelle prove di vita UNSW la lunghezza del difetto è stata misurata nel tempo: l'abbiamo letta dai grafici dell'articolo. Due fasi:
+- per molto tempo il difetto resta sotto 1,3 mm;
+- poi cresce quasi in linea retta fino a 6–9 mm.
+
+Il RUL si calcola così:
+1. si parte quando la lunghezza stimata supera 1,5 mm;
+2. si traccia una retta attraverso le stime, partendo da una retta "media" presa dalle altre vite e correggendola a ogni nuova misura (aggiornamento bayesiano);
+3. si guarda quando la retta arriva a 6 mm.
+
+Il tempo si conta in "giri equivalenti": un cuscinetto più carico si consuma prima. La regola di ISO 281 dice che la vita va come (1/carico)³.
+
+**Il limite onesto.** Le tre vite UNSW crescono a velocità diverse (una il doppio dell'altra). Anche usando le lunghezze **vere**, senza la rete, il RUL sta entro il 20 % solo in 2 casi su 9 (errore tipico 43 %). È come prevedere l'ora di arrivo di un'auto conoscendo solo tre viaggi fatti a 60, 90 e 120 km/h: si dà un'idea di quanto manca, non il minuto. Per questo il sistema dà sempre anche un intervallo (del tipo "mancano circa 16 ore, probabilmente fra 10 e 25"), e il criterio di successo (D91) è che quell'intervallo contenga davvero il valore vero in almeno 2 casi su 3: con le lunghezze vere succede in 6 su 9, appena sufficiente. Lo abbiamo deciso prima di vedere i risultati della rete.
+
+**Come dirlo all'esame.**
+> "Nel modello nuovo il difetto non è un colpo imposto: è la perdita del carico di Hertz della sfera che entra nella buca, calcolata a ogni istante dalla compressione vera. Così forma e durata del segnale vengono dalla fisica, e l'ampiezza non cresce più senza limite con il difetto. La rete è allenata su migliaia di macchine diverse, con il rumore registrato su cuscinetti veri e senza feature di ampiezza assoluta. Si verifica sul CWRU per il rilevamento e sulle prove di vita UNSW per la lunghezza e la vita residua. I criteri di successo li abbiamo scritti prima di vedere i risultati."
+
+## U. I risultati finali del modello v3 (06/12/2026)
+
+*Dettagli e numeri: `report/note_tecniche/fase6_note_tecniche.md` §8; report §9.5–§9.8; decisioni D92–D95. Qui la versione da raccontare.*
+
+**In una frase.** Il sistema capisce bene **se** il cuscinetto ha un difetto, anche su cuscinetti veri mai visti. Capisce solo più o meno **quanto è grande**. **Non riesce** a prevedere quando si romperà usando solo la vibrazione.
+
+**Cosa funziona.**
+
+| Prova | Risultato |
+|---|---|
+| Simulazioni mai viste (1050) | difetto riconosciuto nel 96,8 % dei casi |
+| Cuscinetti veri CWRU, motore scarico | 4 sani su 4 e 4 difetti su 4 |
+| **Test cieco**: cuscinetti veri CWRU a carichi mai visti (1–3 hp), guardati una volta sola alla fine | **15 su 15** |
+
+Il test cieco è la prova più forte. Quei 18 record li avevamo messi da parte il 17/11 senza guardarli, e li abbiamo usati una volta sola con il sistema già chiuso. Nessuno ha potuto "aggiustare" niente su di loro.
+
+Il difetto da 0,36 mm (0,014") non viene riconosciuto. Non conta: in quei record la frequenza del difetto non si vede proprio, e lo dice anche la letteratura.
+
+**Cosa non funziona, e perché.**
+
+*La lunghezza in mm.* Sulle simulazioni sbaglia di circa un terzo; sul cuscinetto vero UNSW di 2,7 mm in media. Il sistema "schiaccia" le stime verso il centro: un buco piccolo lo vede più grande, uno grande più piccolo.
+
+*Il righello fisico.* Quando la sfera passa sul buco perde l'appoggio e, se il carico spinge sul supporto (come nel banco UNSW), il supporto si abbassa per un tempo lungo quanto il buco. Misurando quel tempo si ha la lunghezza. Due limiti:
+1. se il carico sta sull'albero e il supporto è fisso (come nel banco CWRU), il supporto **non** si abbassa: si sposta l'albero. È fisica (equilibrio delle forze), non un errore. Come misurare quanto affonda una persona su un materasso guardando il pavimento;
+2. sotto circa 1–1,5 mm l'abbassamento dura troppo poco per essere misurato, e il righello resta fermo al suo valore minimo (circa 3 mm su UNSW).
+
+*Il RUL.* Il metodo di previsione funziona: con le lunghezze vere misurate al microscopio l'intervallo previsto contiene il valore vero in 6 casi su 9. Con le lunghezze stimate dalla vibrazione: 0 su 9. Abbiamo provato tre strade (lunghezza della rete, righello fisico, un "termometro" scelto dai dati): nessuna basta.
+
+Il motivo si vede nella figura `report/figure/v3_unsw_indicatore_U.png`. Mentre il buco vero cresce da 1,5 a 4 mm, le stime dalla vibrazione **scendono** invece di salire, perché il righello passa dal suo valore minimo (~3 mm) alla misura vera (~2 mm). Superano il punto di partenza solo oltre i 4 mm. È come un termometro che sotto i 38 °C segna sempre 38: ti accorgi che la febbre sale solo quando sei già a 39. Il RUL deve prevedere prima, e prima la vibrazione non dà il segnale giusto.
+
+**Le correzioni, e perché sono oneste.** Dopo aver visto i risultati sui dati veri abbiamo fatto quattro correzioni (D92–D95). Ognuna:
+- aveva una causa fisica trovata prima (per esempio: il rumore HUST è "a colpetti", i sani veri no; il modello vibra troppo forte solo nei colpi veloci, mentre l'abbassamento lento era già giusto);
+- è stata scritta nel registro **prima** di provarla;
+- è stata provata **una volta sola**, tenendo il risultato com'era.
+
+La prima ha funzionato: i sani veri sono passati da 1 su 4 a 4 su 4. Le altre hanno migliorato poco o niente, e lo diciamo. Il test cieco è stato fatto **dopo** tutte le correzioni, quindi è rimasto pulito.
+
+**Come dirlo all'esame.**
+> "Il modello fisico basta per riconoscere un difetto su cuscinetti veri, anche in un test cieco a carichi mai visti: 15 su 15. Non basta per misurarne la lunghezza con precisione, e quindi per prevedere la vita residua dalla sola vibrazione. Il metodo di previsione funziona con le dimensioni misurate (6 su 9). Il limite è nella misura del difetto sotto circa 4 mm: la stima dalla vibrazione fa una U, prima scende e poi sale. Le correzioni fatte dopo aver visto i dati veri le abbiamo dichiarate e provate una volta sola. Per andare oltre servirebbero una misura della lunghezza valida sui difetti piccoli e più vite reali complete."

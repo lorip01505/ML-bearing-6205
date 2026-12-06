@@ -1,5 +1,7 @@
 # Piano — migliorare la verifica zero-shot sul CWRU senza usarlo nell'allenamento
 
+> **SUPERATO il 03/12/2026** dalla risimulazione (D64): D61 e D62 non adottate (D65), D63 estesa da D72, A09 chiusa da D73. Piano nuovo: `planning/piano_risimulazione.md`.
+
 *Scritto il 17/11/2026. **Stato al 26/11/2026**: metodo 2 non fatto (le ampiezze mostrano che spingerebbe il 234 nella direzione sbagliata, D61); metodo 1 fatto con l'etichetta `non classificabile` (D61, note tecniche Fase 4 §10): tace su 197/201, ma anche su tutti i sani reali (rumore bianco del modello, L3). Usate 3 varianti su 4. **Poi (26/11)**: quarta variante D62, distanza senza le frazioni di banda: i sani tornano `sano`, ma il controllo non vede più i carichi diversi (157 risposte sbagliate passano). Varianti esaurite; scelta fra D61 e D62 da fare, poi test cieco (note tecniche Fase 4 §11). Contesto: note tecniche Fase 4 §8–§9, `report/limiti_del_modello.md` §L12, decisioni D59, D60 e A09.*
 
 ## 1. Da dove partiamo

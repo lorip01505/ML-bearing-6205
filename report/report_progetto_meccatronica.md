@@ -1,7 +1,7 @@
 # Diagnostica predittiva di un cuscinetto a rotolamento mediante modello Simscape e Machine Learning
 
 *Report di progetto — AI/controlli in meccatronica*
-*Ultimo aggiornamento: 17/11/2026 — stato: Fase 4 in corso (ridge di riferimento, D52–D55; confronto con Random Forest e MLP; verifica a carichi diversi, D57; verifica zero-shot sul CWRU, D59)*
+*Ultimo aggiornamento: 06/12/2026 — stato: risimulazione v3 completata (8050 prove), pipeline verificata su CWRU e UNSW, test cieco CWRU eseguito (§9.5–§9.8). Fasi 1–4 su `dati-v2` completate o superate (§8–§9)*
 
 > Documento di consegna, da mantenere "pulito". Tutte le scelte tecniche, con alternative e motivazioni, sono in `registro_decisioni.md`; lo storico delle modifiche è in `diario_modifiche.md`; i dettagli tecnici, i calcoli e i problemi incontrati sono in `note_tecniche/`; i miglioramenti valutati e rimandati sono in `upgrade_futuri/`.
 
@@ -9,12 +9,20 @@
 
 ## 1. Obiettivo del progetto
 
-Il progetto riguarda la diagnostica predittiva di un cuscinetto a rotolamento. Un modello fisico in Simscape Multibody simula un sistema rotante con un guasto a severità controllata. Una pipeline estrae feature dal segnale di vibrazione e i modelli di Machine Learning:
+Il progetto riguarda la diagnostica predittiva di un cuscinetto a rotolamento SKF 6205 con uno sfaldamento sull'anello esterno. Un modello fisico in Simscape Multibody simula il sistema rotante con un difetto di lunghezza controllata. Dal segnale di vibrazione si estraggono feature e modelli di Machine Learning, allenati **solo su dati simulati**:
 
-- stimano la severità e classificano lo stato di salute (sano / guasto lieve / guasto grave);
-- vengono verificati su cuscinetti reali (dataset CWRU), per misurare se un modello allenato solo sui dati simulati si trasferisce alla macchina vera (D59).
+- rilevano la presenza del difetto (sano / difetto presente);
+- stimano la lunghezza dello sfaldamento in millimetri e la classe di vita (iniziale, in crescita, avanzato), con un allarme a 3,5 mm;
+- stimano la vita utile residua (*Remaining Useful Life*, RUL) su prove di vita reali, con un modello di degrado aggiornato a ogni misura.
 
-La stima della vita utile residua (*Remaining Useful Life*, RUL), prevista nell'obiettivo iniziale, è stata rimossa con D59 perché non verificabile con i dati disponibili.
+Tutto si verifica su cuscinetti reali senza tarature: rilevamento sul dataset CWRU, lunghezza e RUL sulle prove di vita UNSW, nelle quali la dimensione dello sfaldamento è stata misurata (D73, D75).
+
+**Esito in sintesi (§9.5–§9.8).**
+- Il rilevamento del difetto funziona sul simulato (96,8 %) e sui cuscinetti reali, compresa una verifica cieca a carichi mai visti (15 record su 15).
+- La lunghezza in millimetri è stimata con un errore di circa il 30 % sul simulato e di 2,7 mm sul reale.
+- Il RUL non si ottiene dalla sola vibrazione con i dati disponibili. Il metodo di previsione funziona quando la dimensione del difetto è nota.
+
+Dal 03/12/2026 il progetto usa un modello del difetto e un dataset nuovi (v3, §9). La prima versione (`dati-v2`, §6–§8) stimava una severità relativa fino a 0,53 mm su una sola macchina e non era adatta al trasferimento al reale; i suoi risultati restano come riferimento.
 
 Il progetto unisce le competenze dei due membri del gruppo: la modellazione fisica e il controllo (meccanica) da una parte, la pipeline ML e il training (AI/robotica) dall'altra.
 
@@ -276,6 +284,7 @@ Sani e guasti sono separati da più di un ordine di grandezza. Lieve e grave son
 | 3 | Estrazione delle feature nel tempo e in frequenza | ✔ completata: 19 feature costruite e verificate (D40–D45), tabelle per il ML esportate per i tre gruppi |
 | 4 | Modelli ML e verifica sim-to-real: severità, classificazione, rete allenata sul simulato e applicata al CWRU | in corso (in Python, D49/D59): ridge di riferimento verificata (D52–D55); confronto con Random Forest e MLP; verifica zero-shot sul CWRU: guasto riconosciuto su tutti i record, severità dei difetti grandi sottostimata |
 | 5 | Validazione su condizioni non viste e report finale | da iniziare |
+| 6 | Risimulazione (v3): modello del difetto con carico di Hertz, 8050 macchine sorteggiate, feature adimensionali, pipeline completa con RUL (§9) | ✔ simulazioni (8050, 0 errori), pipeline, verifiche su CWRU e UNSW e test cieco completati (06/12/2026); criteri 1–2 superati, 3–4 no (§9.8) |
 
 **Primo modello di riferimento della Fase 4.** Una regressione ridge (α = 1, feature standardizzate) stima la severità dalle 19 feature, senza usare la velocità come ingresso; un classificatore ridge assegna la classe. Nell'addestramento i sani sono ridotti a 5 per velocità, come ogni livello di guasto (D52), e il classificatore pesa le classi in modo che contino allo stesso modo (D53). Validato escludendo a turno una velocità dall'addestramento, il modello stima la severità con un errore (radice dell'errore quadratico medio, RMSE) di 0,015–0,025 alle velocità interne (1800, 2000 rpm) e all'estremo inferiore (1500 rpm), e di 0,045 all'estremo superiore (3000 rpm); media 0,027. La classe è corretta in 270 prove su 280. Sui gruppi di verifica, mai usati in addestramento, l'errore vale 0,033 sulle velocità nuove (accuratezza 96,3 %) e 0,014 sulle severità nuove (accuratezza 100 %). Le stime delle severità mai viste (0,27 e 0,79) cadono in media a 0,262 e 0,783, quindi il modello interpola fra i livelli invece di riconoscere solo quelli di addestramento. Tutti gli errori di classificazione sono difetti gravi appena sopra la soglia (s = 0,6 e 0,67) attribuiti alla classe lieve, alle velocità estreme (3000 e 4000 rpm). Il sistema fornisce per ogni prova sia la severità stimata sia la classe del classificatore (D54): ricavare la classe dalla severità dà la stessa accuratezza, ma richiederebbe una soglia fra sano e guasto lieve priva di fonte. Vicino alla soglia lieve/grave la classe è incerta, perché la soglia è una convenzione e la stima ha un errore di qualche centesimo. Per questo, quando la severità stimata cade nella fascia 0,5 ± δ oppure le due uscite non concordano, la classe in uscita è "lieve/grave" (D55). La semiampiezza δ = 0,064 è il 95° percentile dell'errore misurato nella validazione. Con questa regola il 10 % circa delle prove risulta al limite (27 su 280 in validazione, 16 su 160 sulle velocità nuove, nessuna sulle severità nuove), e fra le prove con una classe netta non c'è alcun errore. Risultati replicati in modo indipendente in MATLAB (`script/verifica_notebook_ridge.m`).
 
@@ -287,12 +296,124 @@ Sani e guasti sono separati da più di un ordine di grandezza. Lieve e grave son
 
 **Uscita "non classificabile" (D61).** Per evitare risposte date su segnali troppo diversi da quelli di allenamento, il sistema calcola la distanza di Mahalanobis delle feature di ogni segnale dai dati di allenamento e, sopra una soglia ricavata solo dalla validazione simulata (37,1), non assegna una classe. Sui gruppi simulati la regola non segnala alcuna prova a velocità o severità nuove e segnala circa l'80 % delle prove a carico mai visto. Sul CWRU rende non classificabile il difetto da 0,36 mm in entrambe le registrazioni, cioè proprio il caso in cui la BPFO non è rilevabile, e lascia una risposta sui difetti da 0,18 e 0,53 mm, tutti riconosciuti come guasti. Rende però non classificabili anche tutti e quattro i cuscinetti sani: il fondo dei sani simulati è rumore bianco, che divide l'energia in modo uniforme fra le bande di frequenza, mentre il fondo reale è colorato (61 % dell'energia fra 4 e 5,5 kHz), quindi un sano reale risulta lontano da ogni sano simulato. Un fondo di rumore realistico nel modello (upgrade U02) è la correzione fisica di questo limite (note tecniche Fase 4 §10).
 
-## 9. Prossimi passi
+## 9. Risimulazione con il modello v3
 
-1. Verifica sim-to-real (A09): mettere a punto un eventuale adattamento (per esempio feature normalizzate rispetto al sano della stessa macchina, U14) solo sui record CWRU a 0 hp già esaminati, e verificarlo una sola volta sui record a 1–3 hp, scaricati e mai analizzati.
-2. Valutare se e come rendere più realistico il legame fra larghezza del difetto e forza del colpo (D31), causa della sottostima dei difetti grandi sul CWRU.
-3. Fase 5: prove di robustezza, fra cui il set con modulazione a 1× (U03) e la banda dell'inviluppo adattiva (U04).
-4. Confermare con il professore che il RUL non sia un requisito obbligatorio.
+### 9.1 Motivo e modello
+
+**Motivo (D64).** Sul cuscinetto reale la prima versione riconosceva il guasto ma non ne stimava la grandezza (§8). Le cause stavano nel modello e nel dataset: un colpo di ampiezza proporzionale alla severità imposto dall'esterno (D31), una sola macchina, un fondo di rumore bianco, una scala fino a 0,53 mm. Le varianti della rete (D60–D63) non le potevano correggere.
+
+**Modello del difetto (D81, D82).** Il difetto è un vuoto nella pista esterna, di lunghezza L e profondità efficace D, con il profilo della sfera che vi scende (raggio efficace 4,78 mm). A ogni istante la forza persa dalla sfera più caricata si calcola dalla compressione di Hertz effettiva, letta dallo spostamento relativo fra perno e supporto nel modello, e si applica come coppia interna fra perno e supporto. Il modello produce da sé i due eventi descritti in letteratura: l'entrata morbida nel vuoto e l'uscita brusca, con una durata proporzionale a L. La forza persa non supera mai il carico della sfera. Il difetto si simula da 0,05 a 9 mm (D67); il 100 % di usura corrisponde a 6 mm, la dimensione raggiunta da tutte le prove di vita UNSW (D66).
+
+**Due configurazioni di carico (D85).** Carico sull'albero e supporto fisso al telaio, come il banco CWRU; oppure supporto flottante spinto da una biella, come il banco UNSW, con la rigidezza della biella misurata sui dati UNSW (3,9·10⁷ N/m). Nelle condizioni UNSW il modello riproduce i due eventi, l'appiattimento dell'rms sopra circa 3,5 mm e la lunghezza ricavata dallo spostamento del supporto (0,8 / 1,0 / 2,6 / 4,5 / 6,0 mm per difetti misurati di 1 / 2 / 3,5 / 5,4 / 6,9 mm). Vibra però 7–25 volte più forte del banco reale, con impulsi più marcati.
+
+### 9.2 Dataset, acquisizione e feature
+
+**Dataset (D69, D71, D80, D83).** Ogni prova è una macchina diversa: velocità 300–3200 rpm, carico 150–10 500 N, frequenza propria del supporto 500–9000 Hz (copre le risonanze misurate sui sani di CWRU, HUST e UNSW), massa del supporto, smorzamenti, sbilanciamento, profondità del difetto e configurazione sorteggiati in intervalli con fonte. Le lunghezze sono stratificate in sei fasce (0,05–0,5 / 0,5–1 / 1–2 / 2–4 / 4–6 / 6–9 mm), con lo stesso numero di prove per fascia e per i sani: 7000 prove di allenamento e 1050 di verifica, su macchine sorteggiate a parte. Una prova pilota di 14 simulazioni è stata eseguita senza errori ed è riproducibile bit per bit.
+
+**Acquisizione e feature (D72, D74, D79, D86, D90).** Il segnale simulato si salva a 100 kHz con filtro anti-aliasing. Prima delle feature, simulato e reale passano dalla stessa catena: ricampionamento a 12 kHz e, per il simulato, un fondo a livello casuale. Il fondo è registrato su cuscinetti sani reali (HUST) in metà delle prove e bianco gaussiano nell'altra metà (D92). Poiché il modello vibra più del vero nelle alte frequenze, la parte del segnale simulato sopra 14,6·BPFO si attenua a caso di un fattore da 1 a 10 prima del fondo (D90, D94); sotto quella frequenza, dove sta il calo di spostamento, il modello è già realistico (§9.7). La rete usa 16 feature, solo adimensionali o in millimetri, più la velocità, e nessuna ampiezza assoluta. Fra queste, la lunghezza ricavata dalla durata del calo di spostamento a ogni passaggio (Zhang et al. 2022): sulle prove UNSW segue la crescita misurata (correlazione di rango 0,98–1,0) e la sottostima di 0,8–2,1 mm.
+
+### 9.3 Dimensioni misurate e metodo del RUL
+
+**Dimensioni misurate e RUL (D75–D77, D88, D89).** Le dimensioni dello sfaldamento nelle prove UNSW sono state lette dai grafici dell'articolo (36 punti, errore di lettura 0,01–0,02 mm). Nessuna misura supera 1,32 mm prima dell'inizio della crescita, il che conferma la soglia di 1,5 mm fra le classi "iniziale" e "in crescita". Nella fase di crescita un modello lineare descrive le tre vite meglio di uno esponenziale (R² 0,97–1,00 contro 0,93–0,97). Il RUL si stima con un modello lineare bayesiano, con la prior presa dalle altre due vite e il tempo misurato in giri equivalenti dall'inizio della crescita (esponente 3 di ISO 281 per il carico). Il sistema fornisce, oltre alla stima centrale, un intervallo che contiene il valore vero con probabilità del 90 %. Con le dimensioni misurate, cioè senza l'errore della rete, l'intervallo contiene il valore vero in 6 casi su 9, mentre la stima centrale ha un errore relativo mediano del 43 % e cade entro il 20 % del valore vero in 2 casi su 9. Le tre vite crescono a velocità che differiscono di circa due volte: con tre sole vite di riferimento una previsione al 20 % non è ottenibile e il limite è nei dati, non nel metodo. Il RUL va quindi letto come un'indicazione affidabile dell'ordine di grandezza della vita residua, con la sua incertezza, non come un valore esatto.
+
+### 9.4 Criteri di successo
+
+**Criteri di successo (D87, D91), fissati prima dei risultati della rete.**
+1. Rilevamento sui dati di verifica simulati: balanced accuracy ≥ 95 %.
+2. Sani CWRU tutti riconosciuti sani; difetti da 0,18 e 0,53 mm riconosciuti. Quelli da 0,36 mm non sono richiesti, perché non mostrano la BPFO.
+3. Errore medio ≤ 1 mm sulle dimensioni UNSW sopra 2 mm.
+4. RUL: il valore vero cade nell'intervallo previsto al 90 % in almeno due terzi dei casi (3 vite valutate al 25, 50 e 75 % della crescita). Un intervallo ben tarato supera questa soglia con probabilità 0,99. Errore relativo e quota di stime entro il 20 % si riportano come informazione.
+
+I record CWRU a carico 1–3 hp sono la verifica cieca, eseguita una sola volta con il sistema congelato (§9.6).
+
+### 9.5 Risultati sul simulato (gruppo di verifica, 1050 prove mai usate)
+
+Le simulazioni (7000 + 1050) sono state eseguite senza errori. Il modello si sceglie con la validazione incrociata a 5 parti sul gruppo principale; il gruppo di verifica si usa una volta. I numeri sono quelli del sistema finale, cioè dopo le correzioni di §9.7.
+
+| Compito | Modello | Risultato |
+|---|---|---|
+| Rilevamento sano / difetto | gradient boosting | balanced accuracy 96,8 % (sani 146/150, difetti 867/900) |
+| Lunghezza (regressione su ln L) | gradient boosting | errore relativo medio 27–37 % sopra 1 mm; per fascia: figura `v3_errore_per_fascia.png` |
+| Classi di vita (sano, iniziale, in crescita, avanzato) | rilevamento + lunghezza | accuratezza 73 % (balanced 74 %); figura `v3_classi_confusione.png` |
+| Allarme a 3,5 mm | — | 217 segnalati su 338 prove oltre soglia; 12 falsi allarmi su 712 |
+
+![Errore della lunghezza per fascia](figure/v3_errore_per_fascia.png)
+
+Le stime della lunghezza si concentrano verso il centro dell'intervallo: i difetti piccoli sono sovrastimati e quelli grandi sottostimati (errore medio −1,8 mm nella fascia 6–9 mm). Di conseguenza l'errore più frequente fra le classi è un difetto "avanzato" attribuito alla classe "in crescita".
+
+![Classi di vita sul gruppo di verifica](figure/v3_classi_confusione.png)
+
+### 9.6 Verifica su cuscinetti reali
+
+**CWRU a 0 hp (D87.2).**
+- I quattro cuscinetti sani sono riconosciuti sani (probabilità di difetto 0,06–0,39).
+- I difetti da 0,18 e 0,53 mm sono riconosciuti in tutte e quattro le registrazioni (probabilità ≥ 0,999).
+- Dei difetti da 0,36 mm, che non mostrano la BPFO, uno è indicato come sano e l'altro come difetto (probabilità 0,58).
+
+**Test cieco CWRU a 1–3 hp (D73).** Eseguito una sola volta, con il sistema congelato, su 18 registrazioni mai analizzate prima e sui sani agli stessi carichi.
+- Tutti i 12 record con difetto da 0,18 e 0,53 mm sono riconosciuti, con probabilità ≥ 0,998, e i 3 sani sono riconosciuti sani: **15 su 15**.
+- I 6 record del difetto da 0,36 mm sono indicati come sani, coerentemente con l'assenza della BPFO a 0 hp e con la letteratura (Smith & Randall 2015); non contano ai fini del criterio.
+- Il riconoscimento del guasto si trasferisce quindi dal modello fisico a un banco reale anche a carichi mai visti.
+- Le lunghezze stimate dei difetti CWRU (0,6–2,4 mm contro 0,18–0,53 mm) sono sovrastimate.
+
+![Test cieco CWRU](figure/v3_cwru_cieco.png)
+
+**UNSW: lunghezza nel tempo e RUL.**
+- Sopra 2 mm l'errore medio della lunghezza stimata dalla rete è 2,7 mm (correlazione di rango 0,42); quello della stima fisica dallo spostamento è 1,3 mm.
+- Con le dimensioni misurate il metodo del RUL raggiunge il criterio (6 casi su 9).
+- Con le stime dalla vibrazione no: 0 casi su 9 con la lunghezza della rete, 1 con la stima fisica, 0 con un indicatore di salute scelto dai dati (D95: la feature più correlata con la crescita nelle due vite di allenamento, soglia di fine vita ricavata da quelle, verifica sulla terza a turno).
+
+La causa è nella misura (figura `v3_unsw_indicatore_U.png`):
+- con un difetto di circa 1 mm il calo di spostamento è troppo breve per la banda di misura, e la stima resta al suo valore minimo (~3 mm);
+- quando il difetto vero cresce da 1,5 a circa 4 mm la stima diventa corretta e quindi scende;
+- supera il livello iniziale solo oltre ~4 mm.
+
+La crescita è quindi visibile dalla vibrazione solo nell'ultima parte della vita, troppo tardi per prevedere la fine vita agli istanti di valutazione.
+
+![Andamento delle stime nelle tre vite UNSW](figure/v3_unsw_indicatore_U.png)
+
+### 9.7 Analisi della stima fisica e correzioni dichiarate
+
+**Indagine sulla stima fisica (note tecniche Fase 6 §8.7).** La stima della lunghezza dallo spostamento non segue L nel simulato, mentre sul banco UNSW la segue. L'analisi ha escluso un errore di calcolo e ha mostrato due cause.
+
+1. **Configurazione con il carico sull'albero e il supporto fisso** (tipo CWRU): quando la sfera si scarica, la forza trasmessa al supporto non cambia, per equilibrio. Il supporto non si abbassa e la lunghezza non si può misurare in questo modo. È un limite fisico del metodo, non del modello.
+2. **Configurazione con il supporto spinto dal carico** (tipo UNSW): il calo c'è, con profondità realistica (0,9–2 volte quella misurata su UNSW alle stesse condizioni), ma l'attenuazione applicata a tutto il segnale e il fondo a bassa frequenza lo coprivano.
+
+**Correzioni.** Quattro correzioni sono state introdotte dopo aver visto i risultati sui dati reali. Per ciascuna:
+- è stata scritta nel registro prima della prova, con la sua motivazione fisica;
+- è stata provata una sola volta;
+- il risultato è riportato così com'è.
+
+| Correzione | Motivo | Effetto |
+|---|---|---|
+| D92 Fondo misto: HUST in metà delle prove, bianco nell'altra | Il fondo HUST è impulsivo (curtosi spettrale massima 6–12), quello dei sani CWRU no (0,5–0,8) | Sani CWRU riconosciuti da 1 su 4 a 4 su 4 |
+| D93 Inizio della crescita relativo al livello iniziale dell'indicatore | La soglia assoluta di 1,5 mm scattava subito | RUL invariato (0/9) |
+| D94 Attenuazione solo sopra 14,6·BPFO | Il calo di spostamento del modello è già realistico | Stima fisica più informativa sul simulato; sul reale correlazione di rango della rete da 0,15 a 0,42 |
+| D95 RUL con indicatore di salute scelto dai dati | Evitare il passaggio dai millimetri | 0/9 (andamento "a U", §9.6) |
+
+Il test cieco CWRU è stato eseguito dopo tutte le correzioni ed è rimasto indipendente.
+
+### 9.8 Criteri di successo e conclusioni
+
+| Criterio (D87, D91) | Esito |
+|---|---|
+| 1. Rilevamento sul simulato ≥ 95 % | ✔ 96,8 % |
+| 2. CWRU: sani riconosciuti sani; difetti da 0,18 e 0,53 mm riconosciuti | ✔ 0 hp: 4/4 e 4/4; test cieco 1–3 hp: 15/15 |
+| 3. Lunghezza su UNSW sopra 2 mm, errore medio ≤ 1 mm | ✘ 2,7 mm (stima fisica 1,3 mm) |
+| 4. RUL: valore vero nell'intervallo al 90 % in almeno 6 casi su 9 | ✘ 0/9 dalla vibrazione (6/9 con le dimensioni misurate) |
+
+Il modello fisico v3 basta per **riconoscere** un difetto dell'anello esterno su cuscinetti reali mai visti, senza tarature, anche a carichi diversi da quelli di verifica. Non basta per **misurarne la lunghezza** con la precisione richiesta, né quindi per prevedere la vita residua dalla sola vibrazione.
+
+Il collo di bottiglia non è il metodo di previsione, che funziona con le dimensioni misurate. È la misura del difetto dalla vibrazione sotto circa 4 mm. I limiti sono descritti in `limiti_del_modello.md` §L13bis.
+
+Un miglioramento richiederebbe:
+- una misura della lunghezza valida per i difetti piccoli, per esempio una banda di misura più larga o un sensore di spostamento o di carico come nella prova UNSW;
+- più vite reali complete per tarare la soglia di fine vita.
+
+## 10. Prossimi passi
+
+1. Revisione della pipeline `ML/v3/` da parte del secondo membro del gruppo (`ML/v3/LEGGIMI.md`).
+2. Verifica con il docente se il RUL è un requisito obbligatorio, e definizione del prodotto finale. Con i risultati attuali, un'interfaccia potrebbe fornire in modo affidabile la presenza del difetto e un'indicazione grossolana della gravità, ma non la vita residua.
 
 ---
 
@@ -303,7 +424,8 @@ Sani e guasti sono separati da più di un ordine di grandezza. Lieve e grave son
 | `setup_progetto.m` | Da lanciare all'inizio di ogni sessione MATLAB (imposta il path e la cache) |
 | `modello/` | `modello_sano.slx`, `params_modello_sano.m` (parametri), `build_modello_sano.m` (ricostruisce il modello); `modello_guasto.slx`, `params_guasto.m`, `build_modello_guasto.m` (modello con guasto) |
 | `script/` | `bearing_params.m` (frequenze di guasto), `rigidezza_hertz_6205.m` (rigidezza del cuscinetto), `verifica_albero_rigido.m` (verifica FE), `run_baseline_sano.m` (simulazione e salvataggio della baseline), `run_baseline_tutte_velocita.m` (baseline a tutte le velocità e riepilogo), `salva_prova.m` (salvataggio nel formato dati standard), `genera_impulsi_guasto.m` (treno di impulsi del guasto), `simula_prova_guasto.m` (una prova con guasto), `prova_pilota_guasto.m` (verifica del modello con guasto), `griglia_dataset.m` (definizione unica dei gruppi del dataset), `genera_dataset.m` e `crea_indice_dataset.m` (dataset), `estrai_feature.m`, `costruisci_tabella_feature.m`, `esporta_ml_ready.m`, `verifica_feature.m` e `verifica_regressione_feature.m` (feature, con i parametri in `modello/params_feature.m`), `ridge_riferimento.m`, `verifica_notebook_ridge.m` e `valuta_test_carico.m` (replica in MATLAB del modello di riferimento), `costruisci_feature_cwru.m` (feature dei record reali CWRU) |
-| `ML/` | `classification.ipynb`: modelli di Machine Learning in Python (Fase 4: ridge, Random Forest, MLP, verifica sul CWRU) |
+| `ML/` | `classification.ipynb`: modelli di Machine Learning in Python (Fase 4: ridge, Random Forest, MLP, verifica sul CWRU); `v3/`: pipeline del dataset v3 (rilevamento, lunghezza, classi, verifica su CWRU e UNSW, RUL, anche con indicatore di salute in `rul_indicatore.py`; test cieco `test_cieco_cwru.py`; guida in `v3/LEGGIMI.md`) |
+| `modello/` e `script/` (v3) | `parametri_v3.m`, `build_modello_v3.m` → `modello_v3.slx`; `profilo_difetto.m`, `simula_prova_v3.m`, `salva_prova_v3.m`; `piano_dataset_v3.m`, `crea_piani_v3.m`, `genera_dataset_v3.m`, `lancia_notte_v3.m`, `stato_dataset_v3.m`; `acquisizione.m`, `fondo_reale_v3.m`, `estrai_feature_v3.m`, `lunghezza_da_spostamento.m`, `costruisci_tabella_v3.m`, `costruisci_feature_reali_v3.m`, `costruisci_feature_cwru_cieco_v3.m`, `figure_v3.py` (figure dei risultati); dati UNSW: `analisi_unsw.m`, `rigidezza_carico_unsw.m`, `confronto_unsw_modello.m`, `risonanze_banchi_reali.m`, `digitalizza_unsw.py` |
 | `dati/` | File generati (non nel repository, distribuiti come release): frequenze, baseline, `cwru/` (file del dataset CWRU usati come riferimento e tabella delle loro feature), `cwru_esteso/` (altri record CWRU, tenuti da parte per la verifica indipendente), `pilota/` (prova pilota), `dataset/` e `dataset_test_*/` (prove, con `dataset_indice.csv`), `dataset_features/` (tabelle delle feature e tabelle per il ML) |
 | `report/` | Questo report, `registro_decisioni.md` (tutte le scelte tecniche), `diario_modifiche.md` (storico), `guida_modello_sano.md` (spiegazione da zero del modello sano), `spiegazioni_da_zero.md` (tutto il progetto spiegato con i calcoli, per chi parte da zero), `note_tecniche/`, `documentazione/` (scheda del 6205, catalogo e scheda SKF, pagina CWRU), `upgrade_futuri/` (miglioramenti rimandati), `figure/` |
 | `planning/` | Piani operativi delle fasi 0–5 |

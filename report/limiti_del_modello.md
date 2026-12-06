@@ -194,6 +194,8 @@ Per stimare la severità l'rms da solo **non basta**: servono anche le feature c
 
 ## L9. Il RUL è stato rimosso dagli obiettivi (D59)
 
+> *Superato il 03/12/2026: il RUL è di nuovo un obiettivo (D75), sulle vite reali UNSW. Vedi L13.*
+
 Il RUL era nell'obiettivo iniziale D02, ma è stato rimosso il 10/11/2026. Non si svilupperanno sequenze di degrado né una LSTM per predire il tempo residuo: nelle condizioni del progetto non ci sono dati reali run-to-failure adeguati e verificabili.
 
 `script/costruisci_sequenze.m` resta codice storico non usato. La Fase 4 verifica invece la stima di severità/classificazione e il trasferimento della rete dal simulato al CWRU; il limite emerso è descritto in L2.
@@ -284,6 +286,47 @@ Se il problema è "più vibrazione = difetto più largo", si può allenare la re
 
 ---
 
+## L13. I limiti del modello v3 (risimulazione, 03/12/2026)
+
+Il modello del difetto v3 (D81) calcola la forza persa dalla sfera che entra nel vuoto, invece di imporre un colpo. Risolve i limiti L1, L5, L8 e L12 per quanto riguarda la forma del segnale e la scala (fino a 9 mm, tante macchine diverse). Ne restano altri, dichiarati:
+
+- **Sfera senza massa propria**: la forza persa segue subito la geometria; manca l'urto della sfera sul bordo di uscita, quindi l'evento di uscita è più netto del vero.
+- **Spigoli del difetto vivi** (profilo circolare troncato): nel reale gli spigoli si arrotondano con l'uso.
+- **Ampiezza**: nelle condizioni del banco UNSW il modello vibra 7–25 volte più forte, con kurtosis 11–22 contro 4–10 (note tecniche Fase 6 §3.3). Per questo la rete non usa ampiezze assolute (D86) e il segnale simulato si attenua a caso di 1–10 volte prima del fondo (D90). Non è una taratura: è una copertura dell'incertezza.
+- **Stima fisica della lunghezza** (D84): sui dati veri segue la crescita ma la sottostima (0,8–2,1 mm sopra 2 mm) e non funziona sotto ~1,5 mm.
+- **RUL**: con 3 sole vite reali, che crescono a velocità diverse di circa 2 volte, anche con le dimensioni misurate la stima centrale del RUL sta entro il 20 % solo in 2 casi su 9 (errore relativo mediano 43 %); l'intervallo previsto al 90 % contiene il valore vero in 6 casi su 9. Il RUL dà un'idea di quanto manca, non il valore esatto (criterio D91). Il limite è nei dati, non nella rete.
+
+### L13bis. Risultati finali del 06/12/2026 (note tecniche Fase 6 §8)
+
+**Cosa funziona**
+- Rilevamento del difetto sul simulato mai visto: 96,8 %.
+- CWRU a 0 hp: sani 4/4, difetti con BPFO 4/4.
+- **Test cieco CWRU a 1–3 hp, carichi mai visti: 15/15** (difetti 12/12, sani 3/3).
+
+**Limiti trovati, in ordine di importanza**
+
+1. **Il RUL dalla vibrazione non si raggiunge con i dati disponibili** (0/9 con la lunghezza della rete, 1/9 con la stima fisica, 0/9 con un indicatore di salute scelto dai dati, D95).
+   - Il metodo di previsione funziona: 6/9 con le dimensioni misurate.
+   - Il problema è la misura del difetto dalla vibrazione. Sui 3 cuscinetti UNSW le stime **scendono** nella prima metà della crescita vera e superano il livello iniziale solo oltre ~4 mm (andamento "a U", figura `v3_unsw_indicatore_U.png`). La crescita diventa visibile solo nell'ultima parte della vita.
+   - Il motivo fisico: sotto ~1–1,5 mm il calo di spostamento dura troppo poco per la banda di misura, e la stima resta ferma al suo valore minimo (~3 mm su UNSW).
+2. **La lunghezza in mm è imprecisa.**
+   - Sul simulato l'errore è ~30 % sopra 1 mm; le stime si schiacciano verso il centro (piccoli sovrastimati, grandi sottostimati).
+   - Su UNSW l'errore medio sopra 2 mm è 2,7 mm.
+   - Sui difetti CWRU (0,18–0,53 mm) la stima è 0,6–3 mm.
+3. **La stima fisica della lunghezza dipende dal montaggio** (note tecniche Fase 6 §8.7).
+   - Funziona se il carico passa dal supporto (montaggio tipo UNSW, cfg 1).
+   - Se il carico è sull'albero e il supporto è fisso (tipo CWRU, cfg 0) il supporto non si abbassa quando la sfera si scarica, per equilibrio: la lunghezza non si può misurare così. Non è un errore del modello, è fisica, e vale anche per le macchine vere.
+4. **Correzioni fatte dopo aver visto i dati reali** (D92–D95), dichiarate, un tentativo ciascuna:
+   - fondo misto HUST/bianco (D92), perché il fondo HUST è "a colpi" e i sani reali no;
+   - inizio della crescita relativo (D93);
+   - attenuazione solo sopra la banda del calo (D94), perché il calo del modello era già realistico (0,9–2 volte UNSW) mentre l'eccesso di vibrazione sta nelle alte frequenze;
+   - indicatore di salute (D95).
+
+   Il test cieco è stato fatto dopo tutte le correzioni ed è rimasto pulito.
+5. **Il difetto da 0,014" del CWRU** non si riconosce, né a 0 hp né a 1–3 hp (8 record). È coerente con la letteratura (Smith & Randall 2015).
+
+**Come dirlo all'esame**: "Il sistema riconosce in modo affidabile se il cuscinetto ha un difetto, anche su un banco reale e a carichi mai visti. Dà un'idea grossolana della gravità. Non riesce a prevedere la vita residua dalla sola vibrazione, perché sotto circa 4 mm la vibrazione non segue la crescita del difetto. Il metodo di previsione funziona se si conosce la dimensione del difetto."
+
 ## Riepilogo: limite → upgrade
 
 | Limite | Upgrade che lo affronterebbe | Stato |
@@ -297,5 +340,7 @@ Se il problema è "più vibrazione = difetto più largo", si può allenare la re
 | L7 dipendenza dalla velocità | U05 | rimandato, priorità alta |
 | L7 un solo livello di rumore | U06 | rimandato, Fase 5 |
 | L9 RUL | **D59** | rimosso dagli obiettivi; nessuna LSTM/RUL in Fase 4 |
+| L13bis RUL dalla vibrazione (v3) | D93, D95 (provati, non bastano); servirebbero più vite reali o una misura del difetto valida sotto ~4 mm | limite dichiarato (06/12/2026) |
+| L13bis lunghezza in mm | D94 (aiuta poco sul reale) | limite dichiarato |
 | L11 un solo carico, il minimo | gruppi `test_carico_740N` / `_1480N` | verificato (D57): il riconoscimento regge, la severità no; il "non so" funziona |
 | L12 severità sul reale | U15 (modello del colpo), "non so" (L11), secondo dataset reale (U14) | misurato il 17/11/2026 (D60); U15 rimandato |

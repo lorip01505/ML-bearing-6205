@@ -43,9 +43,9 @@ Il machine learning (fase 4) e' in **Python** (decisione D49): `ML/classificatio
 
 La cartella `dati/` (dataset, dati CWRU, prove pilota) **non e' nel repository**: e' troppo pesante e Git conserva ogni versione dei file. Si scarica dalla sezione **Releases** di GitHub, una release per ogni versione (`dati-v1`, `dati-v2`, ...).
 
-Release attuale: [dati-v2](https://github.com/PazzaInterAmala/Erasmus_Project/releases/tag/dati-v2) (20/10/2026). La precedente, [dati-v1](https://github.com/PazzaInterAmala/Erasmus_Project/releases/tag/dati-v1), resta disponibile.
+Release attuale: **[dati-v3](https://github.com/PazzaInterAmala/Erasmus_Project/releases/tag/dati-v3) (06/12/2026)**, quella della risimulazione con il modello v3. Contiene **solo le tabelle**: feature delle 7000 + 1050 prove simulate, di CWRU e di UNSW, piani delle simulazioni e log, in tutto circa 3 MB. Basta per rifare la parte ML (`py ML/v3/esegui_v3.py`). Le simulazioni grezze (11 GB) non ci sono: si rifanno identiche dai piani. Elenco completo in `dati/LEGGIMI_dati-v3.md`, dentro lo zip. Scaricare `dati.zip` ([download diretto](https://github.com/PazzaInterAmala/Erasmus_Project/releases/download/dati-v3/dati.zip)) e scompattarlo nella cartella del progetto.
 
-Scaricare **`dati.zip`** (non i file "Source code" che GitHub aggiunge da solo: [download diretto](https://github.com/PazzaInterAmala/Erasmus_Project/releases/download/dati-v2/dati.zip)), poi scompattarlo nella cartella del progetto. Dentro c'e' la cartella `dati/` con:
+Le precedenti, [dati-v2](https://github.com/PazzaInterAmala/Erasmus_Project/releases/tag/dati-v2) (20/10/2026) e [dati-v1](https://github.com/PazzaInterAmala/Erasmus_Project/releases/tag/dati-v1), restano disponibili. Per `dati-v2`, scaricare **`dati.zip`** (non i file "Source code" che GitHub aggiunge da solo: [download diretto](https://github.com/PazzaInterAmala/Erasmus_Project/releases/download/dati-v2/dati.zip)), poi scompattarlo nella cartella del progetto. Dentro c'e' la cartella `dati/` con:
 
 | Cartella | Contenuto |
 |---|---|
@@ -63,8 +63,9 @@ I due gruppi di verifica a carico diverso del 03/11/2026 (`dataset_test_carico_7
 |---|---|---|
 | `dati-v1` | 27/09/2026 | 180 prove (6 livelli di severita', 4 velocita'), CWRU, pilota |
 | `dati-v2` | 20/10/2026 | le stesse 180 prove (identiche) + 100 a nuovi livelli di severita' + 200 di verifica, tabelle delle feature (decisioni D50, D51) |
+| `dati-v3` | 06/12/2026 | risimulazione con il modello v3: tabelle delle feature di 7000 + 1050 prove (macchine sorteggiate, difetto 0,05-9 mm), CWRU, UNSW e test cieco; piani e log (decisioni D64-D95). Senza le simulazioni grezze |
 
-Per sapere con quali dati si e' lavorato, annotare sempre la versione usata (ora `dati-v2`). Quando il dataset viene rigenerato si pubblica una nuova release e quelle vecchie restano disponibili.
+Per sapere con quali dati si e' lavorato, annotare sempre la versione usata (ora `dati-v3`). Quando il dataset viene rigenerato si pubblica una nuova release e quelle vecchie restano disponibili.
 
 ### Formato dei dati
 

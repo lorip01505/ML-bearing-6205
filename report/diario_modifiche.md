@@ -6,6 +6,324 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 06/12/2026 (7) — Zip per la release `dati-v3`
+
+**Cosa**
+- Preparato `C:\Users\lorip\Documents\LOLLO\release_dati-v3\dati.zip` (2,7 MB, 35 file): tabelle delle feature v3, piani, log, feature CWRU/UNSW/test cieco, dimensioni UNSW, con `dati/LEGGIMI_dati-v3.md`. Zip verificato.
+- Esclusi:
+  - simulazioni grezze (11,3 GB): si rifanno dai piani;
+  - dati grezzi UNSW (13 GB): non nostri, si scaricano dalla fonte;
+  - CWRU e `dati-v2`: già nella release `dati-v2`.
+- README aggiornato: release attuale `dati-v3`, tabella delle versioni.
+
+**Perché**: GitHub accetta file di release fino a 2 GB; al collega servono solo le tabelle per la parte ML.
+
+**File**: nuovo `dati/LEGGIMI_dati-v3.md` (fuori da git, dentro lo zip); modificato `README.md`.
+
+**Aperti**: l'utente crea la release con tag `dati-v3` e carica lo zip.
+
+---
+
+## 06/12/2026 (6) — Test cieco CWRU 1–3 hp, figure, report e documenti finali della risimulazione
+
+**Cosa**
+- **Test cieco CWRU 1–3 hp**, una volta, con il sistema di §8.8 congelato: **15 su 15** (difetti 0,18 e 0,53 mm a carichi mai visti 12/12, sani 3/3). Il difetto da 0,014" non è riconosciuto (0/6, non conta, D87). Note tecniche Fase 6 §8.9.
+  - Nel file `test_cieco_cwru.csv` la colonna `L_vera` è in metri: conversione dei pollici con 0,0254 in `costruisci_feature_cwru_cieco_v3.m`. Non cambia le uscite; il file non si rifà.
+- Attività pianificata "Simulazioni v3 (progetto diagnostica)" **disattivata** (non eliminata).
+- Nuovo `script/figure_v3.py` → `report/figure/v3_unsw_indicatore_U.png`, `v3_classi_confusione.png`, `v3_errore_per_fascia.png`, `v3_cwru_cieco.png`.
+- Report di consegna: data e stato; esito in §1; §8 (fase 6); §9 diviso in 9.1–9.8, con i risultati (9.5–9.6), le correzioni dichiarate (9.7) e i criteri e le conclusioni (9.8); §10; appendice.
+- `limiti_del_modello.md` §L13bis e riepilogo; `spiegazioni_da_zero.md` §U.
+
+**Perché**: piano di risimulazione §5, passi 5–6.
+
+**File**:
+- nuovi: `script/figure_v3.py`, 4 figure, `dati/cwru_esteso/feature_v3_cwru_cieco.csv`, `ML/v3/risultati/test_cieco_cwru.csv`, `test_cieco_cwru_sintesi.json`;
+- modificati: report, limiti, spiegazioni, note tecniche Fase 6.
+
+**Aperti** (dall'utente): commit e push; chiedere al professore se il RUL è obbligatorio; data dell'esame; revisione del collega di `ML/v3/`; ricaricare STATO e LEGGIMI nel Project di claude.ai.
+
+---
+
+## 06/12/2026 (5) — "Strada C": D94 (g solo sopra la banda del calo) e D95 (RUL con indicatore di salute), un solo tentativo
+
+**Cosa**
+- D94 e D95 scritte nel registro prima di provarle.
+- Tabelle rifatte (nessuna nuova simulazione) e pipeline eseguita una volta.
+- Risultati:
+  - rilevamento 0,968; CWRU sani 4/4; CWRU difetti 4/4; classi 0,73;
+  - UNSW lunghezza MAE 2,67 mm (rango 0,42, prima 0,15);
+  - **RUL con indicatore di salute 0/9**; rete 0/9, stima fisica 1/9, misure vere 6/9.
+- Causa: nella prima metà della crescita vera gli indicatori della vibrazione **scendono** sotto il livello iniziale e lo superano solo vicino alla fine della vita ("a U"; la stima fisica a ~1 mm vale ~3 mm per il limite del metodo).
+- Come stabilito, nessun altro tentativo: il RUL dalla vibrazione è un limite dichiarato (note tecniche Fase 6 §8.8).
+
+**Perché**: scelta dell'utente del 06/12 ("il lavoro migliore possibile").
+
+**File**:
+- modificati: `script/costruisci_tabella_v3.m` (D94), `ML/v3/esegui_v3.py` (indicatore di salute, criterio D95), `ML/v3/rul.py` (soglia come parametro), registro (D94, D95), note tecniche Fase 6 (§8.8, §9);
+- nuovo: `ML/v3/rul_indicatore.py`;
+- rifatti: tabelle delle feature v3 e `ML/v3/risultati/principale_test/`;
+- archiviati: `_archivio/v3_correzione_D92_D93_20261206/`.
+
+**Aperti**: test cieco CWRU 1–3 hp; report di consegna; spiegazioni da zero (RUL e limiti).
+
+---
+
+## 06/12/2026 (4) — Indagine: perché la stima fisica della lunghezza non funziona nel simulato (passo 1)
+
+**Cosa**: indagine solo sui dati simulati, con il criterio scritto prima (note tecniche Fase 6 §8.7). Nessuna modifica a codice, dati o modelli. Risultati:
+- **il programma misura bene** (12 kHz = 100 kHz, uguale alla media sincrona);
+- **cfg 0 (tipo CWRU)**: il calo dello spostamento del supporto non esiste per ragioni fisiche, perché il carico sta sull'albero;
+- **cfg 1 (tipo UNSW)**: il calo c'è e viene misurato (correlazione 0,67 senza fondo, 0,96 a ≤ 800 rpm), ma **il fondo e l'attenuazione g lo coprono** (0,02 nella tabella).
+
+Criterio ≥ 0,9 non raggiunto nemmeno senza fondo.
+
+**Perché**: scelta dell'utente del 06/12 (passo 1 della proposta di miglioramento).
+
+**File**:
+- nuovi: `report/figure/v3_indagine_spostamento.png`, `dati/dataset_v3/indagine_spostamento.csv`, `indagine_spostamento_2.csv`;
+- modificate: note tecniche Fase 6 §8.7.
+
+**Aperti**: autorizzare il confronto della profondità del calo modello/UNSW (riapre i segnali UNSW, solo come taratura). Se il calo del modello è realistico, l'attenuazione g lo seppellisce in modo non realistico e si può correggere senza risimulare.
+
+**Aggiornamento, stesso giorno (confronto autorizzato dall'utente)**:
+- **Il calo del modello è realistico**: 0,9–2 volte quello di UNSW, mentre l'rms è 9–29 volte più alto.
+- g (D90) lo riduce fino a 10 volte senza motivo fisico.
+- Il fondo del dataset (HUST soprattutto) è molto più forte di quello di UNSW a bassa frequenza.
+- Con g solo sopra la banda dello spostamento (prova solo sul simulato) la correlazione in cfg 1 sale da 0,21 a 0,45 (fondo bianco) e da −0,08 a 0,18 (HUST): aiuta, ma non basta.
+- Anche la stima fisica sul reale dà RUL 0–1/9: correggere il dataset da solo non porta il RUL vicino a 6/9.
+
+Note tecniche Fase 6 §8.7, prove 3 e 4. Nessuna modifica a codice o dati.
+
+---
+
+## 06/12/2026 (3) — Correzioni D92 (fondo misto) e D93 (inizio della crescita relativo), un solo tentativo
+
+**Cosa**
+- L'utente sceglie di correggere i due errori con una causa chiara, dichiarando che la correzione viene dopo aver visto i dati reali. Le decisioni sono state scritte nel registro **prima** di provarle.
+- Verifica della diagnosi: il fondo HUST da solo ha `sk_max` 5,9–12,5, il rumore bianco 0,2, i sani CWRU 0,5–0,8.
+- **D92**: fondo misto 50/50 HUST/bianco, sorteggiato per prova, uguale fra sani e guasti. Tabelle rifatte: g e prove HUST identiche a prima.
+- **D93**: per gli indicatori stimati la crescita parte da "base + 3 σ" delle prime 20 registrazioni, non da 1,5 mm.
+- Pipeline rieseguita **una volta**:
+  - CWRU sani **da 1/4 a 4/4** `sano`; difetti CWRU 4/4; rilevamento sul test 0,973 (prima 0,976); classi di vita 0,76 (prima 0,73).
+  - UNSW lunghezza 2,31 mm (prima 1,97); RUL rete 0/9, stima fisica 1/9.
+  - Criteri: 1, 2a e 2b ✔; 3 e 4 ✘.
+  - D93 non basta: la stima della lunghezza su UNSW sale troppo tardi o troppo poco (note tecniche Fase 6 §8.6). Non si fanno altri tentativi.
+
+**Perché**: scelta dell'utente del 06/12 (correzioni dichiarate, un solo tentativo, test cieco intatto).
+
+**File**:
+- modificati: `script/acquisizione.m` (campo `tipo` del fondo), `script/costruisci_tabella_v3.m` (fondo misto, colonna `fondo`), `ML/v3/esegui_v3.py` (`inizio_crescita_relativo`), registro (D92, D93), note tecniche Fase 6 (§8.6, §9);
+- rifatti: `dati/dataset_v3/feature_principale.csv`, `feature_test.csv`, `ML/v3/risultati/principale_test/`;
+- archiviati in `_archivio/v3_prima_correzione_20261206/`: tabelle, risultati e codice della prima esecuzione.
+
+**Aperti**: test cieco CWRU 1–3 hp; report di consegna; un sano simulato con un evento isolato da guardare (facoltativo).
+
+---
+
+## 06/12/2026 (2) — Tabelle delle feature v3 e prima esecuzione della pipeline
+
+**Cosa**
+- `costruisci_tabella_v3('principale')` e `('test')`: 7000 e 1050 righe. Nessun valore mancante; fasce bilanciate.
+- `py ML/v3/esegui_v3.py`, eseguito una volta, senza cambiare niente dopo aver visto i numeri.
+- **Criteri superati**:
+  - rilevamento sul test, balanced accuracy 0,976;
+  - CWRU 130/135/234/238 riconosciuti come guasti.
+- **Criteri non superati**:
+  - CWRU sani: solo 1 su 4 riconosciuto `sano`;
+  - lunghezza su UNSW: MAE sopra 2 mm di 1,97 mm (soglia 1 mm);
+  - RUL della rete nell'intervallo: 0 casi su 9.
+- Cause trovate guardando i dati, senza cambiare niente:
+  - i sani CWRU hanno `sk_max` molto più basso dei sani simulati, che ereditano il fondo impulsivo HUST;
+  - la stima della lunghezza si schiaccia verso il centro;
+  - gli indicatori stimati superano già 1,5 mm nella fase ferma, quindi il modello di degrado vede una retta piatta e dà un RUL infinito.
+- Dettagli in note tecniche Fase 6 §8.
+
+**Perché**: piano di risimulazione §5, passi 2–4.
+
+**File**: nuovi `dati/dataset_v3/feature_principale.csv`, `feature_test.csv`, `ML/v3/risultati/principale_test/` (metriche, tabelle, modello congelato); modificate note tecniche Fase 6 (§8, §9).
+
+**Aperti**: decisione dell'utente sui criteri non superati (riportarli così o correggere dichiarandolo); test cieco CWRU 1–3 hp non ancora fatto; report di consegna da aggiornare dopo la decisione.
+
+---
+
+## 06/12/2026 — Simulazioni v3 finite: 8050 prove, 0 errori
+
+**Cosa**
+- Principale **7000/7000** (finito il 05/12 alle 20:43); test **1050/1050** (finito il 06/12 alle 05:39). **0 errori**, nessun file temporaneo rimasto.
+- Seconda tornata (dal 04/12 alle 23:00, senza limite di tempo): è partito **1 solo processo**, perché al lancio c'erano solo 8,0 GB di RAM libera. Il processo ha fatto da solo le 4248 prove mancanti in circa 30,5 ore: 24 s a prova nel principale, 19–43 s nel test.
+- La protezione della memoria è intervenuta una volta (RAM libera 3,6 GB): il processo ha aspettato ed è ripartito. Fra le prove salvate non c'è nessuna pausa più lunga di 5 minuti.
+- Lo script `notte_v3.ps1` del 04/12 si è chiuso prima della fine, con esito 0x8007042B (processo terminato in modo anomalo; causa non trovata). Il processo MATLAB, che è indipendente, ha continuato. Il 05/12 alle 23:00 lo script ha visto la simulazione in corso e non ne ha lanciate altre, come previsto.
+
+**Perché**: completamento del dataset v3 (piano di risimulazione §4).
+
+**File**: dati nuovi in `dati/dataset_v3/principale/` e `dati/dataset_v3/test/`; log in `dati/dataset_v3/`.
+
+**Aperti**: piano di risimulazione §5 (tabelle delle feature, pipeline ML, criteri, test cieco CWRU). L'attività pianificata resta attiva fino all'8/12, ma non fa niente: trova tutte le prove già fatte e si chiude.
+
+---
+
+## 04/12/2026 — Prima notte di simulazione v3: 3802 prove, nessun errore
+
+**Cosa**
+- Lancio automatico alle 23:00 del 03/12 con 4 processi (RAM libera 17,3 GB al lancio). Fermata da sola dopo 7,5 ore (06:31).
+- **Gruppo principale: 3802 / 7000 prove (54,3 %)**; gruppo test: 0 / 1050 (si fa dopo il principale).
+- 0 errori. Nessuna attesa per mancanza di RAM. Nessun nuovo blocco del PC: l'ultimo evento 41 è quello delle 22:37. Nessun file temporaneo rimasto.
+- Tempo medio per prova 28,3 s (massimo 67 s). Ritmo circa 510 prove all'ora con 4 processi.
+- Restano 4248 prove, circa 8,4 ore: la notte del 04/12 (7,5 ore) più un pezzo della notte del 05/12.
+- Corretta la riga del log in `notte_v3.ps1`. Diceva "processi lanciati" alle 06:31, ma `Start-Process -Wait` aspetta anche i processi figli, quindi quella riga arriva a simulazioni finite. Ora dice "lancio e simulazioni terminati". Il funzionamento non cambia.
+
+**Perché**: controllo dopo la prima notte.
+
+**File**: modificato `script/notte_v3.ps1` (solo il testo del log); dati nuovi in `dati/dataset_v3/principale/`.
+
+**Aperti**: due notti ancora (04/12 e 05/12), con il PC collegato alla corrente. *Superato dalla voce (2) qui sotto: basta la notte del 04/12.*
+
+**(2) Nessun limite di tempo (scelta dell'utente)**
+- L'utente vuole che le simulazioni continuino finché sono tutte fatte, senza fermarsi a un orario.
+- `notte_v3.ps1`: ora `-Ore` vale 0 di default, cioè nessun limite. Lo script lancia `lancia_notte_v3({'principale','test'}, 4, Inf)` e aspetta i processi senza scadenza. Con `-Ore 7.5` si torna al limite.
+- Attività pianificata: tolto il limite di esecuzione di 9 ore (`ExecutionTimeLimit` da PT9H a PT0S). Restano lo stop se si passa a batteria e la riattivazione dalla sospensione.
+- Prova in modalità `-Prova` alle 13:51: funziona (Ore 0, 4248 prove mancanti). Prossimo avvio: 04/12 alle 23:00.
+- Stima: 4248 prove a circa 510 all'ora fanno circa 8,4 ore, quindi la fine è verso le 7:30 del 05/12.
+- Se la mattina il PC viene staccato dalla corrente, Windows ferma l'attività. Le prove già salvate restano; le altre ripartono la sera dopo alle 23:00.
+
+---
+
+## 03/12/2026 (5) — Blocco del PC con 10 processi: causa, misure, correzione (4 processi)
+
+**Cosa**
+- Primo lancio della notte alle 22:05 con 10 processi. Alle 22:11 Windows registra "memoria virtuale insufficiente" (evento 2004); poi il PC si blocca con schermo nero. L'utente lo spegne a forza alle 22:34.
+- Nessuna prova salvata e nessun file rotto (0 file `.mat` e 0 file temporanei). L'attività pianificata è stata disabilitata subito, poi riattivata dopo la correzione.
+- **Causa**: la stima di 2,5 GB a processo veniva dal modello vecchio. Misurato sul v3: circa 3,2 GB a processo (aumento della memoria di sistema durante una prova, con cache nuova). Con circa 13 GB già usati dal PC a riposo, 10 processi non stanno nei 31,4 GB di RAM.
+- **Prova con 4 processi** (12 simulazioni, nessun file salvato): RAM libera minima 6,5 GB; 21–36 s a prova, 63–79 s la prima di ogni processo (compilazione).
+- **Correzioni**:
+  - `genera_dataset_v3`: non inizia una prova se la RAM libera è sotto 4 GB (aspetta fino a 10 minuti, poi quel processo si chiude);
+  - `lancia_notte_v3`: 4 processi di default, partenze a 20 s di distanza;
+  - `notte_v3.ps1`: 4 processi di default, e non più di quanti ne stanno nella RAM libera al lancio (3,2 GB ciascuno più 4 GB per il sistema);
+  - `stato_dataset_v3`: stima delle ore con 4 processi.
+- Le notti diventano **3** (circa 3400 prove a notte).
+
+**Perché**
+Il PC si era bloccato: bisognava trovare la causa e rendere sicuro il lancio automatico.
+
+**File**
+- **Modificati**: `script/genera_dataset_v3.m`, `script/lancia_notte_v3.m`, `script/stato_dataset_v3.m`, `script/notte_v3.ps1`, `planning/piano_risimulazione.md` (§2, §4, §4bis), `report/note_tecniche/fase6_note_tecniche.md` (§5.3, §9), `STATO_PROGETTO.md`.
+
+**Aperti**
+- Verificare stanotte che con 4 processi la RAM resti stabile (log `dati/dataset_v3/log_notte.txt`, `stato_dataset_v3`).
+
+---
+
+## 03/12/2026 (4) — Lancio automatico delle notti alle 23:00
+
+**Cosa**
+- Nuovo `script/notte_v3.ps1`: risveglia il PC dalla sospensione, non parte se il PC va a batteria o se le prove sono già tutte fatte, tiene il PC sveglio finché lavorano i processi, lancia `lancia_notte_v3({'principale','test'}, 10, 7.5)` e scrive il log `dati/dataset_v3/log_notte.txt`.
+- Registrata l'attività pianificata di Windows "Simulazioni v3 (progetto diagnostica)": ogni sera alle 23:00 fino all'8/12/2026, con riattivazione del PC.
+- Nessuna impostazione di sistema cambiata: il PC ha la sospensione S3 e, collegato alla corrente, i timer di riattivazione già attivi e la sospensione automatica disattivata.
+- Provati la modalità di prova e il riconoscimento dei processi.
+
+**Perché**
+Richiesta dell'utente: lanciare le simulazioni in automatico alle 23, con il PC di solito in sospensione.
+
+**File**
+- **Nuovi**: `script/notte_v3.ps1`.
+- **Modificati**: `planning/piano_risimulazione.md` (§4bis), `STATO_PROGETTO.md`.
+
+**Aperti**
+- La riattivazione e il primo lancio vero si verificano stanotte: la mattina guardare `log_notte.txt` e `stato_dataset_v3`.
+
+---
+
+## 03/12/2026 (3) — Criterio del RUL: intervallo affidabile invece di ±20 % (D91); nessuna mail agli autori
+
+**Cosa**
+- Nuovo criterio del RUL (D91, supera D87 punto 4): il RUL vero deve cadere nell'intervallo previsto 5–95 % in almeno 2/3 dei 9 casi (3 vite × 25/50/75 %). Un intervallo senza limite superiore conta come errore. Il ±20 % e l'errore relativo mediano restano come informazione.
+- Codice: `ML/v3/rul.py` registra la quota di previsioni "non arriva mai a 6 mm"; `ML/v3/esegui_v3.py` aggiunge le colonne `errore_rel` e `intervallo_limitato` e valuta il criterio nuovo.
+- Limite superiore con le dimensioni misurate: **6/9 nell'intervallo** (prima si contavano 7/9, compreso un intervallo senza limite superiore, ora escluso), 2/9 entro ±20 %, errore relativo mediano 43 %.
+- Nessuna mail agli autori UNSW: bozza spostata in `_archivio/risimulazione_20261203/`; si usano le dimensioni digitalizzate (D77 aggiornata).
+
+**Perché**
+Scelta dell'utente: il RUL deve dare un'idea affidabile di quanto manca, come l'ora di arrivo stimata di un viaggio, non essere preciso al minuto. Con 3 vite reali che crescono a velocità diverse di 2 volte il ±20 % non lo raggiungono nemmeno le misure perfette. La soglia 2/3 è quella che un intervallo al 90 % ben tarato supera con probabilità 0,99 (binomiale, n = 9). Deciso prima dei risultati della rete.
+
+**File**
+- **Modificati**: `ML/v3/rul.py`, `ML/v3/esegui_v3.py`, `ML/v3/LEGGIMI.md`, `report/registro_decisioni.md` (D91, D87, D77), `report/note_tecniche/fase6_note_tecniche.md` (§4.3, §6.5, §9), `report/report_progetto_meccatronica.md` (§9, §10), `report/limiti_del_modello.md` (L13), `report/spiegazioni_da_zero.md` (§T), `planning/piano_risimulazione.md` (§5, §6), `STATO_PROGETTO.md`.
+- **Spostati**: `report/bozza_mail_autori_unsw.md` → `_archivio/risimulazione_20261203/`.
+
+**Aperti**
+- Con la rete al posto delle misure il criterio potrebbe non essere raggiunto (con le misure è appena sufficiente): si riporterà così com'è.
+
+---
+
+## 03/12/2026 (2) — Risimulazione v3 pronta: modello, dati reali, pipeline Python, RUL; restano solo le simulazioni
+
+**Cosa**
+- **Modello v3** (D81, D82, D85): difetto come perdita del carico di Hertz calcolata in simulazione, con profilo del vuoto e due configurazioni di carico (sull'albero / supporto flottante come UNSW). Verifiche A/B/C e **cancello 1 superato** contro UNSW (due eventi, rms piatto, lunghezza dallo spostamento coerente); il modello vibra 7–25 volte più del reale.
+- **Dati reali**:
+  - UNSW scaricato e analizzato;
+  - rigidezza della biella di carico misurata (3,9·10⁷ N/m);
+  - risonanze dei sani di CWRU, HUST e UNSW;
+  - **dimensioni UNSW digitalizzate** dall'articolo Zhang 2022 (36 punti, D77): la soglia di 1,5 mm è confermata.
+- **Dataset**:
+  - parametri con fonti (D80) e piani scritti (D83: pilota 14, principale 7000, test 1050);
+  - **pilota 14/14 senza errori**, 44 s a prova, riproducibile bit per bit;
+  - generatore reso adatto alle notti: salvataggio atomico, limite di ore, elenco di gruppi, stima delle ore mancanti.
+- **Feature**:
+  - catena comune a 12 kHz (D79) e 16 feature adimensionali (D86);
+  - attenuazione casuale del simulato 1–10× prima del fondo (D90);
+  - feature di CWRU (0 hp) e UNSW calcolate. Sui dati UNSW la stima fisica della lunghezza segue la crescita (rango 0,98–1,0) e la sottostima di 0,8–2,1 mm.
+- **RUL**:
+  - modello di degrado lineare bayesiano (D89, scelto sul fit delle misure: R² 0,97–1,00 contro 0,93–0,97 dell'esponenziale);
+  - tempo in giri equivalenti dall'inizio della crescita (D88);
+  - con le dimensioni misurate: 2/9 entro α = 20 %, 7/9 nell'intervallo 5–95 % (limite superiore del metodo).
+- **Pipeline Python** `ML/v3/`:
+  - rilevamento, lunghezza, classi a 4 vie, allarme, CWRU, UNSW, RUL con tre indicatori;
+  - criteri D87 valutati in automatico, modello congelato;
+  - test cieco CWRU 1–3 hp pronto e **non eseguito**;
+  - provata sul pilota.
+- Registro D79–D90; decisioni vecchie segnate "superate per il dataset v3"; A09 chiusa (D73).
+
+**Perché**
+Richiesta dell'utente: fare tutto, compreso il codice Python (il collega lo rivedrà), fino al punto in cui restano solo le simulazioni da lanciare di notte.
+
+**File**
+- **Nuovi**:
+  - `modello/parametri_v3.m`, `modello/build_modello_v3.m`, `modello/modello_v3.slx`;
+  - script del modello, del dataset e delle notti: `script/profilo_difetto.m`, `simula_prova_v3.m`, `salva_prova_v3.m`, `piano_dataset_v3.m`, `crea_piani_v3.m`, `genera_dataset_v3.m`, `lancia_notte_v3.m`, `stato_dataset_v3.m`, `prova_modello_v3.m`;
+  - script della catena e delle feature: `acquisizione.m`, `fondo_reale_v3.m`, `estrai_feature_v3.m`, `lunghezza_da_spostamento.m`, `costruisci_tabella_v3.m`, `costruisci_feature_reali_v3.m`, `costruisci_feature_cwru_cieco_v3.m`;
+  - script dei dati UNSW: `analisi_unsw.m`, `rigidezza_carico_unsw.m`, `confronto_unsw_modello.m`, `risonanze_banchi_reali.m`, `digitalizza_unsw.py`;
+  - `ML/v3/` (`dati.py`, `rul.py`, `esegui_v3.py`, `test_cieco_cwru.py`, `LEGGIMI.md`);
+  - `planning/piano_risimulazione.md`, `report/note_tecniche/fase6_note_tecniche.md`, `report/bozza_mail_autori_unsw.md`;
+  - figure `report/figure/v3_passaggio_{A,B,C}.png`, `confronto_unsw_modello.png`, `risonanze_banchi_reali.png`, `unsw_test{1,3}_panoramica.png`.
+- **Dati** (non in git): `dati/dataset_v3/` (piani, pilota, `feature_pilota.csv`), `dati/unsw/` (archivi, estratti, `dimensioni_misurate.csv`, `feature_v3_unsw.csv`, `rigidezza_carico.txt`), `dati/cwru/feature_v3_cwru.csv`.
+- **Modificati**: `report/registro_decisioni.md`, `report/report_progetto_meccatronica.md` (§1, §8, nuovi §9–§10, appendice), `report/limiti_del_modello.md` (L9, nuovo L13), `report/spiegazioni_da_zero.md` (nuovo §T), `report/analisi_progetto_e_piano_03-12-2026.md` (§6–§7), `planning/piano_miglioramento_zero_shot.md` (superato), `STATO_PROGETTO.md`.
+
+**Aperti**
+- Simulazioni principale + test: **2 notti** con 10 processi (piano §2–§4), da lanciare dall'utente.
+- Poi: tabelle delle feature, pipeline, criteri D87, test cieco (piano §5).
+- Mail agli autori UNSW (bozza pronta).
+- Revisione del collega.
+- Togliere l'articolo Zhang dal repository prima di renderlo pubblico.
+
+---
+
+## 03/12/2026 — Analisi del progetto e valutazione critica del piano di risimulazione
+
+**Cosa**
+- Letti il codice principale e i documenti chiave; scritta un'analisi con la valutazione, una per una, delle scelte del 26/11 (pro, contro, giudizio) e un ordine dei passi A–G leggermente modificato (scaricare UNSW prima del passo C; due "cancelli" di controllo). Nessuna decisione presa: proposte e domande per l'utente nel §7 dell'analisi.
+- Trovati 7 punti nuovi (N1–N7). Il principale (N1, verificato): la forza del colpo agisce sullo stesso corpo rigido su cui si misura l'accelerazione, quindi circa metà di ogni picco simulato è −F/m_h "diretto". Inoltre l'uscita del modello è campionata a 20 kHz senza filtro anti-aliasing. Altri: l'intervallo di c_rad di Friswell va scalato con k (N3); in UNSW il carico è orizzontale (N4); HUST non può essere insieme fondo e verifica (N5); il formato dati v1 non regge la scala in mm (N6); con i parametri sorteggiati vanno ricalcolate le grandezze derivate (N7).
+- Nuovo `script/verifica_forza_diretta_sensore.m` (legge 4 prove del dataset, non simula, non scrive file).
+
+**Perché**
+Richiesta dell'utente: avere un quadro completo e capire se le scelte del 26/11 valgono la pena prima di cominciare i passi A–G.
+
+**File**
+- Nuovi: `report/analisi_progetto_e_piano_03-12-2026.md`, `script/verifica_forza_diretta_sensore.m`.
+- Modificati: questo diario.
+
+**Aperti**
+Le sei domande del §7 dell'analisi (etichetta in mm, intervalli per copertura dei banchi reali, ruolo di HUST, RUL facoltativo, data dell'esame, accordo con il collega).
+
+---
+
 ## 26/11/2026 (5) — Verifica di fattibilità e recap per il 3/12
 
 **Cosa**
