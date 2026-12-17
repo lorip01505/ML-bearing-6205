@@ -1,0 +1,294 @@
+{
+  "gruppo_train": "principale",
+  "gruppo_test": "test",
+  "versione": "v3.2_D99_D100",
+  "rilevamento": {
+    "n_train": 7000,
+    "n_test": 1050,
+    "cv_balanced_accuracy": {
+      "logistica": 0.9655833333333333,
+      "boosting": 0.9694166666666666
+    },
+    "scelto": "boosting",
+    "test_balanced_accuracy": 0.9694444444444444,
+    "test_confusione_[sano,difetto]": [
+      [
+        146,
+        4
+      ],
+      [
+        31,
+        869
+      ]
+    ]
+  },
+  "lunghezza": {
+    "n_train": 1422,
+    "n_test": 216,
+    "cv_MAE_mm": {
+      "boosting": 0.42533782833533434,
+      "boosting_l1": 0.40660707837413607,
+      "rf": 0.43500986873315955,
+      "mlp": 0.578458612405292
+    },
+    "scelto": "boosting_l1",
+    "test_MAE_mm": 0.44301083688368714,
+    "test_bias_mm": -0.1407028074267948,
+    "test_spearman": 0.9169613832029435,
+    "test_per_fascia": [
+      {
+        "fascia_mm": "0-0.5",
+        "n": 42,
+        "MAE_mm": 0.17707760009512072,
+        "bias_mm": 0.13884465284112513,
+        "MAE_rel": 0.7629265452296052
+      },
+      {
+        "fascia_mm": "0.5-1",
+        "n": 36,
+        "MAE_mm": 0.33175399535860733,
+        "bias_mm": 0.23995984341782503,
+        "MAE_rel": 0.4468075107856875
+      },
+      {
+        "fascia_mm": "1-2",
+        "n": 37,
+        "MAE_mm": 0.48247149367367875,
+        "bias_mm": -0.14811495937985578,
+        "MAE_rel": 0.33463931648658746
+      },
+      {
+        "fascia_mm": "2-4",
+        "n": 43,
+        "MAE_mm": 0.4220532411007053,
+        "bias_mm": -0.18964723894382485,
+        "MAE_rel": 0.1367672616381075
+      },
+      {
+        "fascia_mm": "4-6",
+        "n": 37,
+        "MAE_mm": 0.664611812696313,
+        "bias_mm": -0.4920827997147228,
+        "MAE_rel": 0.1322692693433054
+      },
+      {
+        "fascia_mm": "6-8.2",
+        "n": 21,
+        "MAE_mm": 0.7485507631881652,
+        "bias_mm": -0.6199851345463221,
+        "MAE_rel": 0.1045584171460022
+      }
+    ]
+  },
+  "classi_vita_test_lunghezza": {
+    "accuratezza": 0.8472222222222222,
+    "balanced_accuracy": 0.8256190296631473,
+    "ordine": [
+      "iniziale",
+      "in crescita",
+      "avanzato"
+    ],
+    "confusione_righe_vere": [
+      [
+        89,
+        7,
+        0
+      ],
+      [
+        12,
+        37,
+        3
+      ],
+      [
+        3,
+        8,
+        57
+      ]
+    ]
+  },
+  "uscita_D100_test_lunghezza": {
+    "ordine": [
+      "sotto soglia",
+      "allarme"
+    ],
+    "accuratezza": 0.9351851851851852,
+    "confusione_righe_vere": [
+      [
+        145,
+        3
+      ],
+      [
+        11,
+        57
+      ]
+    ],
+    "MAE_mm_veri_sopra_3.5": 0.6909477456351537,
+    "bias_mm_veri_sopra_3.5": -0.5187913123362109,
+    "MAE_mm_veri_sotto_3.5": 0.3290938788086889
+  },
+  "allarme_3.5mm_test_lunghezza": {
+    "segnalati_su_veri": [
+      57,
+      68
+    ],
+    "falsi_su_sotto_soglia": [
+      3,
+      148
+    ]
+  },
+  "cwru": [
+    {
+      "record": "97",
+      "L_vera": 0.0,
+      "p_difetto": 0.45215619394562634,
+      "uscita": "sano"
+    },
+    {
+      "record": "98",
+      "L_vera": 0.0,
+      "p_difetto": 0.04457725354822132,
+      "uscita": "sano"
+    },
+    {
+      "record": "99",
+      "L_vera": 0.0,
+      "p_difetto": 0.04715006480075404,
+      "uscita": "sano"
+    },
+    {
+      "record": "100",
+      "L_vera": 0.0,
+      "p_difetto": 0.034377258573467545,
+      "uscita": "sano"
+    },
+    {
+      "record": "130",
+      "L_vera": 0.1778,
+      "p_difetto": 0.9992628226708432,
+      "uscita": "difetto presente"
+    },
+    {
+      "record": "197",
+      "L_vera": 0.3556,
+      "p_difetto": 0.029946596238156768,
+      "uscita": "sano"
+    },
+    {
+      "record": "234",
+      "L_vera": 0.5334,
+      "p_difetto": 0.9999378323198598,
+      "uscita": "difetto presente"
+    },
+    {
+      "record": "135",
+      "L_vera": 0.1778,
+      "p_difetto": 0.9996720721539096,
+      "uscita": "difetto presente"
+    },
+    {
+      "record": "201",
+      "L_vera": 0.3556,
+      "p_difetto": 0.5606409715106129,
+      "uscita": "difetto presente"
+    },
+    {
+      "record": "238",
+      "L_vera": 0.5334,
+      "p_difetto": 0.9998319800326421,
+      "uscita": "difetto presente"
+    }
+  ],
+  "unsw": {
+    "registrazioni_rilevate": "326/326",
+    "MAE_mm_L_rete_sopra_2mm": 1.3986382846691794,
+    "bias_mm_L_rete_sopra_2mm": -1.3986382846691794,
+    "MAE_mm_L_fisica_sopra_2mm": 1.5691501435987127,
+    "MAE_mm_L_rete_tutti": 1.6241092485105113,
+    "MAE_mm_L_rete_sotto_1.5mm": 2.303458033485201,
+    "L_rete_sotto_1.5mm_min_max": [
+      1.887673227544197,
+      7.289674287793924
+    ],
+    "spearman_L_rete_tutti": 0.5650466793483244,
+    "spearman_L_rete_sopra_2mm": 0.8398419216872957,
+    "spearman_L_fisica_sopra_2mm": 0.8840544151489327,
+    "per_test_sopra_2mm": {
+      "test_1": {
+        "n_sopra_2mm": 6,
+        "MAE_mm": 1.1594897064254972,
+        "bias_mm": -1.1594897064254972,
+        "MAE_fisica_mm": 1.2346705353662832
+      },
+      "test_2": {
+        "n_sopra_2mm": 9,
+        "MAE_mm": 0.8136258701404643,
+        "bias_mm": -0.8136258701404643,
+        "MAE_fisica_mm": 1.2329265705963997
+      },
+      "test_3": {
+        "n_sopra_2mm": 8,
+        "MAE_mm": 2.236138684696745,
+        "bias_mm": -2.236138684696745,
+        "MAE_fisica_mm": 2.198261369400637
+      }
+    },
+    "uscita_D100": {
+      "ordine": [
+        "sotto soglia",
+        "allarme"
+      ],
+      "accuratezza": 0.8611111111111112,
+      "confusione_righe_vere": [
+        [
+          17,
+          2
+        ],
+        [
+          3,
+          14
+        ]
+      ],
+      "MAE_mm_veri_sopra_3.5": 1.7063665050274879,
+      "bias_mm_veri_sopra_3.5": -1.7063665050274879,
+      "L_rete_veri_sopra_3.5_min_max": [
+        2.126392778744508,
+        4.755311171786989
+      ],
+      "MAE_mm_veri_sotto_3.5": 1.550510650574269
+    },
+    "classi_vita_3cls_acc": 0.6111111111111112,
+    "classi_vita_3cls_confusione": [
+      [
+        0,
+        9,
+        2
+      ],
+      [
+        0,
+        8,
+        0
+      ],
+      [
+        0,
+        3,
+        14
+      ]
+    ],
+    "allarme_3.5mm": {
+      "segnalati_su_veri": [
+        14,
+        17
+      ],
+      "falsi_su_sotto_soglia": [
+        2,
+        19
+      ]
+    }
+  },
+  "criteri": {
+    "1_rilevamento_test_bal_acc>=0.95": true,
+    "2a_cwru_sani_97-100_tutti_sano": true,
+    "2b_cwru_130_234_135_238_difetto": true,
+    "3_unsw_MAE_rete_sopra_2mm<=1.2": false
+  }
+}
