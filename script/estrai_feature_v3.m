@@ -44,7 +44,10 @@ function [F, extra] = estrai_feature_v3(x, Fs, rpm)
     [kg, ~, ~, fc, ~, BW] = kurtogram(x, Fs, 4);
     F.sk_max = max(kg(:));
     lo = max(fc - BW/2, 200);  hi = min(fc + BW/2, 0.48*Fs);
-    if hi - lo < 200, lo = max(200, hi - 400); end
+    if hi - lo < 200
+        lo = max(200, hi - 400);
+        if hi - lo < 200, hi = min(0.48*Fs, lo + 400); end
+    end
     [z, p, k] = butter(4, [lo hi]/(Fs/2), 'bandpass');  [sos, g] = zp2sos(z, p, k);
     yb  = filtfilt(sos, g, x);
     env = abs(hilbert(yb));
@@ -55,17 +58,35 @@ function [F, extra] = estrai_feature_v3(x, Fs, rpm)
     for h = 1:3
         F.(sprintf('env_bpfo_rel_%dx', h)) = ampl(h*bpfo)/rms(yb);
     end
-    % SES: righe attorno a BPFO
+    % SES: righe attorno a BPFO; D97: riferimento limitato dentro la banda passante (evita lo stopband)
     se  = env.^2 - mean(env.^2);
     S   = abs(fft(se)).^2/N;  fS = (0:N-1)'*Fs/N;
     [~, i0] = min(abs(fS - bpfo));
-    lin = max(2, i0-5):(i0+5);
-    ref = median(S(fS > 0.5*bpfo & fS < 10*bpfo));
+    lin = max(2, i0-5):min(N, i0+5);
+    f_hi_ref = max(1.5*bpfo, min(10*bpfo, 0.8*(hi - lo)));
+    m_ref = (fS > 0.5*bpfo) & (fS < f_hi_ref);
+    m_ref(lin) = false;
+    if any(m_ref)
+        ref = max(median(S(m_ref)), eps);
+    else
+        ref = max(median(S(fS > 0.5*bpfo & fS < 10*bpfo)), eps);
+    end
     F.ses_bpfo_db = 10*log10(sum(S(lin))/(numel(lin)*ref));
-    % intervalli fra i colpi (picchi dell'inviluppo, uno per periodo)
+    % intervalli fra i colpi (picchi dell'inviluppo con interpolazione parabolica sub-campione, D97)
     dmin = max(1, round(0.5*T*Fs));
     [~, loc] = findpeaks(env, 'MinPeakDistance', dmin, 'SortStr', 'descend', 'NPeaks', n_per);
-    loc = sort(loc);  dT = diff(loc)/Fs*bpfo;
+    loc = sort(loc);
+    loc_f = double(loc);
+    for k_p = 1:numel(loc)
+        j = loc(k_p);
+        if j > 1 && j < N
+            den = env(j-1) - 2*env(j) + env(j+1);
+            if abs(den) > 0
+                loc_f(k_p) = j + 0.5*(env(j-1) - env(j+1))/den;
+            end
+        end
+    end
+    dT = diff(loc_f)/Fs*bpfo;
     F.cv_intervallo = 1.4826*median(abs(dT - median(dT)))/median(dT);
 
     %% Gruppo 2a: lunghezza dal calo di spostamento

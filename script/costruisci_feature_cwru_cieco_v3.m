@@ -18,7 +18,7 @@ function costruisci_feature_cwru_cieco_v3()
     assert(~exist(f_out, 'file'), ['Il test cieco e'' gia'' stato estratto (%s): ', ...
         'non si rifa'' (D73). Se serve davvero, spostare il file in _archivio/ e dichiararlo.'], f_out);
     Fs_feat = 12000;  Tw = 2;
-    L_in = 0.0254*[0.007 0.014 0.021];                     % [mm] da pollici
+    L_in = 25.4*[0.007 0.014 0.021];                       % [mm] da pollici (D97: corretto 0.0254 -> 25.4)
     rpm_hp = [1772 1750 1730];                              % CWRU, sito: 1, 2, 3 hp (se manca il campo RPM)
     rec = {};
     for hp = 1:3
