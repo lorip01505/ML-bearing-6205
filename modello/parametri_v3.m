@@ -117,8 +117,9 @@ function P = derivati(P)
         % forza sul supporto A: carico + precarico della biella alla posizione di equilibrio
         % (la biella idraulica non porta carico statico: reagisce solo alle variazioni).
         % Albero rigido su C (z = 0) e B (z = +L/2), carico F in A (z = -L/2), verso +y:
-        % reazioni R_B = F, R_C = -2F  ->  y_perno_A = 4F/k_C + F/k_B; supporto A piu' in alto di u_stat
-        y_A0 = 4*P.F_load/P.k_C + P.F_load/P.k_rad_B;
+        % reazioni R_B = F, R_C = -2F -> y_perno_A = 4F/k_C + F*(1/k_rad_B + 1/k_p); supporto A piu' in alto di u_stat
+        % D97 (09/12/2026): aggiunta 1/k_p (Montaggio B in serie con Bushing B, prima omessa)
+        y_A0 = 4*P.F_load/P.k_C + P.F_load/P.k_rad_B + P.F_load/P.k_p;
         P.y_hA0 = y_A0 + P.u_stat;
         P.F_house = P.F_load + P.k_carico*P.y_hA0 + P.m_h*9.81;
     end
