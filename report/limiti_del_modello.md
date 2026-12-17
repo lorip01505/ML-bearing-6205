@@ -325,22 +325,50 @@ Il modello del difetto v3 (D81) calcola la forza persa dalla sfera che entra nel
    Il test cieco è stato fatto dopo tutte le correzioni ed è rimasto pulito.
 5. **Il difetto da 0,014" del CWRU** non si riconosce, né a 0 hp né a 1–3 hp (8 record). È coerente con la letteratura (Smith & Randall 2015).
 
-**Come dirlo all'esame**: "Il sistema riconosce in modo affidabile se il cuscinetto ha un difetto, anche su un banco reale e a carichi mai visti. Dà un'idea grossolana della gravità. Non riesce a prevedere la vita residua dalla sola vibrazione, perché sotto circa 4 mm la vibrazione non segue la crescita del difetto. Il metodo di previsione funziona se si conosce la dimensione del difetto."
+### L13ter. Aggiornamento v3.1 del 09/12/2026 (senza RUL, D96–D98)
+
+*Parzialmente superato da L13quater (17/12/2026): i numeri UNSW qui sotto sono della v3.1.*
+
+Dopo l'audit del 09/12/2026 il **RUL è stato rimosso dagli obiettivi** (D96, non obbligatorio), sono stati corretti i bug di codice (D97: `Montaggio B` in `cfg = 1`, `ses_bpfo_db`, unità `cwru_cieco`, `cv_intervallo`) e sono stati separati rilevatore e regressore di lunghezza (`cfg = 1`, `1–8,2 mm`, fondo bianco, bersaglio lineare `L_mm`, D98).
+
+**Cosa funziona adesso**
+- **Rilevamento `sano`/`difetto`:** `96,9 %` sul simulato; CWRU `0 hp` `4/4` sani e `4/4` guasti; CWRU `1–3 hp` `15/15` sui record che contano (`12/12` difetti + `3/3` sani non ciechi) + `1/6` su `0,014"`; UNSW `326/326`.
+- **Lunghezza in mm e classi di severità su UNSW (`L ≥ 2 mm`):** `MAE = 1,23 mm` (**Test 1 `0,98 mm`, Test 2 `0,71 mm`, Test 3 `2,00 mm`**), correlazione `ρ = 0,90`, batte la formula fisica pura (`1,57 mm`); classi `in crescita` `8/8` (`100 %`) e `avanzato` `14/17` (`82 %`); **allarme `3,5 mm`: `14/17`**.
+
+**Limiti onesti che restano**
+1. **Sotto `~2 mm` la lunghezza in mm non è stimabile** su macchine sconosciute (né su CWRU `0,18–0,53 mm`, né nella fase iniziale UNSW `< 1,5 mm`, dove `L_spost_mm` resta al valore minimo di banda `~2,7–3,5 mm` e genera i `5/19` falsi allarmi `3,5 mm`). Sotto `2 mm` il sistema rileva comunque subito la presenza del difetto.
+2. **La stima in mm richiede un montaggio in cui il supporto può muoversi sotto carico (`cfg = 1`, tipo UNSW)**: su carcassa fissa (`cfg = 0`, tipo CWRU) il calo di spostamento non esiste per equilibrio.
+3. **Trasparenza sui test reali**: i sani CWRU `98–100` non erano ciechi (già nella verifica `0 hp`) e le correzioni D96–D98 seguono l'analisi dei bug su v3, quindi la verifica UNSW è una verifica post-correzione e non un test cieco intatto.
+4. **CWRU `0,014"` (`197–204`)**: resta quasi del tutto invisibile (`1/6` a 1–3 hp), coerentemente con Smith & Randall (2015).
+
+**Come dirlo all'esame:** *"Il modello fisico Simscape basta per allenare un sistema di ML completamente zero-shot che (1) riconosce in modo affidabile la presenza del guasto su cuscinetti reali mai visti (CWRU e UNSW) e (2) segue la crescita dello sfaldamento in millimetri e l'allarme a 3,5 mm sopra i 2 mm su prove reali UNSW (MAE 1,23 mm, correlazione 0,90), migliorando la sola misura fisica. Sotto 2 mm e su montaggi a carcassa fissa la lunghezza non è separabile nel tempo a 12 kHz, quindi lì il sistema resta un rilevatore di guasto."*
+
+### L13quater. Aggiornamento v3.2 del 17/12/2026 (D99–D100): cosa resta davvero
+
+L'analisi del 17/12 (note tecniche Fase 6 §8.11–§8.12) ha corretto alcune affermazioni di L13ter.
+
+**Cosa funziona**
+- **Rilevamento `sano`/`difetto`:** invariato (sopra).
+- **Soglia di allarme a 3,5 mm (D100):** uscita giusta in **31/36** misure UNSW (17/19 sotto soglia, 14/17 in allarme) e nel 94 % del test simulato.
+
+**Limiti onesti che restano**
+1. **Sotto ~1,5 mm la dimensione non si misura sul reale.** Anche allenando il regressore sui difetti piccoli (D99) le 11 misure UNSW `< 1,5 mm` sono stimate 1,9–7,3 mm. Spiegazione semplice: a 345 rpm un difetto di 0,66 mm fa scendere la sfera di al più 11 µm per 2 ms, meno di quanto durano le vibrazioni lasciate dal colpo (2–4 ms); nei dati UNSW la firma alla BPFO di questi difetti è circa 10 volte più debole che nel simulato. Per questo le classi `iniziale` e `in crescita` sono unite in `sotto soglia` (D100).
+2. **La lunghezza in mm sul reale è solo indicativa.** Sopra 3,5 mm le stime UNSW restano fra 2,1 e 4,8 mm anche per difetti fino a 8,6 mm (errore medio 1,71 mm, sempre per difetto; sul simulato 0,69 mm). Causa probabile: il modello vibra 7–25 volte più del banco reale, con colpi più secchi (spigoli vivi del difetto, sfera senza massa, formula linearizzata del carico che supera `Q_max` fino a 2,5 volte).
+3. **"Batte la stima fisica" vale poco:** sopra 2 mm la rete (1,40 mm) fa meglio della stima fisica (1,57 mm) e di una stima costante a 3,85 mm (1,61 mm) di poco; il suo punto forte è l'ordine dei difetti (ρ = 0,84), non la scala.
+4. **Scelte fatte dopo aver visto UNSW:** fondo solo bianco per la lunghezza (D98, vale 0,2–0,3 mm; D94 lo aveva scartato), dominio `0–8,2 mm` (D99, un solo tentativo, peggiora l'errore sopra 2 mm da 1,23 a 1,40 mm ma riduce i falsi allarmi da 5 a 2). Vanno dichiarate.
+5. **Specificità su sani reali mai visti non testata** (i sani CWRU 98–100 erano già noti, UNSW non ha sani). Il sano 97 è al limite (`p = 0,45`).
+
+**Come dirlo all'esame:** *"Il modello fisico basta per allenare, solo su dati simulati, un sistema che riconosce la presenza del guasto su cuscinetti reali mai visti (CWRU e UNSW) e che sul banco UNSW dice correttamente se il difetto ha superato la soglia di allarme di 3,5 mm in 31 casi su 36. La lunghezza in millimetri sul reale è solo indicativa: sotto circa 1,5 mm il segnale è troppo piccolo per misurarla, e sopra la soglia il modello, più impulsivo del reale, porta a sottostimarla. Migliorare il modello del colpo è il passo successivo."*
 
 ## Riepilogo: limite → upgrade
 
 | Limite | Upgrade che lo affronterebbe | Stato |
 |---|---|---|
-| L1 modello più pulito | U02, U03 (+ risposta più smorzata) | rimandati |
-| L2 classificatore non trasferibile | **U14** | baseline zero-shot verificata (10/11/2026, rifatta il 17/11 con le feature corrette): sano/guasto 7/7 (5 per il motivo giusto, L12), severità dei difetti grandi sottostimata; variante senza ampiezza provata e scartata (D60); adattamento da valutare sul test cieco CWRU 1–3 hp (A09) |
-| L3 rumore bianco | U02 | rimandato, Fase 5 |
-| L4 niente modulazione a 1× | U03 | rimandato, Fase 5 |
-| L5 albero rigido | U01 | rimandato |
-| L5 velocità esatta | U09 | rimandato |
-| L7 dipendenza dalla velocità | U05 | rimandato, priorità alta |
-| L7 un solo livello di rumore | U06 | rimandato, Fase 5 |
-| L9 RUL | **D59** | rimosso dagli obiettivi; nessuna LSTM/RUL in Fase 4 |
-| L13bis RUL dalla vibrazione (v3) | D93, D95 (provati, non bastano); servirebbero più vite reali o una misura del difetto valida sotto ~4 mm | limite dichiarato (06/12/2026) |
-| L13bis lunghezza in mm | D94 (aiuta poco sul reale) | limite dichiarato |
-| L11 un solo carico, il minimo | gruppi `test_carico_740N` / `_1480N` | verificato (D57): il riconoscimento regge, la severità no; il "non so" funziona |
-| L12 severità sul reale | U15 (modello del colpo), "non so" (L11), secondo dataset reale (U14) | misurato il 17/11/2026 (D60); U15 rimandato |
+| L1 modello più pulito | D81, D90, D92, D94 (v3) | in parte compensato (feature senza ampiezze assolute D86 + attenuazione `g`) |
+| L2 classificatore non trasferibile | **v3 / v3.1 (D64–D98)** | **risolto** per il rilevamento (CWRU + UNSW) e per la soglia di allarme 3,5 mm su UNSW (31/36, D100); lunghezza in mm sul reale solo indicativa (L13quater); manca un test cieco con sani reali mai visti |
+| L3 rumore bianco | D63, D72, **D92** (fondo misto HUST/bianco) | affrontato in v3 |
+| L4 niente modulazione a 1× | U03 | rimandato |
+| L5 albero rigido / velocità esatta | U01, U09 | rimandati |
+| L9 RUL | **D96** | **rimosso definitivamente dagli obiettivi** (non obbligatorio; archiviato) |
+| L11 un solo carico (v2) | **D80, D85** (`150–10.500 N` in v3) | superato in v3 |
+| L12/L13ter severità sub-mm (`< 2 mm`) e CWRU `0,014"` | limite fisico (12 kHz + montaggio `cfg = 0` + CWRU CC-7) | limite dichiarato (09/12/2026) |

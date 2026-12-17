@@ -1,82 +1,69 @@
 # Diagnostica predittiva di un cuscinetto a rotolamento SKF 6205
 
-Progetto di meccatronica: modello Simscape Multibody di un sistema rotante con cuscinetto SKF 6205 (guasto sull'anello esterno, frequenza BPFO), generazione di un dataset di vibrazioni simulate, estrazione di feature e machine learning (classificazione sano / lieve / grave e stima del RUL con LSTM).
+Progetto di meccatronica: modello fisico Simscape Multibody di un sistema rotante con cuscinetto SKF 6205 (sfaldamento sull'anello esterno, frequenza BPFO), generazione di `8.050` prove simulate su macchine sorteggiate, estrazione di 16 feature adimensionali/fisiche e Machine Learning in Python allenato **solo su dati simulati** per:
+1. **rilevamento `sano` / `difetto presente`** (verificato zero-shot su **CWRU** `0–3 hp` e **UNSW**);
+2. **allarme quando il difetto supera `3,5 mm`** (`sotto soglia` / `allarme`, verificato zero-shot su **UNSW**: `31/36`) con una **lunghezza in mm indicativa**.
 
-- Modello fisico e dataset: Lorenzo
-- Estrazione delle feature e pipeline ML: Sirio
+- Modello fisico, dataset e feature MATLAB: Lorenzo
+- Pipeline ML e revisione: Sirio e Lorenzo
+
+## Risultati chiave (v3.2, 17/12/2026)
+
+| Compito | Test simulato | Verifica reale (zero-shot dal simulato) |
+|---|---|---|
+| **Rilevamento `sano` / `difetto`** | **96,9 %** balanced accuracy (`1.050` prove) | CWRU `0–3 hp`: **4/4** sani, **16/16** difetti `0,007"/0,021"` (`0,014"` escluso per D87); UNSW: **326/326** |
+| **Soglia di allarme `3,5 mm`** (D100) | **94 %** (`145/148` sotto soglia, `57/68` allarme) | UNSW: **`31/36`** (`17/19` sotto soglia, `14/17` allarme) |
+| **Lunghezza in mm** (indicativa) | **MAE `0,44 mm`** (`ρ = 0,92`, `0–8,2 mm`) | UNSW: sopra `3,5 mm` MAE `1,71 mm` (stime `2,1–4,8 mm`, sempre per difetto); sotto `1,5 mm` non distinguibile |
+
+*(Dettagli completi e limiti dichiarati in `report/report_progetto_meccatronica.md` §9 e `report/limiti_del_modello.md` §L13quater.)*
 
 ## Struttura del repository
 
 | Cartella / file | Contenuto |
 |---|---|
 | `setup_progetto.m` | Da lanciare all'inizio di ogni sessione MATLAB (path e cache) |
-| `modello/` | Modelli `.slx`, parametri `params_*.m` e script `build_*.m` che li ricostruiscono |
-| `script/` | Simulazione, generazione del dataset, feature, baseline e verifiche |
-| `ML/` | Notebook Python del machine learning (`classification.ipynb`) |
-| `report/` | Report di consegna, registro delle decisioni, diario delle modifiche, note tecniche, figure |
-| `planning/` | Piani delle fasi 0-5 |
+| `modello/` | Modello attivo `modello_v3.slx` (`parametri_v3.m`, `build_modello_v3.m`) + riferimento storico v1/v2 |
+| `script/` | Simulazione v3, acquisizione `12 kHz`, feature `estrai_feature_v3.m` / `lunghezza_da_spostamento.m`, `costruisci_tabella_v3.m`, `figure_v3.py` |
+| `ML/v3/` | Pipeline Python attiva v3.2 (`dati.py`, `esegui_v3.py`, `test_cieco_cwru.py`, `LEGGIMI.md`, `risultati/`) |
+| `ML/classification.ipynb` | Riferimento storico Fase 4 (`dati-v2`) |
+| `report/` | Report di consegna, registro decisioni (`D01–D100`), diario, note tecniche (`fase0`–`fase6`), limiti, figure |
+| `planning/` | Piani delle fasi 0–5 e `piano_risimulazione.md` |
 
-## Requisiti
+## Requisiti e avvio rapido
 
-MATLAB R2025b con questi prodotti:
+- **Python 3.13** (`numpy`, `pandas`, `scikit-learn`, `joblib`, `matplotlib`): basta per eseguire tutta la pipeline ML e rigenerare le figure dalle tabelle della release.
+- **MATLAB R2025b** (Simulink, Simscape Multibody, Signal Processing Toolbox): serve solo per rigenerare simulazioni o ricalcolare le feature dai `.mat`.
 
-| Prodotto | A cosa serve |
-|---|---|
-| Simulink | Esecuzione dei modelli `.slx` e script `build_*.m` |
-| Simscape e Simscape Multibody | Modello fisico (albero, cuscinetti, supporti): servono solo per ri-simulare o modificare il modello, non per usare il dataset |
-| Signal Processing Toolbox | Filtri, inviluppo (`hilbert`), kurtogramma, estrazione delle feature |
-| Statistics and Machine Learning Toolbox | Statistiche delle feature e classificazione (fase 4) |
-| Deep Learning Toolbox | Rete LSTM per il RUL (fase 4, non ancora usata) |
-| Predictive Maintenance Toolbox | Facoltativo: confronto con il Diagnostic Feature Designer |
+```powershell
+# 1. Scaricare e scompattare dati.zip dalla release nella cartella del progetto
+# 2. Eseguire la pipeline ML v3.1 e le verifiche:
+py ML/v3/esegui_v3.py
+py ML/v3/test_cieco_cwru.py
+py script/figure_v3.py
+```
 
-Simscape e Simscape Multibody servono solo a chi ricostruisce o modifica il modello: per lavorare sul dataset e sulle feature non servono. Il comando `ver` mostra cosa e' installato.
+In MATLAB (per ricalcolare le tabelle dai `.mat` già generati):
+```matlab
+setup_progetto
+costruisci_feature_reali_v3
+costruisci_feature_cwru_cieco_v3
+costruisci_tabella_v3('principale')
+costruisci_tabella_v3('test')
+costruisci_tabella_v3('principale', 'lunghezza')
+costruisci_tabella_v3('test', 'lunghezza')
+```
 
-Il machine learning (fase 4) e' in **Python** (decisione D49): `ML/classification.ipynb` gira su Google Colab oppure in locale con pandas, scikit-learn, matplotlib e Jupyter. Legge solo le tabelle `feature_tabella.csv`. In MATLAB resta la replica di controllo (`script/verifica_notebook_ridge.m`).
+## Dataset (GitHub Releases)
 
-## Come partire
+La cartella `dati/` è esclusa da git (`.gitignore`): si scarica dalla sezione **Releases** di GitHub.
 
-1. Clonare il repository.
-2. Aprire MATLAB (R2025b) nella cartella del progetto e lanciare `setup_progetto`.
-3. Scaricare `dati.zip` dalla release (vedi sotto) e scompattarlo nella cartella del progetto: crea da solo la cartella `dati/`.
-
-## Dataset
-
-La cartella `dati/` (dataset, dati CWRU, prove pilota) **non e' nel repository**: e' troppo pesante e Git conserva ogni versione dei file. Si scarica dalla sezione **Releases** di GitHub, una release per ogni versione (`dati-v1`, `dati-v2`, ...).
-
-Release attuale: **[dati-v3](https://github.com/PazzaInterAmala/Erasmus_Project/releases/tag/dati-v3) (06/12/2026)**, quella della risimulazione con il modello v3. Contiene **solo le tabelle**: feature delle 7000 + 1050 prove simulate, di CWRU e di UNSW, piani delle simulazioni e log, in tutto circa 3 MB. Basta per rifare la parte ML (`py ML/v3/esegui_v3.py`). Le simulazioni grezze (11 GB) non ci sono: si rifanno identiche dai piani. Elenco completo in `dati/LEGGIMI_dati-v3.md`, dentro lo zip. Scaricare `dati.zip` ([download diretto](https://github.com/PazzaInterAmala/Erasmus_Project/releases/download/dati-v3/dati.zip)) e scompattarlo nella cartella del progetto.
-
-Le precedenti, [dati-v2](https://github.com/PazzaInterAmala/Erasmus_Project/releases/tag/dati-v2) (20/10/2026) e [dati-v1](https://github.com/PazzaInterAmala/Erasmus_Project/releases/tag/dati-v1), restano disponibili. Per `dati-v2`, scaricare **`dati.zip`** (non i file "Source code" che GitHub aggiunge da solo: [download diretto](https://github.com/PazzaInterAmala/Erasmus_Project/releases/download/dati-v2/dati.zip)), poi scompattarlo nella cartella del progetto. Dentro c'e' la cartella `dati/` con:
-
-| Cartella | Contenuto |
-|---|---|
-| `dataset/` | gruppo principale, per l'allenamento: 280 prove (11 livelli di severita' + sani, 1500-3000 rpm) e `dataset_indice.csv` |
-| `dataset_test_severita/` | verifica finale su severita' mai viste (0,27 e 0,79): 40 prove |
-| `dataset_test_velocita/` | verifica finale su velocita' mai viste (2500 e 4000 rpm): 160 prove |
-| `dataset_features/` | tabelle delle feature dei tre gruppi e tabelle pronte per il ML in `ml_ready/` |
-| `cwru/`, `pilota/` | dati reali CWRU e prova pilota |
-
-Le cartelle di verifica non si usano mai per allenare: vedi `report/guida_preparazione_dati_ml.md` §1 e §7.
-
-I due gruppi di verifica a carico diverso del 03/11/2026 (`dataset_test_carico_740N/`, `dataset_test_carico_1480N/`, decisione D57) **non sono nella release `dati-v2`**: le loro tabelle delle feature vengono passate a parte.
-
-| Versione | Data | Cosa contiene |
+| Versione | Data | Contenuto |
 |---|---|---|
-| `dati-v1` | 27/09/2026 | 180 prove (6 livelli di severita', 4 velocita'), CWRU, pilota |
-| `dati-v2` | 20/10/2026 | le stesse 180 prove (identiche) + 100 a nuovi livelli di severita' + 200 di verifica, tabelle delle feature (decisioni D50, D51) |
-| `dati-v3` | 06/12/2026 | risimulazione con il modello v3: tabelle delle feature di 7000 + 1050 prove (macchine sorteggiate, difetto 0,05-9 mm), CWRU, UNSW e test cieco; piani e log (decisioni D64-D95). Senza le simulazioni grezze |
-
-Per sapere con quali dati si e' lavorato, annotare sempre la versione usata (ora `dati-v3`). Quando il dataset viene rigenerato si pubblica una nuova release e quelle vecchie restano disponibili.
-
-### Formato dei dati
-
-Ogni prova e' un file `.mat` con `t`, `acc_x`, `acc_y`, `acc_y_mis`, `Fs` e la struttura `info` (etichette `classe`, `severity`, `rpm`, `run`, `seed`). Accelerazioni in m/s^2, 20 kHz, 2 s. Nome file: `<classe>_sev<SSS>_<rpm>rpm_run<NN>.mat`. L'elenco completo e' in `dataset_indice.csv`.
-
-Il formato e' il punto di contatto tra la parte di modellazione e la parte ML: si cambia solo dopo averne parlato, registrando una nuova decisione in `report/registro_decisioni.md`.
+| `dati-v1` | 27/09/2026 | 180 prove fisse (6 severità, 4 velocità), CWRU, pilota |
+| `dati-v2` | 20/10/2026 | 280 train + 200 test (severità/velocità), feature 19D (D50–D51) |
+| `dati-v3` | 06/12/2026 | Tabelle v3 (`7.000 + 1.050` prove randomizzate, `0,05–9 mm`), CWRU, UNSW, piani e log (D64–D95). *(Le tabelle v3.1 con i fix D97–D98 si rigenerano dai `.mat` o con nuova release `dati-v3.1`)* |
 
 ## Come lavoriamo
 
-- Un solo ramo, `main`.
-- A inizio sessione: **Pull**. A fine sessione: **Commit** con un messaggio chiaro e **Push**.
-- Ognuno lavora nelle proprie cartelle (modello e script da una parte, ML nella cartella separata `ML/`) per evitare conflitti.
-- Il punto in cui si puo' sovrapporsi e' `report/diario_modifiche.md`: nuova voce sempre in cima.
-- Nel repository vanno solo codice e documentazione. Dati, cache e versioni archiviate restano fuori (vedi `.gitignore`).
+- Branch principale `main`; niente file pesanti (`dati/`, `_cache/`, `_archivio/`) nel repository.
+- Ogni modifica importante si registra in `report/diario_modifiche.md` (voce più recente in alto) e le scelte tecniche in `report/registro_decisioni.md`.

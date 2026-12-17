@@ -565,30 +565,196 @@ L'andamento "a U" rende la crescita visibile dalla vibrazione solo nell'ultima p
 - Lunghezze stimate (solo informative, D73): 0,6–2,4 mm contro 0,18 e 0,53 mm veri. Sovrastimate, come a 0 hp: lo schiacciamento verso il centro di §8.1 e il limite del metodo sotto ~1 mm (§8.7).
 - *Nota sul file*: nella colonna `L_vera` di `test_cieco_cwru.csv` i valori sono in metri (0,000178 = 0,178 mm), perché `costruisci_feature_cwru_cieco_v3.m` converte i pollici con 0,0254 invece di 25,4. Non cambia le uscite: il confronto usa solo L > 0 e le lunghezze stimate non dipendono da quella colonna. Il file non si rifà (test cieco consumato); si segnala qui.
 
+### 8.10 Audit del 09/12/2026, correzioni D96–D98 e risultati v3.1 (senza RUL)
+
+Un audit completo di codice MATLAB, pipeline `ML/v3/` e risultati v3 (09/12/2026) ha portato a scartare la bozza dell'08/12 (sizing sul CWRU: fisicamente non risolubile a 12 kHz e bloccato da CC-7) e a tre interventi mirati (D96–D98), senza lanciare nuove simulazioni Simulink:
+
+1. **D96 — Rimozione del RUL**: confermato dall'utente non obbligatorio; archiviati `rul.py`, `rul_indicatore.py`, vecchi risultati e `handoff_proposta_CWRU.md` in `_archivio/v3_pre_pulizia_20261209/`.
+2. **D97 — Bug corretti nel codice MATLAB**:
+   - `modello/parametri_v3.m`: in `cfg = 1`, `y_A0` ometteva `1/k_p` (`Montaggio B` in serie con `Bushing B`); verificato su `piano_principale.csv` che il 40,0 % (`1.398/3.495`) delle prove `cfg = 1` aveva lavorato a carico `< 0,8·F_load` (peggiore `9,2 %`). Formula corretta per simulazioni future; sulle prove già esistenti filtrato `F_ratio ≥ 0,85`.
+   - `script/estrai_feature_v3.m`: in `ses_bpfo_db`, la mediana `ref` su `[0,5 ; 10]·BPFO` cadeva nello stopband del filtro del kurtogramma a velocità medio-alte, invertendo la feature su CWRU (sani `98/99` a `34–49 dB` contro `18–22 dB` su `234–241`). Limitando `ref` entro `0,8·(hi - lo)` (escludendo `lin`), i sani scendono a `1,5–8 dB` e i difetti restano a `17–36 dB`. Aggiunta anche la protezione verso l'alto per `hi - lo < 200` e l'interpolazione parabolica sub-campione su `cv_intervallo`.
+   - `script/costruisci_feature_cwru_cieco_v3.m`: corretto `0.0254` → `25.4` (mm da pollici).
+   - *(Risolto il mistero dei picchi nei sani puliti di §8.6)*: le 11 prove sane con `rms > 0` erano tutte `cfg = 0` con `f_h = 501–725 Hz` e basso `ζ_p`, dove il gradino iniziale di `F_ext` non si smorza completamente in `T_trans = 0,2 s`.
+3. **D98 — Separazione rilevatore / regressore lunghezza (`v3.1`)**: tabelle ricalcolate in MATLAB dai `.mat` esistenti (`costruisci_tabella_v3` con modo `'misto'` per il rilevatore e `'lunghezza'` per il regressore: `cfg = 1`, `F_ratio ≥ 0,85`, `L ∈ [1,0 ; 8,2] mm`, fondo bianco → `922` train + `138` test).
+
+**Risultati v3.1 (`py ML/v3/esegui_v3.py`, `test_cieco_cwru.py`, `figure_v3.py`):**
+
+| Verifica | Risultato v3 (06/12) | Risultato v3.1 (09/12) | Note |
+|---|---|---|---|
+| **Rilevamento test simulato** (`1.050`) | 96,8 % | **96,9 %** (`146/150` sani, `869/900` difetti) | `boosting` scelto in CV (`96,9 %`) |
+| **CWRU 0 hp** (`97–100` sani; `130/135/234/238`) | 4/4 sani · 4/4 guasti | **4/4 sani** (`98–100` a `0,03–0,05`; `97` a `0,45`) · **4/4 guasti** | — |
+| **CWRU 1–3 hp** (`21` record) | 15/15 contabili (`0/6` su `0,014"`) | **15/15 contabili** (`12/12` difetti + `3/3` sani non ciechi) · `1/6` su `0,014"` (`200`, tot. `16/21`) | `L_vera_mm` ora in mm |
+| **Lunghezza test simulato** (`test_lunghezza`, `138`) | MAE `0,40–2,26 mm` (0,05–9 mm) | **MAE `0,48 mm`** (bias `−0,05 mm`, `ρ = 0,90`; `2–4 mm`: `0,35 mm`, `6–8,2 mm`: `0,59 mm`) | `boosting_l1` scelto in CV (`0,43 mm`) |
+| **Classi & allarme `3,5 mm` (simulato)** | 73 % · `217/338` (`64 %`) | **83,3 %** · **`62/68` (`91,2 %`, FP `3/70`)** | 3 classi (`iniziale`, `in crescita`, `avanzato`) |
+| **UNSW lunghezza (`L ≥ 2 mm`)** | MAE `2,67 mm` (`ρ = 0,42`) | **MAE `1,23 mm`** (**Test 1 `0,98` · Test 2 `0,71` · Test 3 `2,00`**; `ρ = 0,90`) | Batte `L_fisica` (`1,57 mm`, `ρ = 0,88`) |
+| **UNSW classi (3) & allarme `3,5 mm`** | 28 % · `3/17` (`18 %`) | **61,1 %** (`in crescita` `8/8`, `avanzato` `14/17`) · **allarme `14/17` (`82 %`, FP `5/19` tutti `< 1,5 mm`)** | Sotto `2 mm` resta il limite fisico di banda |
+
+**Trasparenza**: le correzioni D96–D98 seguono l'ispezione dei risultati v3; UNSW e i sani CWRU `98–100` sono quindi verifiche post-correzione dichiarate e non test ciechi intatti.
+
+### 8.11 Analisi della v3.1 e tentativo D99: lunghezza allenata anche sui difetti piccoli (17/12/2026)
+
+**Riproducibilità della v3.1.** `py ML/v3/esegui_v3.py` rieseguito da capo: `metriche.json` identico bit per bit a quello del 09/12.
+
+**Prove di robustezza sulla v3.1** (solo lettura, script nella cartella temporanea della sessione):
+
+| Prova | MAE UNSW `≥ 2 mm` |
+|---|---|
+| v3.1 ufficiale (regressore su fondo bianco, mediana mobile 5) | 1,23 mm |
+| stessa cosa senza mediana mobile | 1,09 mm |
+| regressore sullo stesso dominio, fondo misto HUST/bianco | 1,56 mm |
+| regressore sullo stesso dominio, solo fondo HUST | 1,40 mm |
+| `boosting` / `rf` / `mlp` al posto di `boosting_l1` | 1,15 / 1,15 / 1,07 mm |
+| stima costante = mediana del train (3,85 mm) | 1,61 mm |
+| stima fisica `L_spost_mm` | 1,57 mm |
+
+Conclusioni: la scelta del modello non è stata adattata a UNSW (scelto in CV simulata, non il migliore su UNSW); la scelta del fondo bianco (D98) vale 0,2–0,3 mm ed è post-hoc (D94 aveva scartato proprio "ridurre il fondo HUST"); la stima fisica è vicina a una stima costante: il valore della rete sta soprattutto nell'ordine (Spearman 0,90), mentre la scala è sbagliata (bias = −MAE: sottostima in tutti i 23 punti `≥ 2 mm`). Sotto 1,5 mm (11 punti) la v3.1 stima 2,9–7,1 mm: classe `iniziale` 0/11, tutti e 5 i falsi allarmi.
+
+**Causa (dal solo simulato).** Con `L ∈ [1 ; 8,2]` il regressore non conosce i difetti piccoli: già sul test simulato `0–0,5 mm` → mediana 2,76 mm. In CV simulata, lo stesso `boosting_l1` allenato su `(0 ; 8,2]` (`cfg 1`, bianco) stima `0,48 / 0,84 / 1,26 mm` (mediane) per `0–0,5 / 0,5–1 / 1–1,5 mm` e il 92 % dei `< 1,5 mm` resta `< 1,5`. Rischio scritto prima di eseguire: su UNSW, in 8 degli 11 punti piccoli `env_bpfo_rel_1x` vale 0,03–0,09 contro 0,6–0,8 dei piccoli simulati.
+
+**D99 (un solo tentativo, dichiarato).** `costruisci_tabella_v3(...,'lunghezza')` con `L ∈ (0 ; 8,2]`: 1422 prove (principale) e 216 (test); le 922 + 138 prove `≥ 1 mm` sono identiche bit per bit alle tabelle v3.1. Limite inferiore della stima 0,05 mm. Modello scelto in CV: `boosting_l1` (CV MAE 0,407 mm).
+
+| | v3.1 (D98) | v3.2 (D99) |
+|---|---|---|
+| Test simulato: MAE / bias / ρ | 0,48 / −0,05 mm / 0,90 (solo 1–8,2 mm) | **0,44 / −0,14 mm / 0,92** (0–8,2 mm) |
+| Test simulato: `iniziale` riconosciuti | 7/18 | **89/96** |
+| Test simulato: allarme 3,5 mm, falsi | 62/68, 3/70 | 57/68, **3/148** |
+| UNSW: MAE `≥ 2 mm` (Test 1 / 2 / 3) | **1,23** (0,98 / 0,71 / 2,00) | 1,40 (1,16 / 0,81 / 2,24) |
+| UNSW: ρ `≥ 2 mm` | **0,90** | 0,84 |
+| UNSW: stime dei punti `< 1,5 mm` | 2,9–7,1 mm | 1,9–7,3 mm (MAE 2,30 mm) |
+| UNSW: classe `iniziale` | 0/11 | **0/11** |
+| UNSW: allarme 3,5 mm, falsi | 14/17, 5/19 | 14/17, **2/19** |
+
+**Esito.** Sul simulato il problema è risolto; **su UNSW no**: nessun difetto piccolo reale viene stimato sotto 1,5 mm. Restano solo meno falsi allarmi (5 → 2), mentre la stima sopra 2 mm peggiora (1,23 → 1,40 mm). La causa che resta è quella scritta prima di eseguire: il difetto reale piccolo è quasi invisibile nella vibrazione (firma BPFO 10 volte più debole del simulato), quindi la rete, allenata solo sul simulato, non lo riconosce come piccolo. È un limite sim-to-real del modello (modello "più pulito" della realtà, L3/L12), non della pipeline. Non si fanno altri tentativi su UNSW. v3.1 archiviata in `_archivio/v3.1_prima_di_D99_20261217/`. **Da decidere con l'utente**: quale versione resta quella ufficiale (v3.1 o v3.2).
+
+### 8.12 Uscita a soglia (D100, 17/12/2026)
+
+Con la v3.2 (D99) la precisione per intervallo, su UNSW (36 misure) e sul test simulato (216 prove):
+
+| | Simulato | UNSW |
+|---|---|---|
+| sotto/sopra 3,5 mm giusti | 145/148 · 57/68 (94 %) | 17/19 · 14/17 (31/36, 86 %) |
+| errore in mm, difetti veri ≤ 3,5 mm | 0,33 mm | 1,55 mm (in media il 148 % del valore) |
+| errore in mm, difetti veri > 3,5 mm | 0,69 mm (bias −0,52) | 1,71 mm (bias −1,71; stime 2,1–4,8 mm) |
+
+Falsi allarmi UNSW: prima registrazione del Test 1 (1,21 → 7,29 mm) e Test 3 1,32 → 3,59 mm. Allarmi mancati: 3,92 → 3,19; 4,20 → 2,13; 5,10 → 2,90 mm.
+
+Su UNSW `iniziale` e `in crescita` non si separano (0/11): con D100 si uniscono in `sotto soglia`, `avanzato` diventa `allarme`; soglia D66 invariata, nessuna nuova soglia. Le tre classi restano in `metriche.json` (`classi_vita_*`) come informazione; l'uscita ufficiale è in `uscita_D100*`. Figura `v3_classi_confusione.png` rifatta come matrice 2×2.
+
+Ordini di grandezza fisici a 345 rpm (UNSW): velocità della sfera sulla pista `v = π·f_r·(D_p² − d²)/(2·D_p)` = 338 mm/s; durata del passaggio `L/v` e discesa massima `h = L²/(8·R_eff)` (`R_eff` = 4,78 mm, D81): 0,66 mm → 1,95 ms, 11 µm; 1,2 mm → 3,55 ms, 38 µm; 2 mm → 5,9 ms, 105 µm; 3,5 mm → 10,4 ms, 320 µm. Sotto ~1,5 mm il passaggio dura quanto il decadimento della struttura (2–4 ms).
+
+Sui dati UNSW (solo descrittivo, nessun allenamento) i difetti `< 1,5 mm` e quelli in 1,5–3,5 mm si separano in parte (AUC ~0,8 per `L_spost_mm`, `cv_intervallo`, `skewness`, `env_bpfo_rel_1x`), ma nel verso "il difetto piccolo si vede poco" (mediana `env_bpfo_rel_1x` 0,09 contro 0,77), con eccezioni in tutti e tre i test: con 3 cuscinetti non è una regola utilizzabile.
+
+### 8.13 Prova piccola sul modello del colpo: piano (17/12/2026, non ancora eseguita)
+
+**Indizio dal cancello 1 (§3.3, già su disco).** Su UNSW Test 1 l'rms cresce con il difetto (0,74 → 2,19 m/s² da 1 a 6,9 mm, ×3); nel modello resta piatto o cala (18,4 → 15,2 m/s²), con kurtosis 21,9 a 1 mm contro 4–10 del reale. Il rapporto modello/reale vale 25 a 1 mm e 7 a 6,9 mm: **il modello esagera soprattutto i difetti piccoli**. È coerente con la firma BPFO dei piccoli 10 volte più debole sul reale (§8.12). Quindi il colpo del modello c'entra anche con il problema dei difetti piccoli.
+
+**Cause candidate nel codice** (`modello/build_modello_v3.m`, blocco `Hertz`; `script/profilo_difetto.m`):
+1. `Q_loss = Q_lin·φ` con `Q_lin` linearizzato: dinamicamente supera `Q_max` fino a 2,47× (P5 dell'audit). Una sfera non può perdere più del suo carico.
+2. Spigoli vivi: il profilo `h(x)` segue la curvatura della sfera fino al bordo. Sul reale gli spigoli si arrotondano con l'uso (PHM Society, AP 2025: "rounding of edge geometries" dopo 400k cicli) e il bordo d'uscita si deforma plasticamente (rapporto DTIC ADA510507). Nessuna fonte trovata per un raggio di arrotondamento.
+3. Sfera senza massa (limite dichiarato in D81): cambiarlo richiede un grado di libertà in più; priorità bassa.
+
+**Prova proposta.** Condizioni del Test 1 UNSW (10,5 kN, velocità misurata, cfg 1, D = 50 µm), L = 1,0 / 2,0 / 3,5 / 5,4 / 6,9 mm come nel cancello 1. Varianti: (0) modello attuale (già fatto); (A) `Q_loss` limitato a `Q_max`; (B) A + spigoli arrotondati con raggio `r_e` (valori da provare, scelta senza fonte); circa 20–25 simulazioni, meno di un'ora, su una copia del modello. **Criterio fissato prima**: la variante è promettente se l'rms cresce con L come sul reale (rapporto rms(6,9)/rms(1,0) vicino a 3) e la kurtosis cade nel campo reale (4–10). Si guarda solo il Test 1: Test 2 e 3 restano per la verifica. Solo se una variante passa si valuta di risimulare tutto.
+
+**Criterio numerico, fissato il 17/12 prima di eseguire** (`script/prova_colpo/prova_colpo_v3.m`): sul segnale pulito ricampionato a 12 kHz (stessa `acquisizione` del reale, senza fondo) una variante è promettente se (1) `rms(6,9 mm)/rms(1,0 mm) ≥ 2` e (2) kurtosis in `[4 ; 10]` per tutte e 5 le lunghezze. Raggi `r_e` provati: 0,5 / 1 / 2 mm (scelta senza fonte, approvata dall'utente). **Correzione del criterio (2), fatta dopo aver visto solo i valori reali del Test 1 e prima di qualsiasi risultato del modello**: sul reale a 12 kHz la kurtosis vale 5,9 / 6,8 / 11,5 / 3,7 / 3,5 (1 → 6,9 mm), quindi il campo [4 ; 10] (preso a memoria dal cancello 1) bocciava anche il reale; il criterio (2) diventa "kurtosis entro il campo reale del Test 1, [3,5 ; 11,5], per tutte e 5 le lunghezze". Prova aggiunta in parallelo (stesso criterio): varianti B senza la limitazione A (`clip_Q = 0`), per separare l'effetto dei bordi da quello della limitazione. Controlli prima delle varianti: profilo con `r_e = 0` identico a `profilo_difetto`; modello di prova con `clip_Q = 0` identico a `modello_v3`.
+
+**Esito parziale (17/12): varianti B senza A (`dati/prova_colpo/risultati_soloB.csv`) NON superano il criterio**: rapporto rms 6,9/1,0 = 0,88 / 0,91 / 0,94 (r_e 0,5 / 1 / 2 mm; reale 2,81), kurtosis a 1 mm ~21 (reale 5,9). Arrotondare i bordi da solo non cambia l'andamento. **Esito completo (17/12)**: controlli superati (profilo identico; modello di prova uguale all'ufficiale entro 7,6e-6 m/s² su rms 18,6). Rapporto rms 6,9/1,0 a 12 kHz: 0 → 0,83; A → 0,82; A+B 0,5/1/2 mm → 0,87 / 0,90 / 0,94 (reale 2,81); kurtosis a 1 mm 21–23 (reale 5,9). **Nessuna variante supera il criterio**: né la limitazione di `Q_loss` né l'arrotondamento dei bordi cambiano l'andamento. La causa del colpo troppo forte sui difetti piccoli sta altrove nel modello (candidati da indagare: profondità del fondo 50 µm, scarico della sfera che segue direttamente la geometria, sfera senza massa). Nessuna risimulazione.
+
+### 8.14 Verifica indipendente della v3.2 (17/12/2026)
+
+[Analisi, derivazione della statica e procedura di replica](../analisi_v3_2_17-12-2026.md). Risultati esplorativi separati dalla valutazione ufficiale. Nessuna scelta di modello o soglia sui dati di verifica.
+
+- [x] Riaddestramento da CSV locali e verifica dei sette CSV/JSON, identici byte per byte. Sette MAT distinti ricontrollati sulle feature, scarto massimo inferiore a 5 × 10⁻¹⁴.
+- [x] Verifica per sorgente HUST. Nei 517 casi con quel fondo, accuratezza bilanciata 96,2% con fondi condivisi, 75,3% con sorgente esclusa e 94,9–96,9% nei cinque controlli di pari numerosità. Il limite è soprattutto il riconoscimento del sano.
+- [x] Stessi 216 difetti D100, cambio di fondo da bianco a misto. MAE 0,44 → 0,91 mm e falsi allarmi 3 → 27 su 148. Con il rilevatore a monte, inclusi i sani idonei, 203/249 stati corretti. Nel Test 3 UNSW l’allarme torna attivo 89.583 giri dopo la prima misura oltre soglia.
+- [x] Caso test_sano_0025. A 1.473 N nominali si misurano 744,51 N storici e 1.471,02 N con D97, in accordo con la statica. L’indice del filtro rimane 0,3897 in entrambi i casi. La correzione in parametri_v3 e la selezione delle tabelle sono problemi distinti.
+- [ ] Da valutare con il gruppo le proposte del §6 dell’analisi, a partire dalla verifica su sorgenti e sani indipendenti.
+
+### 8.15 Valutazione delle correzioni, D101 (17/12/2026)
+
+[Risultati completi](../valutazione_correzioni_v32_17-12-2026.md) · [Protocollo](../../ML/v3/verifica/PROTOCOLLO.md)
+
+- [x] Precarico calcolato dai parametri dei MAT. 1.519 + 231 difetti idonei. Rispetto alle tabelle ufficiali 59 nuove righe già bianche e 53 ricalcolate su bianco. Nessuna esclusione aggiuntiva.
+- [x] Esclusione per sorgente sia nella validazione sul principale sia nel confronto sul test. La logistica porta a 2/71 falsi positivi HUST ma perde 13/163 guasti oltre soglia, contro 3/163 del boosting.
+- [x] Matrici a tre stati su 266 macchine idonee. A parità di ID di addestramento sul solo regressore i falsi allarmi calano da 26 a 6, gli allarmi persi salgono da 15 a 17.
+- [x] Sul principale soltanto, sei indicatori spettrali aggiuntivi. Guasti gravi persi 5 → 4, di cui tre nuovi. Negli otto casi di approfondimento il segnale pulito viene riconosciuto sempre, in due il solo fondo dà già risposta positiva.
+- [x] Criterio D87 e mediana ricalcolati separatamente. Pacchetto locale verificato in cartelle pulite, sette CSV/JSON storici identici, quattro figure rigenerate e risultati della verifica replicati. Testata anche la soglia stretta D100, con 3,5 mm sotto soglia e il valore rappresentabile successivo in allarme.
+- [ ] Riservare i segnali NOVIC+ al modello finale. Discutere il controllo per coppie della scheda U06. Le varianti sono sperimentali.
+
+### 8.16 Otto coppie e analisi della vibrazione di fondo, D102 (17/12/2026)
+
+[Protocollo, dati per ID e bibliografia](../coppie_rumore_v32_17-12-2026.md) · [Figura](../figure/v32_coppie_fondo.png)
+
+- [x] Simulate solo le otto controparti sane con i parametri originali. Verificati semi, assenza di eventi, perdita di forza nulla e durata. Otto MAT separati in dati/verifica_v32/coppie/sani.
+- [x] Riprodotte le predizioni di D101. Con HUST cinque coppie risultano entrambe sane, due entrambe guaste e una distinta correttamente. Col bianco quattro coppie distinte. Senza fondo tutti i sani sono classificati guasti. Sul sano quasi nullo le misure relative escono dal campo di addestramento.
+- [x] Calcolato 20 log₁₀(RMS(guasto − sano) / RMS(fondo)) dopo D94 e nella banda effettiva del kurtogramma. A 765 rpm si passa da +8,35 a −16,34 dB. In quattro casi su otto il massimo locale del SES del solo fondo coincide con un ordine dell’albero HUST entro la risoluzione di 0,5 Hz. Sostituire il segnale guasto con la sola differenza fra stati lascia invariate le 16 decisioni con HUST.
+- [x] Confronto a pari ampiezza sui segnali del principale con sorgente esclusa, senza altre simulazioni. Le ripetizioni a fasi casuali verificano una dipendenza dalla struttura temporale. Non costituiscono sorgenti reali indipendenti.
+- [ ] Discutere come verificare le bande, la qualità della misura e la disponibilità di sani indipendenti per lo sviluppo. Resta in vigore la riserva NOVIC+ di D101.
+
+### 8.17 Altre cause del colpo troppo forte: massa della sfera, fondo, impronta di contatto (17/12/2026)
+
+**Calcoli prima di simulare** (UNSW Test 1, 10,5 kN: `Q_max` = 5099 N, `delta_b0` = 69,7 µm; contatto ellittico di Hamrock & Brewe con gli stessi dati di `script/rigidezza_hertz_6205.m`: E = 208 GPa, ν = 0,3, `f_o` = 0,53):
+- **Massa della sfera (2,06 g): esclusa.** Rigidezza di contatto `1,5·Q_max/delta_b0`, risonanza sfera–pista ≈ 37 kHz (18 kHz a 150 N): molto sopra la banda delle feature (12 kHz di campionamento, fino a 6 kHz). Non si simula.
+- **Profondità del fondo (D = 50 µm, tesi Zhang §3.4.1):** conta solo quando la sfera tocca il fondo, cioè per `L > √(8·R_eff·D)` ≈ 1,4 mm; da lì in poi la frazione di carico persa è ferma a 0,85, quindi spiega la vibrazione piatta dei difetti grandi ma non l'eccesso sui piccoli. Nessuna nuova fonte per cambiarla: non si tocca.
+- **Impronta di contatto: candidata principale.** La sfera carica tocca la pista su un'ellisse lunga `2b` = 0,65 mm nel senso di rotolamento (3,73 mm trasversale). Il modello tratta la sfera come rigida (profilo circolare dal punto più basso). Approssimazione: profilo della sfera piatto su `2b` e circolare fuori. Frazione di carico persa (stima statica): 0,66 mm → 0,24 rigida / 0,00 con impronta; 1 mm → 0,51 / 0,07; 2 mm → 0,85 / 0,82; ≥ 3,5 mm → 0,85 / 0,85. L'impronta toglie carico perso solo ai difetti piccoli: è l'effetto che manca.
+
+**Variante C (impronta), un solo giro, criterio invariato e fissato prima** (§8.13: rapporto rms 6,9/1,0 a 12 kHz ≥ 2; kurtosis a 12 kHz in [3,5 ; 11,5] per tutte e 5 le lunghezze). Modello del cuscinetto invariato (`clip_Q = 0`); cambia solo `h(t)`. Script `script/prova_colpo/prova_colpo_v3_impronta.m`. Atteso prima di eseguire: il rapporto rms sale perché il difetto da 1 mm perde molto meno carico; la kurtosis a 1 mm potrebbe restare alta (colpi rari ma secchi all'uscita).
+
+**Esito variante C (17/12, `dati/prova_colpo/risultati_impronta.csv`).** Controllo superato (con `b = 0` profilo identico all'ufficiale). Impronta `2b` = 0,65 mm.
+
+| L [mm] | 1,0 | 2,0 | 3,5 | 5,4 | 6,9 |
+|---|---|---|---|---|---|
+| rms 12 kHz, modello C | 7,34 | 21,32 | 14,71 | 16,12 | 15,49 |
+| rms 12 kHz, modello attuale | 18,6 | 14,2 | 15,8 | 15,7 | 15,4 |
+| rms 12 kHz, UNSW Test 1 | 0,63 | 1,15 | 1,62 | 1,44 | 1,77 |
+| kurtosis 12 kHz, modello C | 20,8 | 21,9 | 12,0 | 10,6 | 10,5 |
+| kurtosis 12 kHz, UNSW Test 1 | 5,9 | 6,8 | 11,5 | 3,7 | 3,5 |
+
+- Criterio (1) **superato per la prima volta**: rapporto rms 6,9/1,0 = 2,11 (reale 2,81; tutte le varianti precedenti 0,82–0,94). L'impronta di contatto spiega l'andamento sbagliato dell'ampiezza: il difetto da 1 mm passa da 18,6 a 7,3 m/s².
+- Criterio (2) **non superato**: kurtosis 20,8–21,9 a 1–2 mm (reale 5,9–6,8). **Esito complessivo: non superato.**
+- Osservazione (non usata per cambiare l'esito): il criterio (2) confronta il segnale simulato **pulito** con il reale, che contiene anche il fondo di misura; il fondo abbassa la kurtosis di un segnale a colpi rari. Il confronto della kurtosis andrebbe fatto con il fondo aggiunto come nella pipeline; non si fa ora per non cambiare il criterio dopo il risultato.
+- Resta anche l'ampiezza assoluta: il modello C vibra ancora 9–18 volte più del reale (coperto nella pipeline dall'attenuazione casuale D90 e dalle feature senza ampiezze assolute D86).
+- **Conclusione**: l'impronta di contatto è una correzione fisica giustificata (formula con fonte) che sistema l'andamento con la lunghezza; da sola non basta a superare il criterio fissato. Nessuna risimulazione decisa: la scelta spetta all'utente.
+
+### 8.18 Frequenze e precisione della lunghezza, D103 (17/12/2026)
+
+[Analisi e replica](../bande_lunghezza_17-12-2026.md) · [Figura](../figure/v32_bande_mm.png)
+
+- [x] Riprodotte le feature D97 e le stime di riferimento su UNSW. Confrontate le sei bande e isolate le due mediane. Su 36 punti il MAE passa da 1,624 a 1,262 mm con 200–5.760 Hz e sola registrazione corrente. Nove punti peggiorano e a 3,38 mm compare un nuovo falso allarme.
+- [x] Controllati i limiti D84 con cali ideali e dati a 12 e 51,2 kHz. Per il 6205 la distanza fra sfere lungo la pista è 16,399 mm. La scelta del segno è ambigua oltre metà passo sul calo rettangolare. Verificati i dati storici CWRU e la scarsa copertura locale UNSW.
+- [x] Verificata a parte la calibrazione su due vite con la terza esclusa. Nessuna soluzione approvata. D87 rimane insoddisfatto.
+- [ ] Confrontare tempi geometrici, perdita di carico ed eventi osservati. Valutare poi eventuali integrazioni mirate con U16 e §8.17.
+
+### 8.19 Verifica del passaggio geometrico e della risposta del contatto, D104 (17/12/2026)
+
+[Analisi, calcoli e replica](../passaggio_sfera_17-12-2026.md) · [Figura](../figure/v32_passaggio.png)
+
+- [x] Sei lunghezze a 346,62 rpm, 10,5 kN e 50 µm, due passi. Sui 60 eventi la forza ricalcolata coincide con il blocco entro 6 × 10⁻¹⁶ del valore statico. Perdita positiva per la durata imposta entro 0,00154 mm. A 3,5 mm la larghezza a metà prominenza della perdita è 2,542 mm. La stima statica prevede circa 0,905 mm di differenza geometrica per le cavità che raggiungono il fondo. Il massimo di accelerazione cambia lato fra 5,4 e 6,9 mm.
+- [x] Verificati 6.000 MAT. I tempi includono l’avvio scartato. Nel caso più breve, ripetuto a quattro passi, il segnale a 12 kHz ha scarto relativo del 4,33% fra 5 e 0,625 µs.
+- [ ] Confrontare ingresso e uscita ricostruiti dalla vibrazione con gli eventi salvati. Verificare su dati indipendenti topografia e risposta del supporto. Nessuna correzione costante o modifica del profilo approvata.
+
+### 8.20 Appoggio laterale e contatto elastico distribuito, D105 (17/12/2026)
+
+[Analisi, formule e replica](../contatto_sfera_17-12-2026.md) · [Foro e solco](../figure/v32_contatto.png) · [Sezione Zhang](../figure/v32_profilo_contatto.png)
+
+- [x] Verificata la pista integra con integrali ellittici e calcolo distribuito. Impronta sana circa 0,652 × 3,731 mm per Q₀ = 5.099 N. A compressione imposta la forza totale sul sano differisce da Hertz meno dello 0,02%.
+- [x] Confrontate 48 combinazioni di forma, dimensione, bordo, carico e griglia. A 10,5 kN, D = 0,1 mm e L = 1 mm il foro centrato a bordo vivo perde il 5,99% del carico della sfera, il solco il 51,33%. Sono confronti quasi statici. Picchi di pressione non convergenti sul bordo vivo.
+- [x] Digitalizzata Fig. 3-5(c) della tesi Zhang. L’ipotesi laterale cambia anche la previsione di contatto nullo. Confrontata la legge sul movimento imposto da D104 a D = 50 µm, senza retroazione.
+- [ ] Verificare topografia, risposta dinamica e possibile apertura del contatto in copia, U17. In assenza di riferimenti trasversali documentare gli scenari separatamente. Nessuna nuova legge adottata nella v3.2.
+
 ## 9. Checklist
 
-**Fatto (03/12)**
-- [x] Modello v3, verifiche A/B/C, cfg 1, cancello 1
-- [x] Dati UNSW scaricati e analizzati; rigidezza del carico; risonanze dei banchi
-- [x] Dimensioni UNSW digitalizzate (36 punti)
-- [x] Piani del dataset; pilota 14/14; riproducibilità
-- [x] Catena di acquisizione, feature v3, attenuazione g
-- [x] Feature reali CWRU 0 hp e UNSW
-- [x] Pipeline Python completa e provata; criteri D87; test cieco pronto
-- [x] Registro D79–D90
+**Fatto**
+- [x] Modello v3, verifiche A/B/C, cfg 1, cancello 1 (03/12)
+- [x] Dati UNSW scaricati e analizzati; rigidezza del carico; risonanze dei banchi; 36 dimensioni digitalizzate (03/12)
+- [x] Simulazioni principale (`7.000`) e test (`1.050`): finite il 06/12, 0 errori; attività pianificata disattivata
+- [x] Audit completo, rimozione RUL (D96), fix bug MATLAB (D97), separazione rilevatore/lunghezza (D98) e ricalcolo tabelle/ML/figure v3.1 (09/12)
+- [x] Risolto il mistero dei sani puliti con picco isolato (§8.10: `T_trans = 0,2 s` su `cfg = 0` con `f_h < 725 Hz`)
+- [x] Report di consegna, figure finali, README, registro decisioni e stato aggiornati a v3.1 (09/12)
 
-**Manca**
-- [x] Simulazioni principale (7000) e test (1050): finite il 06/12, 0 errori
-- [x] Tabelle delle feature, pipeline, lettura contro i criteri (06/12, §8: criteri 1 e 2b superati; 2a, 3 e 4 no)
-- [x] Decisione dell'utente su cosa fare dei criteri non superati: correzioni D92 e D93, un tentativo (§8.6). Dopo: criteri 1, 2a e 2b superati; 3 e 4 no
-- [x] Indagine sulla stima fisica della lunghezza (§8.7) e correzioni D94 + D95, un tentativo (§8.8): RUL dalla vibrazione non raggiunto, limite dichiarato
-- [x] Test cieco CWRU 1–3 hp con il sistema di §8.8 (06/12, §8.9): 15/15, difetti a carichi mai visti 12/12
-- [x] Attività pianificata "Simulazioni v3 (progetto diagnostica)" disattivata il 06/12 (non eliminata)
-- [ ] Report di consegna con i risultati v3 (dopo il test cieco)
-- [ ] Facoltativo: guardare i sani simulati con un evento isolato (kurtosis ~230 senza fondo, §8.6)
-- [ ] Test cieco CWRU 1–3 hp (una volta)
+**Manca (utente / collega)**
 - [ ] Revisione del collega (`ML/v3/`)
-- [ ] Figure finali per il report
+- [ ] Rimozione di `Articolo Zhang 108466.pdf` dalla storia git (prima di rendere pubblico il repo)
+- [ ] Facoltativo: test cieco su sani reali mai visti di un altro dataset 6205 (es. NOVIC+) e release `dati-v3.1` su GitHub
 
 ## 10. Limiti del modello v3 (anche in `report/limiti_del_modello.md` §L13)
 

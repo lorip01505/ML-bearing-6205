@@ -6,6 +6,166 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 17/12/2026 (9) — Contatto sfera–difetto distribuito sull’impronta (D105)
+
+**Cosa** — Verificato Hertz sulla pista integra. Calcolata la forza con una griglia elastica su foro, solco e profilo digitalizzato dalla tesi pubblica di Zhang. Confrontati due carichi, due tipi di bordo, tre risoluzioni e il movimento salvato D104. Nessuna nuova integrazione dinamica.
+
+**Perché** — Stabilire se la larghezza laterale del danno può cambiare la forza a parità di lunghezza e profondità, prima di adottare una geometria o rigenerare il dataset.
+
+**File** — [Analisi e fonti](contatto_sfera_17-12-2026.md), ML/v3/verifica, dati/verifica_v32/contatto, figure v32_contatto e v32_profilo_contatto, stato, note §8.20, spiegazioni §V, registro, U17 e indice upgrade.
+
+**Aperti** — Geometria trasversale reale, accoppiamento alla dinamica della macchina e trattamento del possibile distacco. Nessuna variante adottata.
+
+## 17/12/2026 (8) — Controllo meccanico del passaggio sul difetto (D104)
+
+**Cosa** — Dodici integrazioni su sei lunghezze a macchina fissa e quattro sul caso più rapido. Controllati i tempi di 6.000 MAT. Verificate cinematica, curvatura, forza, movimento relativo, picchi e convergenza con il passo. Confrontati i risultati con le prove pregresse su UNSW e la letteratura.
+
+**Perché** — Stabilire quali durate nel modello rappresentano la geometria e quali dipendono dalla risposta meccanica prima di modificare la stima dei mm.
+
+**File** — [Analisi](passaggio_sfera_17-12-2026.md), figura v32_passaggio, verifiche MATLAB e Python nelle cartelle verifica_v32 e verifica, dati/verifica_v32/passaggio, stato, note §8.19, spiegazioni §V, U16 e registro.
+
+**Aperti** — Profilo reale, pressione sui bordi e istanti di ingresso e uscita ricavabili dal sensore. Nessun aggiornamento dello SLX o del dataset ufficiale.
+
+## 17/12/2026 (7) — Verifica delle frequenze e della misura in mm (D103)
+
+**Cosa** — Confrontate sei bande su 1.956 finestre UNSW. Verificati frequenza di campionamento, durata, limiti D84, mediana temporale e copertura del training. Ricostruita la scala CWRU. Calibrazioni esplorative con una vita esclusa alla volta.
+
+**Perché** — La priorità esplicitata da Lorenzo è misurare la lunghezza con precisione. Un buon rilevamento alla BPFO non basta per misurare la durata.
+
+**File** — [Analisi](bande_lunghezza_17-12-2026.md), figura v32_bande_mm, script/verifica_v32 e ML/v3/verifica, dati/verifica_v32/bande_mm, note §8.18, registro, spiegazioni §V, U16 e stato.
+
+**Aperti** — Verificare ingresso e uscita delle sfere. Nessuna nuova integrazione dinamica, v3.2 invariata.
+
+## 17/12/2026 (6) — Altre cause del colpo: massa della sfera, fondo, impronta di contatto
+
+**Cosa**
+- Calcoli (note tecniche Fase 6 §8.17): massa della sfera esclusa (risonanza sfera–pista ~37 kHz, fuori banda); profondità del fondo rilevante solo sopra ~1,4 mm; **impronta di contatto di Hertz** lunga 0,65 mm a 10,5 kN, ignorata dal modello (sfera rigida).
+- Variante C (impronta nel profilo `h(t)`, `script/prova_colpo/profilo_difetto_arrotondato.m` con `opz.b_impronta`; `prova_colpo_v3_impronta.m`), 5 simulazioni nelle condizioni del Test 1 UNSW, criterio invariato (§8.13).
+- **Esito**: andamento dell'ampiezza corretto per la prima volta (rapporto rms 6,9/1,0 = 2,11 contro 0,82–0,94; reale 2,81), ma kurtosis ancora 21–22 a 1–2 mm (reale 6–7): criterio non superato. Il confronto della kurtosis usa il simulato senza fondo (limite del criterio, dichiarato, esito non cambiato).
+
+**Perché**: verificare le cause rimaste del colpo troppo forte sui difetti piccoli (richiesta dell'utente).
+
+**File**: `script/prova_colpo/*`, `dati/prova_colpo/risultati_impronta.csv`, `log_matlab_impronta.txt`; note tecniche Fase 6 §8.17. Modello ufficiale invariato.
+
+**Aperti**: decidere se adottare l'impronta e risimulare, se rifare il confronto della kurtosis con il fondo, o dichiarare il limite.
+
+---
+
+## 17/12/2026 (5) — Otto controparti sane e analisi del fondo di vibrazione (D102)
+
+**Cosa** — Simulate le otto controparti sane del principale. Confrontati i due stati con lo stesso fondo e lo stesso modello per sorgente esclusa. Misurati i rapporti di ampiezza dentro e fuori dalla banda selezionata, i picchi del fondo nell’inviluppo e l’effetto delle fasi. Esteso il confronto a pari RMS alle acquisizioni dei 3.522 casi HUST già esistenti del principale. Verificate le fonti scientifiche.
+
+**Perché** — La sola percentuale di guasti riconosciuti non distingue un rilevatore sensibile al difetto da uno che dà la stessa risposta anche al sano. Occorre controllare entrambi gli stati e seguire gli errori per ID.
+
+**File** — [Analisi](<coppie_rumore_v32_17-12-2026.md>), figura v32_coppie_fondo, script/verifica_v32 e ML/v3/verifica, output in dati/verifica_v32/coppie, registro, note Fase 6 §8.16, spiegazioni §V, U06 e stato. Nessun aggiornamento della v3.2 ufficiale.
+
+**Aperti** — Verificare su fondi indipendenti la banda di analisi e la rappresentatività del sano. NOVIC+ resta riservato.
+
+## 17/12/2026 (4) — Confronto delle correzioni in una copia separata (D101)
+
+**Cosa** — Letti gli 8.050 MAT per verificare il precarico. Recuperate 97 + 15 righe nella copia. Separate le sorgenti HUST nei confronti, calcolate le matrici delle tre uscite e verificati gli effetti di forma e periodicità. Prova mirata su otto guasti gravi. Creato il pacchetto di revisione in dati/verifica_v32 con replica da cartelle pulite. Per NOVIC+ consultato solo l’indice.
+
+**Perché** — Verificare che un miglioramento sui sani non nasconda guasti gravi mancati e preservare il test esterno per il modello finale.
+
+**File** — [Valutazione e limiti](valutazione_correzioni_v32_17-12-2026.md), script separati in ML/v3/verifica e script/verifica_v32, dati/verifica_v32 fuori Git, stato, note di Fase 6 §8.15, spiegazioni §V, registro D101, scheda U06 e diario.
+
+**Aperti** — Nessuna delle varianti risolve insieme i due tipi di errore. Da discutere il controllo per coppie U06 e il protocollo sui sani esterni. Nessun aggiornamento della versione ufficiale.
+
+## 17/12/2026 (3) — Analisi indipendente della v3.2
+
+**Cosa** — Verificati i risultati Python in una cartella separata, le feature su sette MAT e il precarico su un caso sano con due simulazioni. Analizzati il cambio di fondo e di velocità, le tre uscite sullo stesso segnale e i tempi di allarme UNSW. Documentata anche la conclusione della prova del colpo (§8.13). Modello, tabelle, risultati ufficiali e scelte invariati.
+
+**Perché** — Confrontare le premesse di Fase 0 e i criteri D87 con le prestazioni ottenute e distinguere la riproducibilità dalla generalizzazione.
+
+**File** — Nuovo [rapporto di analisi](analisi_v3_2_17-12-2026.md), aggiornati le note tecniche di Fase 6 §8.14, le spiegazioni §V, il diario e STATO_PROGETTO.md.
+
+**Aperti** — Verifica indipendente dei sani, filtro del precarico, coerenza dei criteri e delle istruzioni di consegna, revisione del collega. Le raccomandazioni sono proposte da valutare.
+
+## 17/12/2026 (3) — Prova piccola sul modello del colpo (nessuna variante supera il criterio)
+
+**Cosa**
+- Copia di prova del modello (`script/prova_colpo/build_modello_v3_prova.m`, `modello_v3_prova.slx`) con interruttore per limitare `Q_loss` a `Q_max` (variante A) e profilo con spigoli arrotondati (`profilo_difetto_arrotondato.m`, raggio 0,5 / 1 / 2 mm, scelta senza fonte approvata dall'utente). Modello ufficiale non toccato.
+- Condizioni del Test 1 UNSW, 5 lunghezze; 40 simulazioni in due processi paralleli (`prova_colpo_v3.m`, `prova_colpo_v3_soloB.m`). Controlli superati (profilo e modello di prova identici agli ufficiali a correzioni spente).
+- Criterio fissato prima; il campo di kurtosis è stato corretto a [3,5 ; 11,5] dopo aver visto solo i valori reali, prima dei risultati del modello (dichiarato).
+- **Esito**: rapporto rms 6,9/1,0 mm fra 0,82 e 0,94 in tutte le varianti (reale 2,81); kurtosis a 1 mm 21–23 (reale 5,9). Nessuna variante supera il criterio; nessuna risimulazione.
+
+**Perché**: verificare se il colpo troppo forte del modello sui difetti piccoli dipende dalla formula del carico o dagli spigoli vivi.
+
+**File**: nuovi `script/prova_colpo/*`, `dati/prova_colpo/*` (risultati, log); note tecniche Fase 6 §8.13.
+
+**Aperti**: la causa è altrove (profondità del fondo 50 µm, scarico della sfera legato alla sola geometria, sfera senza massa): decidere se indagare o dichiarare il limite.
+
+---
+
+## 17/12/2026 (2) — Uscita a soglia (D100) e documenti allineati alla v3.2
+
+**Cosa**
+- **D100**: quando c'è un difetto il sistema dice `sotto soglia` (≤ 3,5 mm) o `allarme` (> 3,5 mm), con la lunghezza in mm solo indicativa. Le classi `iniziale` e `in crescita` (D68) si uniscono: su UNSW non si separano (0/11). Soglia D66 invariata.
+- Pipeline rieseguita: uscita a soglia giusta 31/36 su UNSW (17/19, 14/17) e 94 % sul simulato; modello e stime in mm identici alla v3.2. Figura `v3_classi_confusione.png` rifatta (2×2).
+- Allineati a v3.2 + D100: report (§1, §2, §9.4–§9.8), `limiti_del_modello.md` (nuova §L13quater, con la frase per l'esame), `README.md`, `ML/v3/LEGGIMI.md`, `LEGGIMI_PER_CLAUDE.md` (descrizione del progetto).
+
+**Perché**: dichiarare solo ciò che il sistema sa fare sul reale (scelta dell'utente dopo l'analisi della precisione per intervallo, note tecniche Fase 6 §8.12).
+
+**File**: `ML/v3/dati.py` (`classe_uscita`), `ML/v3/esegui_v3.py`, `script/figure_v3.py`, `ML/v3/risultati/principale_test/*`, `ML/v3/risultati/log_D100.txt`, `report/figure/v3_classi_confusione.png`, `report/registro_decisioni.md` (D100), `report/note_tecniche/fase6_note_tecniche.md` (§8.12), documenti sopra, `STATO_PROGETTO.md`.
+
+**Aperti**: prova piccola sul modello del colpo (sottostima dei difetti grandi, note tecniche Fase 6 §8.13).
+
+---
+
+## 17/12/2026 — Analisi della v3.1 e tentativo D99 (lunghezza allenata anche sotto 1 mm)
+
+**Cosa**
+- Ripreso il lavoro del 09/12 (fatto in Antigravity/Gemini, `report/handoff_per_claude_v3.1.md`). Rieseguita la pipeline v3.1: risultati identici bit per bit. Prove di robustezza (note tecniche Fase 6 §8.11): il fondo bianco di D98 vale 0,2–0,3 mm su UNSW ed è una scelta post-hoc; una stima costante (3,85 mm) dà 1,61 mm, quasi come la stima fisica (1,57 mm); la rete sottostima in tutti i 23 punti `≥ 2 mm`; sotto 1,5 mm stima 2,9–7,1 mm (classe `iniziale` 0/11, 5/5 falsi allarmi).
+- Causa trovata sul solo simulato: il regressore era allenato su `[1 ; 8,2] mm` e non conosceva i difetti piccoli. **D99** (scelta dell'utente): regressore allenato su `(0 ; 8,2] mm`, un solo tentativo su UNSW, atteso scritto nel registro prima di eseguire.
+- Tabelle `feature_*_lunghezza.csv` rigenerate in MATLAB (1422 + 216 prove; le 922 + 138 vecchie identiche bit per bit); pipeline eseguita una volta; figure `v3_*` rigenerate e controllate.
+- **Esito**: sul simulato i difetti piccoli ora si riconoscono (`iniziale` 89/96, MAE 0,44 mm, falsi allarmi 3/148). **Su UNSW no**: `iniziale` ancora 0/11 (stime 1,9–7,3 mm), falsi allarmi 5 → 2, MAE `≥ 2 mm` 1,23 → 1,40 mm, ρ 0,90 → 0,84. Il difetto reale piccolo ha una firma BPFO circa 10 volte più debole del simulato: limite sim-to-real del modello.
+
+**Perché**: l'utente considera grave l'errore sui difetti piccoli; la correzione è giustificata dal simulato, e si fa un solo tentativo su UNSW per non trasformare la verifica in una taratura.
+
+**File**: modificati `script/costruisci_tabella_v3.m`, `ML/v3/esegui_v3.py`, `ML/v3/dati.py`, `script/figure_v3.py`, `report/registro_decisioni.md` (D99), `report/note_tecniche/fase6_note_tecniche.md` (§8.11), `STATO_PROGETTO.md`; rigenerati `dati/dataset_v3/feature_principale_lunghezza.csv`, `feature_test_lunghezza.csv`, `ML/v3/risultati/principale_test/*`, `report/figure/v3_*.png`; nuovo `ML/v3/risultati/log_D99.txt`; v3.1 archiviata in `_archivio/v3.1_prima_di_D99_20261217/`.
+
+**Aperti**: scegliere quale versione resta ufficiale (v3.1 o v3.2), poi aggiornare report, limiti, README e `ML/v3/LEGGIMI.md`.
+
+---
+
+## 09/12/2026 — Audit completo, rimozione RUL (D96), fix bug (D97) e separazione v3.1 (D98)
+
+**Cosa**
+- Audit completo di fisica/MATLAB, pipeline `ML/v3/` e documentazione; valutata e scartata la bozza `handoff_proposta_CWRU.md` (archiviata in `_archivio/v3_pre_pulizia_20261209/`).
+- **D96**: rimosso definitivamente il RUL dagli obiettivi (non obbligatorio); archiviati `ML/v3/rul.py`, `ML/v3/rul_indicatore.py`, i vecchi risultati e le vecchie tabelle CSV in `_archivio/v3_pre_pulizia_20261209/`.
+- **D97**: corretti 3 bug reali nel codice MATLAB:
+  1. `modello/parametri_v3.m`: aggiunta la cedevolezza `1/k_p` di `Montaggio B` in `y_A0` per `cfg = 1` (prima il 40 % delle prove lavorava sotto l'80 % del carico nominale).
+  2. `script/estrai_feature_v3.m`: corretto `ses_bpfo_db` (riferimento limitato dentro la banda passante del filtro: sani CWRU `98/99` scesi da `34–49 dB` a `1,5–8 dB` contro `17–36 dB` sui difetti), protezione `hi - lo < 200`, e interpolazione parabolica su `cv_intervallo`.
+  3. `script/costruisci_feature_cwru_cieco_v3.m`: corretto `0.0254` → `25.4` (mm da pollici).
+- **D98**: `script/costruisci_tabella_v3.m` ricalcola dai `.mat` esistenti (senza nuove simulazioni) sia le tabelle per il rilevatore (`7.000` + `1.050`, fondo misto) sia le tabelle pulite per il regressore lunghezza (`feature_principale_lunghezza.csv`: `922` prove `cfg = 1`, `F_ratio ≥ 0,85`, `1–8,2 mm`, fondo bianco; `feature_test_lunghezza.csv`: `138` prove).
+- Riscritta la pipeline `ML/v3/` (`dati.py`, `esegui_v3.py`, `test_cieco_cwru.py`, `LEGGIMI.md`) e `script/figure_v3.py` senza RUL, con bersaglio lineare `L_mm` e modelli separati:
+  - **Rilevamento**: simulato `96,9 %`, CWRU `0 hp` `4/4` sani e `4/4` guasti, CWRU `1–3 hp` `15/15` sui record che contano (`12/12` difetti + `3/3` sani non ciechi) + `1/6` sul `0,014"` (`200`, totale `16/21`), UNSW `326/326`.
+  - **Lunghezza (`boosting_l1`, scelto solo in CV simulata)**: simulato `MAE = 0,48 mm` (`ρ = 0,90`, classi `83 %`, allarme `3,5 mm` `62/68`); **UNSW (`L ≥ 2 mm`)**: `MAE = 1,23 mm` (Test 1 `0,98 mm`, Test 2 `0,71 mm`, Test 3 `2,00 mm`, batte la stima fisica pura `1,57 mm`; `ρ = 0,90`; classi `61 %`; allarme `3,5 mm` `14/17`, falsi `5/19` tutti nei punti `< 1,5 mm`).
+- Aggiunto `report/documentazione/Articolo Zhang 108466.pdf` al `.gitignore`; allineati report (§1, §2, §8–§10, Appendice A), `README.md`, `registro_decisioni.md`, `limiti_del_modello.md`, `fase6_note_tecniche.md` e `STATO_PROGETTO.md`.
+
+**Perché**: eliminare il RUL (non richiesto), correggere bug concreti emersi dall'audit e far funzionare davvero sul reale sia il rilevamento (CWRU) sia la stima della lunghezza in mm (UNSW) senza risimulare da capo.
+
+**File**: modificati `modello/parametri_v3.m`, `script/estrai_feature_v3.m`, `script/costruisci_feature_cwru_cieco_v3.m`, `script/costruisci_tabella_v3.m`, `script/figure_v3.py`, `ML/v3/dati.py`, `ML/v3/esegui_v3.py`, `ML/v3/test_cieco_cwru.py`, `ML/v3/LEGGIMI.md`, `.gitignore`, `README.md`, `STATO_PROGETTO.md`, `report/report_progetto_meccatronica.md`, `report/registro_decisioni.md`, `report/limiti_del_modello.md`, `report/note_tecniche/fase6_note_tecniche.md`, `report/diario_modifiche.md`; rigenerate le 4 figure `report/figure/v3_*.png`; archiviati vecchi RUL/risultati/CSV/handoff in `_archivio/v3_pre_pulizia_20261209/`.
+
+**Aperti**: conferma/revisione di Sirio su `ML/v3/`; rimozione di `Articolo Zhang 108466.pdf` dalla storia git (da eseguire dall'utente); eventuale test cieco su sani reali mai visti (es. NOVIC+); nuova release `dati-v3.1` su GitHub se richiesta dal collega.
+
+---
+
+## 08/12/2026 — Handoff per valutare una pipeline centrata su CWRU
+
+**Cosa**
+- Creato un documento di passaggio per valutare il possibile abbandono del RUL/UNSW nel lavoro attivo e una pipeline focalizzata su rilevamento e lunghezza dei difetti CWRU fino a 0,5334 mm.
+- Riportati il pilota di riaddestramento esplorativo dell'08/12, i risultati per dimensione, i limiti metodologici e le domande per una revisione indipendente.
+- Nessuna modifica al codice o ai dati; nessuna cancellazione o archiviazione. Nessuna decisione tecnica definitiva è stata registrata.
+
+**Perché**: l'utente vuole sottoporre il percorso a un modello AI più potente prima di autorizzare il lavoro tecnico.
+
+**File**: nuovo `report/handoff_proposta_CWRU.md`; modificati `report/diario_modifiche.md` e `STATO_PROGETTO.md`.
+
+**Aperti**: revisione del piano e approvazione dell'utente; definizione della misura primaria, del trattamento del difetto CWRU 0,014" e di un test reale indipendente.
+
+---
+
 ## 06/12/2026 (8) — Commit, push e release `dati-v3` (utente)
 
 **Cosa**
