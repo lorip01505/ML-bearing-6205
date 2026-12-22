@@ -9,10 +9,17 @@ script/estrai_feature_v3.m, decisioni D79, D86, D97 e D98):
   dati/unsw/dimensioni_misurate.csv               dimensioni misurate dello sfaldamento (D77)
 """
 from pathlib import Path
+
+if __package__:
+    from . import percorsi_v32 as percorsi
+else:
+    import percorsi_v32 as percorsi
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = percorsi.ROOT
+if percorsi.ML != Path(__file__).resolve().parent:
+    raise ImportError("Percorsi caricati da un'altra copia del progetto")
 
 # Ingressi della rete (D86, D97): solo grandezze adimensionali o in mm, piu' la velocita'.
 # Non entrano MAI: carico, configurazione, profondita', frequenza del supporto, livello del fondo
@@ -44,7 +51,7 @@ def classe_uscita(L):
 
 
 def simulato(gruppo):
-    f = ROOT / 'dati' / 'dataset_v3' / f'feature_{gruppo}.csv'
+    f = percorsi.simulato(gruppo)
     T = pd.read_csv(f)
     T['difetto'] = (T['L_mm'] > 0).astype(int)
     return T
@@ -52,22 +59,22 @@ def simulato(gruppo):
 
 def simulato_lunghezza(gruppo):
     """Tabella pulita per il regressore di lunghezza (D98, D99: cfg=1, F_ratio>=0.85, 0-8,2 mm, fondo bianco)."""
-    f = ROOT / 'dati' / 'dataset_v3' / f'feature_{gruppo}_lunghezza.csv'
+    f = percorsi.simulato(gruppo, lunghezza=True)
     return pd.read_csv(f)
 
 
 def cwru():
-    T = pd.read_csv(ROOT / 'dati' / 'cwru' / 'feature_v3_cwru.csv', dtype={'record': str})
+    T = pd.read_csv(percorsi.ingresso(percorsi.CWRU), dtype={'record': str})
     T['difetto'] = (T['L_mm'] > 0).astype(int)
     return T
 
 
 def unsw():
-    return pd.read_csv(ROOT / 'dati' / 'unsw' / 'feature_v3_unsw.csv')
+    return pd.read_csv(percorsi.ingresso(percorsi.UNSW))
 
 
 def unsw_misure():
-    return pd.read_csv(ROOT / 'dati' / 'unsw' / 'dimensioni_misurate.csv').sort_values(['test', 'giri'])
+    return pd.read_csv(percorsi.ingresso(percorsi.MISURE)).sort_values(['test', 'giri'])
 
 
 def pulisci(X):

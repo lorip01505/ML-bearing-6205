@@ -11,7 +11,7 @@ function T = analisi_unsw(test)
 % Uscite: tabella T e dati/unsw/riepilogo_test<N>.csv; figura report/figure/unsw_test<N>_panoramica.png
 % (rms nel tempo e spettro della prima registrazione, per le risonanze del banco: D80).
 
-    root = fileparts(fileparts(mfilename('fullpath')));
+    root = radice_progetto(mfilename('fullpath'));
     d = fullfile(root, 'dati', 'unsw', 'estratti', sprintf('Test %d', test), '6Hz');
     L = dir(fullfile(d, 'vib_*_06.mat'));
     assert(~isempty(L), 'Nessun file in %s', d);

@@ -2,7 +2,7 @@
 
 *Iniziate il 03/12/2026. Decisioni D64–D90 (`report/registro_decisioni.md`). Analisi di partenza: `report/analisi_progetto_e_piano_03-12-2026.md`. Piano operativo e notti: `planning/piano_risimulazione.md`.*
 
-La "Fase 6" raccoglie il lavoro della risimulazione: modello del difetto nuovo, dataset v3, feature, pipeline Python e RUL. Le Fasi 1–5 restano valide per `dati-v1`/`dati-v2`.
+La Fase 6 raccoglie il lavoro della risimulazione, dal modello del difetto al dataset v3 e alla pipeline Python. Il RUL è stato ritirato con D96. Per la **v3.2** partire dai §§8.12–8.14 e dalla [checklist](#9-checklist). Le verifiche successive restano separate. Le Fasi 1–5 documentano `dati-v1` e `dati-v2`.
 
 ---
 
@@ -750,11 +750,41 @@ Sui dati UNSW (solo descrittivo, nessun allenamento) i difetti `< 1,5 mm` e quel
 - [x] Audit completo, rimozione RUL (D96), fix bug MATLAB (D97), separazione rilevatore/lunghezza (D98) e ricalcolo tabelle/ML/figure v3.1 (09/12)
 - [x] Risolto il mistero dei sani puliti con picco isolato (§8.10: `T_trans = 0,2 s` su `cfg = 0` con `f_h < 725 Hz`)
 - [x] Report di consegna, figure finali, README, registro decisioni e stato aggiornati a v3.1 (09/12)
+- [x] Versione ufficiale v3.2 con D99–D100, verifiche separate D101–D105 (§§8.12–8.20, 17/12)
+- [x] Replica in copia e controllo di un campione di feature a partire dai MAT (§9.1, 22/12)
 
 **Manca (utente / collega)**
 - [ ] Revisione del collega (`ML/v3/`)
 - [ ] Rimozione di `Articolo Zhang 108466.pdf` dalla storia git (prima di rendere pubblico il repo)
-- [ ] Facoltativo: test cieco su sani reali mai visti di un altro dataset 6205 (es. NOVIC+) e release `dati-v3.1` su GitHub
+- [ ] Replica nell’ambiente del collega con gli otto ingressi v3.2 e valutazione della distribuzione dei dati
+- [ ] Eventuale prova su sani indipendenti dopo aver congelato il modello finale e il protocollo D101. NOVIC+ resta riservato.
+
+### 9.1 Controlli di riproducibilità del 22/12/2026
+
+Il [controllo v3.2](../../strumenti/verifica_v32.py) separa la riproducibilità dai criteri di successo del modello. [Comandi e dipendenze](../../README.md#verificare-senza-sovrascrivere).
+
+- **Origine degli ingressi.** Le [otto impronte](../../ML/v3/ingressi_v32.sha256) corrispondono a `SHA256SUMS.txt` della copia locale D101. Verificate tutte le 30 voci interne del pacchetto. Il protocollo nel progetto è stato poi esteso per D102. I due gruppi ufficiali hanno gli stessi ID nei piani, nei CSV di rilevamento e nei nomi dei MAT.
+- **MATLAB R2025b.** Con `setup_progetto`, parametri ed estrattore risolti nelle cartelle attese. `stato_dataset_v3` riporta 7.000 + 1.050 prove e zero errori nei log. `--matlab` ricopia il primo MAT di ogni fascia (sano e f1–f6) per ciascun gruppo e richiama la funzione originale in una cartella temporanea. Confrontate le celle CSV, comprese le intestazioni, per 7 + 7 righe del rilevatore e 1 + 2 della lunghezza. Coincidono tutte. Il test riguarda l’estrazione dai segnali salvati. Non esegue il modello Simulink.
+- **Python 3.13.12.** `--replica` esegue i due script ML su otto tabelle verificate in una copia vuota. I sette file CSV/JSON coincidono dopo la normalizzazione dei fine riga. Esclusi il binario Joblib e le figure. D100 dà 31/36. Il MAE su 23 confronti UNSW con L ≥ 2 mm è 1,399 mm, superiore al limite D87 di 1 mm. Il valore 1,2 mm nel codice e nel JSON storici è documentato nella [guida ML](../../ML/v3/LEGGIMI.md).
+- **Controlli negativi.** In copia sono stati segnalati un CSV assente, un CSV alterato e un’accuratezza D100 incoerente. Il [controllo facoltativo dell’indice](../../strumenti/controlla_indice.py) ha riconosciuto il PDF riservato nella modifica storica che lo introduceva e accettato la correzione MATLAB del precarico. Nessuna installazione di hook.
+- **Regressione v2.** `verifica_regressione_feature` ha restituito scarto massimo zero sulle 19 feature delle 1.120 prove dei cinque gruppi. È un controllo distinto da quello v3.2.
+
+### 9.2 Verifica indipendente dei criteri
+
+Il 22/12/2026 un secondo agente in sola lettura ha ricostruito il confronto fra `dati/unsw/dimensioni_misurate.csv` e le stime grezze di [unsw_per_registrazione.csv](../../ML/v3/risultati/principale_test/unsw_per_registrazione.csv). Mediana causale fino a cinque registrazioni per prova, abbinamento alla registrazione più vicina dello stesso test entro 15.000 giri. Il controllo riguarda le 36 misure digitalizzate di D77 già esaminate. La digitalizzazione dalle figure originali e la validazione su un banco indipendente rimangono fuori da questa prova.
+
+- [x] **D87.3** · Sulle 23 misure da 2 mm in su, errore assoluto medio 1,398638 mm contro 1 mm. Nessuna misura esattamente a 2 mm. Risultato riprodotto, obiettivo mancato.
+- [x] **D100** · Matrice per righe vere e colonne stimate nell’ordine sotto soglia, allarme. 17 casi sotto soglia corretti, 2 falsi allarmi, 3 allarmi mancati e 14 allarmi corretti. La funzione di uscita lascia 3,5 mm esatti sotto soglia e segnala allarme per il valore rappresentabile immediatamente superiore.
+- [x] **Prova sintetica** · Impostando in memoria un MAE di 1,1 mm, il criterio storico in [esegui_v3.py](../../ML/v3/esegui_v3.py#L133) lo accetta. Il [registro D87](../registro_decisioni.md) lo respinge. È un caso costruito per verificare il codice, distinto dalle misure UNSW.
+- [x] **Controllo rapido** · Il confronto dell’esito salvato usa il limite storico di 1,2 mm. Il giudizio scientifico usa 1 mm. Il controllo verifica anche l’ordine delle classi D100 su simulato e UNSW, e le terne ordinate (test, giri, lunghezza misurata) tramite l’impronta SHA-256 ricavata da `dimensioni_misurate.csv`. Funziona anche senza la cartella dati. I [sette test](../../strumenti/test_verifica_v32.py) si eseguono dalla radice con `python strumenti/test_verifica_v32.py`. Prima della correzione il programma accettava le quattro alterazioni simulate. Dopo la correzione le respinge e continua ad accettare il riferimento anche con le righe in ordine diverso. Il settimo test riproduce il caso a 1,1 mm su copie temporanee, riducendo in proporzione gli scarti sulle 23 misure. Il controllo accetta l’esito storico positivo e segnala che l’obiettivo di progetto è mancato.
+
+### 9.3 Percorsi e copie del progetto
+
+Il 22/12/2026 Lorenzo ha approvato il passaggio a una [funzione comune](../../script/radice_progetto.m) per tutti i 45 punti, incluse le prove storiche. La funzione resta in `script/`. Prima, spostando una copia di `stato_dataset_v3.m` di due livelli, MATLAB cercava il piano nella sottocartella sbagliata. Il [test](../../strumenti/test_setup_progetto.m) verifica che lo script ritrovi le due righe del piano sintetico. Controlla anche la copia minima, un file mancante, un omonimo nella radice e il passaggio fra copie. Il revisore ha individuato due controlli saltati con fondi già in memoria. Riprodotto il problema con segnali sintetici, ora le due funzioni verificano la copia prima di usare la cache.
+
+- [x] Verificati i 45 percorsi e confrontate con Git le istruzioni diverse dalla ricerca della radice. Ricalcolate 19 feature per ciascuna delle 1.120 prove v2 con scostamento massimo zero. Su 14 MAT della v3 i quattro estratti CSV coincidono. Le vecchie simulazioni non sono state rilanciate.
+- [x] I [percorsi Python](../../ML/v3/percorsi_v32.py) verificano i nomi e le impronte prima della lettura. Il revisore ha ricontato 1.422 e 216 difetti nel riferimento, 1.519 e 231 nella prova separata. Le otto impronte coincidono, il pacchetto creato in copia si rilegge e i sette CSV/JSON della replica coincidono a parità di fine riga. Superati nove [test sui percorsi](../../strumenti/test_percorsi_v32.py) e sette sui risultati.
+- [x] Prima del riordino, 234 collegamenti relativi controllati su disco in 64 documenti. Alcune destinazioni sono locali. Dopo ogni spostamento verificare ancora i rimandi, i comandi, le dipendenze delle copie minime e il setup. Il controllo MATLAB all’avvio copre i file direttamente in `modello/` e `script/`. Le sottocartelle delle prove si aggiungono solo quando servono.
 
 ## 10. Limiti del modello v3 (anche in `report/limiti_del_modello.md` §L13)
 

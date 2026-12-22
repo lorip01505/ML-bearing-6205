@@ -45,7 +45,7 @@ function J = genera_dataset(worker, n_worker, gruppi, solo_elenco)
     if ischar(gruppi) || isstring(gruppi), gruppi = cellstr(gruppi); end
     assert(isscalar(worker) && isscalar(n_worker) && worker == round(worker) && n_worker == round(n_worker) ...
         && worker >= 1 && worker <= n_worker, 'genera_dataset: serve 1 <= worker <= n_worker (numeri interi)');
-    root = fileparts(fileparts(mfilename('fullpath')));
+    root = radice_progetto(mfilename('fullpath'));
 
     J = elenco_lavori(gruppi);
     if solo_elenco, return, end

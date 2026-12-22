@@ -1,6 +1,6 @@
 % Punto 3: fattibilita' del modello attuale a carichi alti e velocita' basse (26/11/2026)
 % Nessun file salvato nel dataset (salva = false). Uscita: tabella nel log.
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 out = fullfile(root, 'dati', 'prova_carichi_velocita_log.txt');
 fid = fopen(out, 'w');
 carichi = [150 1480 5000 10500];      % [N]: minimo SKF (D10), 0,1*C (D57), intermedio, UNSW Test 1/3 (75 % di C)

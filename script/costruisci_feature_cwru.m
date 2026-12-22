@@ -22,7 +22,7 @@ function T = costruisci_feature_cwru(gruppo)
 params_feature;
 
 if nargin < 1, gruppo = 'base'; end
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 
 switch gruppo
     case 'base'

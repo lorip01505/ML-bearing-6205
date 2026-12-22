@@ -1,7 +1,7 @@
 function simula_coppie_v32()
 % Solo le otto controparti sane richieste. Ripresa senza duplicare i MAT.
 % setup_progetto; addpath('script/verifica_v32'); simula_coppie_v32
-    root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root=radice_progetto(mfilename('fullpath'));
     d=fullfile(root,'dati','verifica_v32');
     out=fullfile(d,'coppie','sani');
     if ~isfolder(out), mkdir(out); end

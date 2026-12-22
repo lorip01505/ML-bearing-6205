@@ -3,7 +3,7 @@ function verifica_periodicita_v32()
 % D41-D42: armoniche h=1,2,3 alla BPFO. D97: misura su picco +/-5 righe.
 % Due spettri a banda intera (segnale e inviluppo quadratico), riferimento
 % locale fra i punti medi con gli ordini adiacenti, escluso il picco.
-    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root = radice_progetto(mfilename('fullpath'));
     d = fullfile(root,'dati','dataset_v3');
     T = readtable(fullfile(d,'feature_principale.csv'),'TextType','string');
     out = fullfile(root,'dati','verifica_v32','periodicita_principale.csv');

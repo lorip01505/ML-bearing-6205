@@ -11,7 +11,7 @@
 %
 % Uso: setup_progetto; valuta_test_carico
 
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 R = ridge_riferimento();                                                      % funzioni del modello di riferimento
 cartella = fullfile(root, 'dati', 'dataset_features');
 P  = readtable(fullfile(cartella, 'feature_tabella.csv'));                    % 280 prove, 150 N

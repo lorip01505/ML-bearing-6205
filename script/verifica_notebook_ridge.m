@@ -19,7 +19,7 @@
 %
 % Uso: setup_progetto; verifica_notebook_ridge
 
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 R = ridge_riferimento();                                                      % funzioni del modello di riferimento
 cartella = fullfile(root, 'dati', 'dataset_features');
 P  = readtable(fullfile(cartella, 'feature_tabella.csv'));                    % 280 prove

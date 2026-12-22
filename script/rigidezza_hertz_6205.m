@@ -14,7 +14,7 @@
 % gole f_i = 0.52 e f_o = 0.53 (valori tipici, non forniti da SKF).
 
 clear; clc;
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 % Carico di esercizio, massa dell'albero e costante Kn adottati nel modello: letti dal file
 % dei parametri (prima dell'11/11/2026 il carico 150 N e la massa 0,539 kg erano riscritti qui).
 run(fullfile(root,'modello','params_modello_sano.m'));   % F_load, m_shaft, Kn_6205

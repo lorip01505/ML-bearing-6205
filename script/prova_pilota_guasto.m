@@ -15,7 +15,7 @@
 % Output: dati/pilota/*.mat (formato standard), dati/pilota/pilota_riepilogo.mat,
 %         dati/pilota/pilota_log.txt, report/figure/pilota_guasto_*.png
 
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 dirp = fullfile(root,'dati','pilota');  if ~exist(dirp,'dir'), mkdir(dirp); end
 flog = fullfile(dirp,'pilota_log.txt');
 fid = fopen(flog,'w'); fprintf(fid,'Prova pilota modello_guasto - %s\n\n', string(datetime('now'))); fclose(fid);

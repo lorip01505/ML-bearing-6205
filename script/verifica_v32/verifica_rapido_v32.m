@@ -1,6 +1,6 @@
 function verifica_rapido_v32()
 % Stesso evento del MAT originale, medesima sequenza casuale, passo dimezzato.
-root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+root=radice_progetto(mfilename('fullpath'));
 d=fullfile(root,'dati','verifica_v32','passaggio');
 A=readtable(fullfile(d,'audit_passaggi.csv'),'TextType','string');
 [~,j]=min(A.campioni_evento);

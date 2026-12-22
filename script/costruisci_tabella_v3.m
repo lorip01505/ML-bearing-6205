@@ -14,7 +14,7 @@ function T = costruisci_tabella_v3(gruppo, modo)
 %   modo = 'lunghezza' (D98): dati/dataset_v3/feature_<gruppo>_lunghezza.csv
     if nargin < 2 || isempty(modo), modo = 'misto'; end
     assert(ismember(modo, {'misto', 'lunghezza'}), 'modo deve essere ''misto'' o ''lunghezza''');
-    root = fileparts(fileparts(mfilename('fullpath')));
+    root = radice_progetto(mfilename('fullpath'));
     d = fullfile(root, 'dati', 'dataset_v3', gruppo);
     L = dir(fullfile(d, '*.mat'));
     assert(~isempty(L), 'Nessuna prova in %s', d);

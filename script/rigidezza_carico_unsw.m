@@ -5,7 +5,7 @@
 %     k_carico = calo di forza / calo di spostamento     (mediana sui passaggi)
 % Stessa banda per i due segnali ([0,73; 14,6]*BPFO, lunghezza_da_spostamento.m).
 % Uscita: dati/unsw/rigidezza_carico.txt
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 fid = fopen(fullfile(root,'dati','unsw','rigidezza_carico.txt'),'w');
 for test = [1 3]
     L = dir(fullfile(root,'dati','unsw','estratti',sprintf('Test %d',test),'6Hz','vib_*_06.mat'));

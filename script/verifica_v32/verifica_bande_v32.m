@@ -1,6 +1,6 @@
 function verifica_bande_v32()
 % Stesso filtro di estrai_feature_v3, scelto sul misto, applicato ai singoli contributi.
-    root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root=radice_progetto(mfilename('fullpath'));
     d=fullfile(root,'dati','verifica_v32','coppie');
     S=load(fullfile(d,'segnali_12k.mat')); Fs=S.Fs;
     P=readtable(fullfile(d,'feature_coppie.csv'),'TextType','string');

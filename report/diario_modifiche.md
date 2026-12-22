@@ -6,6 +6,34 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 22/12/2026 (3) — Percorsi MATLAB e dati della v3.2
+
+**Cosa** — I 45 script MATLAB, incluse le vecchie prove, usano una funzione comune per trovare i dati. L’avvio verifica i file essenziali e gli omonimi. I comandi Python della v3.2 controllano le tabelle prima di scrivere i risultati.
+
+**Perché** — In copia, spostando uno script cambiava la cartella dati. Inoltre il lettore Python accettava le 231 prove sperimentali al posto delle 216 ufficiali.
+
+**File** — [Note di Fase 6, §9.3](note_tecniche/fase6_note_tecniche.md#93-percorsi-e-copie-del-progetto), setup, script MATLAB, lettura e comandi ML, generatore del pacchetto, strumenti di verifica, guide e stato. Nessuno spostamento delle cartelle originali.
+
+## 22/12/2026 (2) — Verifica indipendente dei criteri della v3.2
+
+**Cosa** — Ricostruite le stime UNSW dalle 326 registrazioni e controllati i casi di soglia. Confermati i 31/36 confronti corretti e il mancato obiettivo D87.3. Riunite in un documento le istruzioni locali di lavoro.
+
+**Perché** — Distinguere una replica riuscita dal rispetto dei criteri scientifici, evitando di usare la soglia storica di 1,2 mm come obiettivo del progetto.
+
+**File** — [Note di Fase 6, §9.2](note_tecniche/fase6_note_tecniche.md#92-verifica-indipendente-dei-criteri), [controllo rapido](../strumenti/verifica_v32.py) e [test su copie](../strumenti/test_verifica_v32.py), diario, stato e regole locali, `.gitignore`. I controlli aggiunti verificano l’esito storico, le etichette e l’identità delle misure. Modello, tabelle e risultati storici invariati.
+
+**Aperti** — La precisione sul banco reale resta da migliorare. Il ricalcolo usa le misure digitalizzate disponibili nel progetto.
+
+## 22/12/2026 — Orientamento e riproducibilità della v3.2
+
+**Cosa** — Separati nella guida il riferimento v3.2, le verifiche D101–D105 e lo storico v2. Aggiunti i controlli degli otto ingressi, la replica ML in copia, il confronto MATLAB su 14 MAT e il controllo facoltativo dei file preparati per Git. Aggiornato lo stato locale conservando la copia precedente.
+
+**Perché** — Evitare lo scambio fra le tabelle di lunghezza di D99 e D101 e la sovrascrittura involontaria dei risultati. La regressione MATLAB esistente riguarda la v2. [Verifiche e limiti nella checklist della Fase 6](note_tecniche/fase6_note_tecniche.md#9-checklist).
+
+**File** — [README](../README.md), [guida ML](../ML/v3/LEGGIMI.md), [impronte CSV](../ML/v3/ingressi_v32.sha256), [verifica v3.2](../strumenti/verifica_v32.py), [controllo indice](../strumenti/controlla_indice.py), `.gitignore`, diario, note di Fase 6 e stato locale. Modelli, script scientifici, tabelle e risultati invariati.
+
+**Aperti** — Replica nell’ambiente del collega. Prima della pubblicazione resta da rimuovere il PDF riservato dal tracciamento corrente e dalla storia.
+
 ## 17/12/2026 (9) — Contatto sfera–difetto distribuito sull’impronta (D105)
 
 **Cosa** — Verificato Hertz sulla pista integra. Calcolata la forza con una griglia elastica su foro, solco e profilo digitalizzato dalla tesi pubblica di Zhang. Confrontati due carichi, due tipi di bordo, tre risoluzioni e il movimento salvato D104. Nessuna nuova integrazione dinamica.

@@ -5,7 +5,7 @@
 % stessi semi, stesso modello di prova (gia' creato da prova_colpo_v3.m: qui solo caricato).
 % Cache di Simulink separata per non entrare in conflitto con l'altro processo.
 % Uscita: dati/prova_colpo/risultati_soloB.csv
-root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+root = radice_progetto(mfilename('fullpath'));
 addpath(fullfile(root,'script','prova_colpo'));
 cache_w = fullfile(root,'_cache','prova_colpo_soloB');  if ~exist(cache_w,'dir'), mkdir(cache_w); end
 Simulink.fileGenControl('set','CacheFolder',cache_w,'CodeGenFolder',cache_w,'createDir',true);

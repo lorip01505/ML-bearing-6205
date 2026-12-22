@@ -9,9 +9,9 @@ function b = fondo_reale_v3(n, seed, Fs)
 % Ogni registrazione: media tolta, ricampionata a Fs (resample), 0,1 s tolti a ogni estremo,
 % normalizzata a rms 1. Il seme sceglie registrazione e punto di partenza.
     persistent cache
+    root = radice_progetto(mfilename('fullpath'));
     if isempty(cache), cache = containers.Map('KeyType','double','ValueType','any'); end
     if ~isKey(cache, Fs)
-        root = fileparts(fileparts(mfilename('fullpath')));
         nomi = {'N500','N502','N504'};  F = cell(1, numel(nomi));
         for k = 1:numel(nomi)
             D = load(fullfile(root,'dati','fondo_reale_hust',[nomi{k} '.mat']), 'data');

@@ -4,7 +4,7 @@
 % Si usano solo le frequenze dei picchi (nessuna etichetta, nessun guasto): servono a scegliere gli
 % intervalli di rigidezza e massa del modello in modo che le macchine simulate coprano quelle vere.
 % Uscita: dati/risonanze_banchi_reali.txt, report/figure/risonanze_banchi_reali.png
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 rec = {};
 for id = {'97','98','99','100'}
     D = load(fullfile(root,'dati','cwru',[id{1} '.mat']));  v = sprintf('X%03d_DE_time', str2double(id{1}));

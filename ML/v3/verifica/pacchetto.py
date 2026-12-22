@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[3]
 DEST = ROOT / 'dati' / 'verifica_v32'
 FILES = [
     'ML/v3/dati.py', 'ML/v3/esegui_v3.py', 'ML/v3/test_cieco_cwru.py',
+    'ML/v3/percorsi_v32.py', 'ML/v3/ingressi_v32.sha256',
     'ML/v3/verifica/confronto.py', 'ML/v3/verifica/PROTOCOLLO.md',
     'ML/v3/verifica/diagnosi_principale.py', 'ML/v3/verifica/periodicita.py',
     'script/verifica_v32/verifica_periodicita_v32.m',

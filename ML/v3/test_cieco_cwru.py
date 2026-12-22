@@ -20,14 +20,17 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent))
 import dati  # noqa: E402
 
-RIS = Path(__file__).parent / 'risultati'
+RIS = dati.percorsi.RISULTATI
 NON_RICHIESTI = {'198', '199', '200', '202', '203', '204'}
 
 
 def main():
+    if dati.percorsi.ML != Path(__file__).resolve().parent:
+        raise ImportError("Dati caricati da un'altra copia del progetto")
+    ingresso = dati.percorsi.ingresso(dati.percorsi.CIECO)
     f_out = RIS / 'test_cieco_cwru.csv'
     M = joblib.load(RIS / 'principale_test' / 'modello_finale.joblib')
-    C = pd.read_csv(dati.ROOT / 'dati' / 'cwru_esteso' / 'feature_v3_cwru_cieco.csv', dtype={'record': str})
+    C = pd.read_csv(ingresso, dtype={'record': str})
     X = dati.pulisci(C[M['feature']])
     C['p_difetto'] = M['rilevatore'].predict_proba(X)[:, 1]
     R = C.groupby(['record', 'hp'], sort=False).agg(

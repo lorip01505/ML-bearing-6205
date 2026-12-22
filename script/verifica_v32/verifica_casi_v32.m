@@ -1,6 +1,6 @@
 function verifica_casi_v32()
 % Stesse macchine, stesso rilevatore per coppia. Cambia solo il fondo.
-    root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root=radice_progetto(mfilename('fullpath'));
     out=fullfile(root,'dati','verifica_v32');
     A=readtable(fullfile(out,'esiti_periodicita.csv'),'TextType','string');
     A=A(A.L_mm>3.5 & (A.riferimento==0 | A.aggiunta==0),:);

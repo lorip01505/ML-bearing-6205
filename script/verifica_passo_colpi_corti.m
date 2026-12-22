@@ -6,7 +6,7 @@
 % alcune feature sul segnale pulito (acc_y, senza rumore). Non salva prove.
 % Risultato del 20/10/2026: note tecniche Fase 3 §11. Durata ~15 min.
 
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 params_guasto; params_feature;
 casi  = [0.10 4000; 0.10 3000; 0.20 4000];    % [severity rpm], colpi da 13,6 / 18,1 / 27,2 us
 passi = [5e-6 1e-6];

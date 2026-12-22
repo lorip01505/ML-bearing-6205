@@ -1,7 +1,7 @@
 function prepara_verifica_v32()
 % Analisi separata. Non rigenera simulazioni e non scrive nella v3.2.
 % Dalla root: setup_progetto; addpath('script/verifica_v32'); prepara_verifica_v32
-    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root = radice_progetto(mfilename('fullpath'));
     d = fullfile(root,'dati','dataset_v3');
     out = fullfile(root,'dati','verifica_v32');
     if ~isfolder(out), mkdir(out); end

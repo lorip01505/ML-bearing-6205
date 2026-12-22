@@ -30,7 +30,7 @@ function genera_dataset_v3(worker, n_worker, gruppo, ore)
         return
     end
     t_avvio = tic;
-    root = fileparts(fileparts(mfilename('fullpath')));
+    root = radice_progetto(mfilename('fullpath'));
     dird = fullfile(root, 'dati', 'dataset_v3');
     T = readtable(fullfile(dird, sprintf('piano_%s.csv', gruppo)), 'TextType', 'char');
     dir_out = fullfile(dird, gruppo);  if ~exist(dir_out, 'dir'), mkdir(dir_out); end

@@ -19,8 +19,8 @@ function b = fondo_reale(n, seed)
 %   ogni registrazione si normalizza a rms 1 e il livello resta quello di D36.
 
     persistent F
+    root = radice_progetto(mfilename('fullpath'));
     if isempty(F)
-        root = fileparts(fileparts(mfilename('fullpath')));
         nomi = {'N500', 'N502', 'N504'};
         F = cell(1, numel(nomi));
         for k = 1:numel(nomi)

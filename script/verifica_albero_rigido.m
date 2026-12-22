@@ -42,10 +42,8 @@ clear; clc;
 % anche se sposti il progetto altrove.
 %   mfilename('fullpath') = percorso completo di QUESTO file, senza ".m"
 %                           es: ...\progetto\script\verifica_albero_rigido
-%   fileparts(...) = toglie l'ultimo pezzo del percorso
-%   la prima volta toglie il nome del file  -> ...\progetto\script
-%   la seconda volta toglie "script"        -> ...\progetto   (= root)
-root = fileparts(fileparts(mfilename('fullpath')));
+%   radice_progetto verifica che lo script e il setup siano della stessa copia.
+root = radice_progetto(mfilename('fullpath'));
 
 % Esegue il file dei parametri. Cosi' nel workspace compaiono le variabili che
 % servono qui: k_rad (rigidezza di un cuscinetto, N/m), D_shaft (diametro

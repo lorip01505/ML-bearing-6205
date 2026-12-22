@@ -74,7 +74,7 @@ function G = griglia_dataset(gruppo)
             error('griglia_dataset:gruppo', 'Gruppo sconosciuto: %s (validi: %s)', gruppo, strjoin(nomi, ', '));
     end
 
-    root = fileparts(fileparts(mfilename('fullpath')));
+    root = radice_progetto(mfilename('fullpath'));
     G.n_prove        = numel(G.severita)*numel(G.rpm)*G.n_run_guasto + G.sano*G.n_run_sano*numel(G.rpm);
     G.dir_dati       = fullfile(root, 'dati', cart);
     G.dir_feature    = fullfile(root, 'dati', 'dataset_features', sub);

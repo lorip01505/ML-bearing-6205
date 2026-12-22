@@ -9,7 +9,7 @@
 % (istanti, ampiezze, durata) e lo confronta con acc_y (pulito, senza rumore).
 % Non simula e non scrive file: legge 4 prove del dataset principale.
 
-root  = fileparts(fileparts(mfilename('fullpath')));
+root  = radice_progetto(mfilename('fullpath'));
 files = {'lieve_sev033_1800rpm_run01.mat', 'grave_sev100_1800rpm_run01.mat', ...
          'lieve_sev010_3000rpm_run01.mat', 'grave_sev100_1500rpm_run01.mat'};
 for i = 1:numel(files)

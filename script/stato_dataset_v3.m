@@ -7,7 +7,7 @@ function stato_dataset_v3(gruppo, n_worker)
         for g = cellstr(gruppo), stato_dataset_v3(g{1}, n_worker); end
         return
     end
-    root = fileparts(fileparts(mfilename('fullpath')));
+    root = radice_progetto(mfilename('fullpath'));
     dird = fullfile(root,'dati','dataset_v3');
     T = readtable(fullfile(dird, sprintf('piano_%s.csv', gruppo)), 'TextType','char');
     fatti = numel(dir(fullfile(dird, gruppo, '*.mat')));

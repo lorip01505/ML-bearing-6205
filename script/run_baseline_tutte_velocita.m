@@ -9,7 +9,7 @@
 % Output: un .mat e un .png per velocita' (da run_baseline_sano) +
 %         dati/baseline_riepilogo.mat e report/figure/baseline_riepilogo_velocita.png
 
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 rpm_list = [1500 1800 2000 3000];
 R = table('Size',[numel(rpm_list) 6], 'VariableTypes',repmat({'double'},1,6), ...
           'VariableNames',{'rpm','fr_Hz','BPFO_Hz','a1X_teorico','a1X_simulato','errore_pct'});

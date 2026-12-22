@@ -12,7 +12,7 @@
 % Richiede dati/dataset_features/feature_tabella.mat (costruisci_tabella_feature.m).
 % Log: dati/dataset_features/verifica_feature_log.txt
 
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 dir_f = fullfile(root,'dati','dataset_features');
 flog  = fullfile(dir_f,'verifica_feature_log.txt');
 fid = fopen(flog,'w');

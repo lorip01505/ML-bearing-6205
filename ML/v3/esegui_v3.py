@@ -136,7 +136,16 @@ def criteri(M):
 
 # ----------------------------------------------------------------------------- principale
 def main(g_train='principale', g_test='test'):
-    out = Path(__file__).parent / 'risultati' / f'{g_train}_{g_test}'
+    percorsi = dati.percorsi
+    if percorsi.ML != Path(__file__).resolve().parent:
+        raise ImportError("Dati caricati da un'altra copia del progetto")
+    for gruppo in (g_train, g_test):
+        percorsi.tabella(gruppo)
+    if g_train.casefold() == g_test.casefold():
+        raise ValueError("Addestramento e test richiedono gruppi distinti")
+    if (g_train, g_test) == percorsi.GRUPPI:
+        percorsi.verifica(percorsi.ADDESTRAMENTO)
+    out = percorsi.RISULTATI / f'{g_train}_{g_test}'
     out.mkdir(parents=True, exist_ok=True)
     M = {'gruppo_train': g_train, 'gruppo_test': g_test, 'versione': 'v3.2_D99_D100'}
 
@@ -206,7 +215,7 @@ def main(g_train='principale', g_test='test'):
     }
 
     # 3) CWRU 0 hp (+ sani 97-100): verifica del solo rilevamento
-    f_cwru = dati.ROOT / 'dati' / 'cwru' / 'feature_v3_cwru.csv'
+    f_cwru = dati.ROOT / percorsi.CWRU
     if f_cwru.exists():
         C = dati.cwru()
         C['p_difetto'] = ril.predict_proba(dati.pulisci(C[dati.FEATURE]))[:, 1]
@@ -219,7 +228,7 @@ def main(g_train='principale', g_test='test'):
         M['cwru'] = R.to_dict('records')
 
     # 4) UNSW: rilevamento + stima lunghezza in mm + classi di vita + allarme 3,5 mm
-    f_unsw = dati.ROOT / 'dati' / 'unsw' / 'feature_v3_unsw.csv'
+    f_unsw = dati.ROOT / percorsi.UNSW
     if f_unsw.exists():
         U = dati.unsw()
         Xu = dati.pulisci(U[dati.FEATURE])

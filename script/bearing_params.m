@@ -39,7 +39,7 @@ disp(results);
 
 % Salva i risultati per uso nelle fasi successive (es. Fase 2: forza
 % impulsiva a frequenza BPFO da applicare nel modello Simscape)
-root = fileparts(fileparts(mfilename('fullpath')));   % cartella del progetto
+root = radice_progetto(mfilename('fullpath'));   % cartella del progetto
 save(fullfile(root,'dati','bearing_fault_freqs.mat'), 'results', 'n', 'd', 'D', 'beta');
 
 

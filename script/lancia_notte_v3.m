@@ -19,7 +19,7 @@ function lancia_notte_v3(gruppo, n_worker, ore)
     gruppi = cellstr(gruppo);
     lista = sprintf('''%s'',', gruppi{:});  lista = ['{' lista(1:end-1) '}'];
     if isinf(ore), s_ore = 'Inf'; else, s_ore = sprintf('%g', ore); end
-    root = fileparts(fileparts(mfilename('fullpath')));
+    root = radice_progetto(mfilename('fullpath'));
     exe  = fullfile(matlabroot, 'bin', 'matlab.exe');
     for w = 1:n_worker
         cmd = sprintf('start "v3 worker %d" /min "%s" -batch "cd(''%s''); setup_progetto; genera_dataset_v3(%d,%d,%s,%s)"', ...

@@ -16,7 +16,7 @@ function T = crea_indice_dataset(cartella)
 %                     rms_mis [m/s^2], kurt_mis [-], err_impulso_pct [%]
 
     if nargin < 1
-        root = fileparts(fileparts(mfilename('fullpath')));
+        root = radice_progetto(mfilename('fullpath'));
         cartella = fullfile(root,'dati','dataset');
     end
     F = dir(fullfile(cartella,'*_sev*_*rpm_run*.mat'));

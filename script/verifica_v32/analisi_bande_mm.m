@@ -1,6 +1,6 @@
 function analisi_bande_mm()
 % Confronti diagnostici su UNSW gia' osservato, nessuna modifica alla v3.2.
-    root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root=radice_progetto(mfilename('fullpath'));
     out=fullfile(root,'dati','verifica_v32','bande_mm');
     if ~isfolder(out), mkdir(out); end
     rows={}; Fs=12000; N=2*Fs;

@@ -5,7 +5,7 @@
 %   test        150 per fascia (1050 prove): verifica finale, mai usato per scegliere nulla
 % Semi diversi per gruppo -> macchine diverse. Si lancia UNA volta: i piani non vanno riscritti
 % dopo l'inizio delle simulazioni (le prove gia' fatte non corrisponderebbero piu').
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 dird = fullfile(root,'dati','dataset_v3');  if ~exist(dird,'dir'), mkdir(dird); end
 gruppi = {'pilota', 2, 2026120301; 'principale', 1000, 2026120302; 'test', 150, 2026120303};
 for g = 1:size(gruppi,1)

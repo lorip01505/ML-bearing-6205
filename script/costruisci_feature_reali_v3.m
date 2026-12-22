@@ -8,7 +8,7 @@ function costruisci_feature_reali_v3()
 %   UNSW Test 1-3, registrazioni a 6 Hz (canale orizzontale, direzione del carico, D73), velocita'
 %        dal tacho; la lunghezza vera si aggiunge dopo (D77), qui solo i giri.
 % Uscite: dati/cwru/feature_v3_cwru.csv, dati/unsw/feature_v3_unsw.csv (una riga per finestra).
-    root = fileparts(fileparts(mfilename('fullpath')));
+    root = radice_progetto(mfilename('fullpath'));
     Fs_feat = 12000;  Tw = 2;
 
     %% CWRU

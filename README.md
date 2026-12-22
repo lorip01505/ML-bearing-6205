@@ -1,69 +1,69 @@
 # Diagnostica predittiva di un cuscinetto a rotolamento SKF 6205
 
-Progetto di meccatronica: modello fisico Simscape Multibody di un sistema rotante con cuscinetto SKF 6205 (sfaldamento sull'anello esterno, frequenza BPFO), generazione di `8.050` prove simulate su macchine sorteggiate, estrazione di 16 feature adimensionali/fisiche e Machine Learning in Python allenato **solo su dati simulati** per:
-1. **rilevamento `sano` / `difetto presente`** (verificato zero-shot su **CWRU** `0–3 hp` e **UNSW**);
-2. **allarme quando il difetto supera `3,5 mm`** (`sotto soglia` / `allarme`, verificato zero-shot su **UNSW**: `31/36`) con una **lunghezza in mm indicativa**.
+**Riferimento v3.2 · 17 dicembre 2026** · [Report di consegna, §9](report/report_progetto_meccatronica.md) · [Spiegazione per l’esame, §V](report/spiegazioni_da_zero.md) · [Guida ML](ML/v3/LEGGIMI.md)
 
-- Modello fisico, dataset e feature MATLAB: Lorenzo
-- Pipeline ML e revisione: Sirio e Lorenzo
+Il modello Simscape Multibody simula 8.050 prove con e senza sfaldamento sull’anello esterno. Il rilevatore usa 16 ingressi, compresi i giri/min. Su supporto flottante, un secondo modello stima la lunghezza e segnala **allarme per una stima superiore a 3,5 mm**. A 3,5 mm esatti l’uscita è `sotto soglia` (D100). La misura in mm è indicativa. La vita residua è fuori dagli obiettivi (D96).
 
-## Risultati chiave (v3.2, 17/12/2026)
+- Modello fisico, dataset e feature MATLAB — Lorenzo
+- Pipeline ML e revisione — Sirio e Lorenzo
 
-| Compito | Test simulato | Verifica reale (zero-shot dal simulato) |
+## Risultati e limiti
+
+| Compito | Test simulato | Verifica su banco reale |
 |---|---|---|
-| **Rilevamento `sano` / `difetto`** | **96,9 %** balanced accuracy (`1.050` prove) | CWRU `0–3 hp`: **4/4** sani, **16/16** difetti `0,007"/0,021"` (`0,014"` escluso per D87); UNSW: **326/326** |
-| **Soglia di allarme `3,5 mm`** (D100) | **94 %** (`145/148` sotto soglia, `57/68` allarme) | UNSW: **`31/36`** (`17/19` sotto soglia, `14/17` allarme) |
-| **Lunghezza in mm** (indicativa) | **MAE `0,44 mm`** (`ρ = 0,92`, `0–8,2 mm`) | UNSW: sopra `3,5 mm` MAE `1,71 mm` (stime `2,1–4,8 mm`, sempre per difetto); sotto `1,5 mm` non distinguibile |
+| Rilevamento | Accuratezza bilanciata 96,9% su 1.050 prove | CWRU 0–3 hp, 4/4 sani e 16/16 difetti da 0,007″ o 0,021″. D87 esclude 0,014″ dal criterio. UNSW, 326/326 registrazioni con difetto. |
+| Allarme D100 | 202/216 nel test dedicato alla lunghezza, di cui 57/68 allarmi veri riconosciuti | UNSW, 31/36 confronti corretti, con 14/17 allarmi riconosciuti e 2 falsi allarmi su 19 casi sotto soglia |
+| Lunghezza | Errore assoluto medio (MAE) 0,44 mm su 216 difetti selezionati | UNSW, MAE 1,399 mm su 23 misure da 2 mm in su. **Obiettivo D87 di 1 mm non raggiunto**. Sopra 3,5 mm il MAE è 1,71 mm. |
 
-*(Dettagli completi e limiti dichiarati in `report/report_progetto_meccatronica.md` §9 e `report/limiti_del_modello.md` §L13quater.)*
+Le etichette di addestramento sono simulate. Il rilevatore usa anche rumore registrato su sani HUST. Su 517 prove con fondo HUST l’accuratezza bilanciata scende dal 96,2% al 75,3% escludendo dall’allenamento la sorgente in prova. Le misure sopra valutano compiti separati. La prestazione complessiva sui tre stati resta da validare su sani e guasti indipendenti. [Analisi della v3.2](report/analisi_v3_2_17-12-2026.md) · [Limiti](report/limiti_del_modello.md)
 
-## Struttura del repository
+## Come orientarsi
 
-| Cartella / file | Contenuto |
+| Attività | Percorso e confini |
 |---|---|
-| `setup_progetto.m` | Da lanciare all'inizio di ogni sessione MATLAB (path e cache) |
-| `modello/` | Modello attivo `modello_v3.slx` (`parametri_v3.m`, `build_modello_v3.m`) + riferimento storico v1/v2 |
-| `script/` | Simulazione v3, acquisizione `12 kHz`, feature `estrai_feature_v3.m` / `lunghezza_da_spostamento.m`, `costruisci_tabella_v3.m`, `figure_v3.py` |
-| `ML/v3/` | Pipeline Python attiva v3.2 (`dati.py`, `esegui_v3.py`, `test_cieco_cwru.py`, `LEGGIMI.md`, `risultati/`) |
-| `ML/classification.ipynb` | Riferimento storico Fase 4 (`dati-v2`) |
-| `report/` | Report di consegna, registro decisioni (`D01–D100`), diario, note tecniche (`fase0`–`fase6`), limiti, figure |
-| `planning/` | Piani delle fasi 0–5 e `piano_risimulazione.md` |
+| Capire il modello | [Parametri v3](modello/parametri_v3.m) → [costruzione](modello/build_modello_v3.m) → `modello/modello_v3.slx`. [Simulazione](script/simula_prova_v3.m) e [profilo del difetto](script/profilo_difetto.m). |
+| Seguire il segnale | [Acquisizione](script/acquisizione.m) → [feature a 12 kHz](script/estrai_feature_v3.m) → [tabelle simulate](script/costruisci_tabella_v3.m). Le [tabelle reali](script/costruisci_feature_reali_v3.m) servono alla verifica. |
+| Riprodurre il ML | [Otto CSV richiesti](ML/v3/LEGGIMI.md#ingressi) → [lettura](ML/v3/dati.py) → [addestramento](ML/v3/esegui_v3.py) → [metriche salvate](ML/v3/risultati/principale_test/metriche.json). |
+| Capire le prove separate | [Protocollo](ML/v3/verifica/PROTOCOLLO.md), `script/verifica_v32/`, `script/prova_colpo/` e `ML/v3/verifica/`. I risultati esplorativi D101–D105 restano distinti dalla v3.2. [U16](report/upgrade_futuri/U16_tempi_difetto.md) · [U17](report/upgrade_futuri/U17_contatto_distribuito.md). |
+| Ricostruire una scelta | [Registro](report/registro_decisioni.md) per motivi e alternative, [note Fase 6](report/note_tecniche/fase6_note_tecniche.md) per metodi e verifiche, [diario](report/diario_modifiche.md) per cronologia. |
+| Consultare lo storico | `ML/classification.ipynb`, `script/estrai_feature.m` e `script/verifica_regressione_feature.m` riguardano dati-v2. I [piani](planning/) documentano le fasi originali. |
 
-## Requisiti e avvio rapido
+## Verificare senza sovrascrivere
 
-- **Python 3.13** (`numpy`, `pandas`, `scikit-learn`, `joblib`, `matplotlib`): basta per eseguire tutta la pipeline ML e rigenerare le figure dalle tabelle della release.
-- **MATLAB R2025b** (Simulink, Simscape Multibody, Signal Processing Toolbox): serve solo per rigenerare simulazioni o ricalcolare le feature dai `.mat`.
+Dalla radice, con Python 3.13 (`py` in alternativa a `python` su Windows). I primi due comandi usano solo la libreria standard.
 
 ```powershell
-# 1. Scaricare e scompattare dati.zip dalla release nella cartella del progetto
-# 2. Eseguire la pipeline ML v3.1 e le verifiche:
-py ML/v3/esegui_v3.py
-py ML/v3/test_cieco_cwru.py
-py script/figure_v3.py
+python strumenti/verifica_v32.py            # conteggi e confronto UNSW dai risultati in Git
+python strumenti/verifica_v32.py --dati     # anche identità degli otto CSV locali
+python strumenti/verifica_v32.py --replica  # anche addestramento e confronto di sette CSV/JSON
+python strumenti/verifica_v32.py --matlab   # anche feature da 14 MAT, una prova per fascia e gruppo
 ```
 
-In MATLAB (per ricalcolare le tabelle dai `.mat` già generati):
-```matlab
-setup_progetto
-costruisci_feature_reali_v3
-costruisci_feature_cwru_cieco_v3
-costruisci_tabella_v3('principale')
-costruisci_tabella_v3('test')
-costruisci_tabella_v3('principale', 'lunghezza')
-costruisci_tabella_v3('test', 'lunghezza')
+- `--replica` e `--matlab` includono `--dati` e lavorano in cartelle temporanee separate sotto `_cache/`. Si possono combinare. Gli esiti scientifici negativi già documentati, come D87, restano visibili anche quando la replica riesce.
+- La replica Python usa le [versioni di riferimento](ML/v3/verifica/requirements.txt). Con un ambiente dedicato attivo, installarle con `python -m pip install -r ML/v3/verifica/requirements.txt`. Il confronto dei sette file normalizza i fine riga. Non confronta il modello binario.
+- Per `--matlab` servono MATLAB R2025b nel PATH, Simulink, Signal Processing Toolbox, i MAT del campione e i tre fondi HUST. Il confronto riguarda le celle dei CSV riestratti. Per simulare serve anche Simscape Multibody.
+- In una sessione MATLAB ordinaria, eseguire `setup_progetto` dalla radice. Per consultare l’avanzamento usare `stato_dataset_v3({'principale','test'},4)`. Aggiungere i percorsi delle singole prove solo quando servono.
+
+**Prima di spostare uno script.** Gli script MATLAB trovano i dati tramite [radice_progetto](script/radice_progetto.m). La funzione resta in `script/` e controlla che il chiamante appartenga alla stessa copia. Le cartelle delle prove restano separate. Se cambia il percorso di uno script, aggiornare anche il comando che lo richiama e i percorsi espliciti del setup e delle copie di prova. Il [controllo Python](ML/v3/percorsi_v32.py) distingue le tabelle della v3.2 da quelle sperimentali con lo stesso nome.
+
+Per verificare i percorsi senza avviare le simulazioni usare dalla radice, con le dipendenze della v3.2, i due comandi seguenti. Il test MATLAB usa una sessione dedicata e una copia in `_cache/`.
+
+```powershell
+python -B -m unittest strumenti.test_percorsi_v32 strumenti.test_verifica_v32
+matlab -batch "setup_progetto; addpath('strumenti'); test_setup_progetto"
 ```
 
-## Dataset (GitHub Releases)
+## Dati e collaborazione
 
-La cartella `dati/` è esclusa da git (`.gitignore`): si scarica dalla sezione **Releases** di GitHub.
+`dati/` resta fuori da Git. Per la v3.2 servono le [otto tabelle di riferimento](ML/v3/ingressi_v32.sha256) nella relativa struttura di cartelle. La release `dati-v3` del 06/12 precede le correzioni D97–D99. Il pacchetto interno D101 `dati/verifica_v32/revisione_v32.zip` contiene gli ingressi della v3.2 insieme a quelli di una prova separata. [Guida alla replica](ML/v3/LEGGIMI.md#uso)
 
-| Versione | Data | Contenuto |
+| Versione storica | Data | Contenuto |
 |---|---|---|
-| `dati-v1` | 27/09/2026 | 180 prove fisse (6 severità, 4 velocità), CWRU, pilota |
-| `dati-v2` | 20/10/2026 | 280 train + 200 test (severità/velocità), feature 19D (D50–D51) |
-| `dati-v3` | 06/12/2026 | Tabelle v3 (`7.000 + 1.050` prove randomizzate, `0,05–9 mm`), CWRU, UNSW, piani e log (D64–D95). *(Le tabelle v3.1 con i fix D97–D98 si rigenerano dai `.mat` o con nuova release `dati-v3.1`)* |
+| `dati-v1` | 27/09/2026 | 180 prove fisse, CWRU e pilota |
+| `dati-v2` | 20/10/2026 | 280 prove principali, 200 di test e 19 feature |
+| `dati-v3` | 06/12/2026 | Tabelle iniziali v3, CWRU, UNSW, piani e log (D64–D95) |
 
 ## Come lavoriamo
 
-- Branch principale `main`; niente file pesanti (`dati/`, `_cache/`, `_archivio/`) nel repository.
-- Ogni modifica importante si registra in `report/diario_modifiche.md` (voce più recente in alto) e le scelte tecniche in `report/registro_decisioni.md`.
+- Su `main` si conserva il riferimento. Per una variante usare una copia o un worktree con uscite separate. Annotare input, parametri, criterio deciso prima della prova, risultato e limiti. **NOVIC+ rimane riservato al modello finale** (D101).
+- Registrare i cambiamenti nel diario e le scelte tecniche nel registro. Prima di un commit, `python strumenti/controlla_indice.py` controlla solo i file preparati per Git. Segnala percorsi locali, nomi sensibili, dati, archivi e file oltre 5 MB. Il controllo è facoltativo e non esamina il contenuto alla ricerca di segreti.

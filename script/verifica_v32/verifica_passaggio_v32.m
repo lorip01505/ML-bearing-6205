@@ -1,6 +1,6 @@
 function verifica_passaggio_v32()
 % Analisi separata dei segnali grezzi. Nessun aggiornamento dello SLX.
-root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+root=radice_progetto(mfilename('fullpath'));
 d=fullfile(root,'dati','verifica_v32','passaggio');
 if ~isfolder(d),mkdir(d);end
 cache=fullfile(root,'_cache','passaggio_v32');

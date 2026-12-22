@@ -6,7 +6,7 @@
 %  (b) la stessa stima e l'rms sul modello v3 nelle stesse condizioni (10,5 kN, velocita' misurata,
 %      profondita' efficace 50 um, tesi Zhang §3.4.1).
 % Uscita: dati/confronto_unsw_modello.txt e report/figure/confronto_unsw_modello.png
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 d1 = fullfile(root,'dati','unsw','estratti','Test 1','6Hz');
 L_mis = [1.0 2.0 3.5 5.4 6.9];  giri_mis = [2700 230000 260000 320000 360000];
 Lf = dir(fullfile(d1,'vib_*_06.mat'));  g = arrayfun(@(x) sscanf(x.name,'vib_%d_'), Lf);

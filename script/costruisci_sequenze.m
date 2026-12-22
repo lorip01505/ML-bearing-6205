@@ -33,7 +33,7 @@ function T = costruisci_sequenze()
 %   sequenze_rul.csv    una riga per finestra
 %   sequenze_rul.mat    tabella, configurazione e segnali simulati
 
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 params_guasto;
 params_feature;
 

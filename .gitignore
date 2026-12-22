@@ -2,9 +2,13 @@ dati/
 _cache/
 _archivio/
 STATO_PROGETTO.md
+/REGOLE_PROGETTO.md
 LEGGIMI_PER_CLAUDE.md
 CLAUDE.md
 .claude/
+/.agents/
+/.codex/
+/scratch/
 AGENTS.md
 __pycache__/
 report/documentazione/Articolo Zhang 108466.pdf

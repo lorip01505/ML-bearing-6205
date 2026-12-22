@@ -21,7 +21,7 @@ if exist('rpm_run','var') && ~isempty(rpm_run)
     F_unb = U_res*omega^2;                 % la forza cresce con omega^2
 end
 mdl  = 'modello_sano';
-root = fileparts(fileparts(mfilename('fullpath')));   % cartella del progetto
+root = radice_progetto(mfilename('fullpath'));   % cartella del progetto
 if ~exist(fullfile(root,'modello',[mdl '.slx']),'file'), build_modello_sano; end
 load_system(mdl);
 

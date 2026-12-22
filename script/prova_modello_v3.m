@@ -4,7 +4,7 @@
 %   A  150 N, 1800 rpm, L = 1 mm,    D = 0,10 mm  (riferimento del progetto)
 %   B  10,5 kN, 360 rpm, L = 3 mm,   D = 0,05 mm  (condizioni UNSW: Test 1, 6 Hz)
 %   C  150 N, 1800 rpm, L = 0,18 mm, D = 0,28 mm  (difetto CWRU 0,007")
-root = fileparts(fileparts(mfilename('fullpath')));
+root = radice_progetto(mfilename('fullpath'));
 casi = struct('nome',{'A','B','C'}, 'F',{150,10500,150}, 'rpm',{1800,360,1800}, ...
               'L',{1e-3,3e-3,0.18e-3}, 'D',{0.1e-3,0.05e-3,0.28e-3});
 flog = fullfile(root,'dati','prova_modello_v3_log.txt');  fid = fopen(flog,'w');

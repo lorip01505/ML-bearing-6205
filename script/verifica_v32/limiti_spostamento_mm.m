@@ -1,6 +1,6 @@
 function limiti_spostamento_mm()
 % Sensibilita' del solo calcolo di durata. Nessun addestramento.
-    root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root=radice_progetto(mfilename('fullpath'));
     out=fullfile(root,'dati','verifica_v32','bande_mm');
     M=readtable(fullfile(root,'ML','v3','risultati','principale_test','unsw_confronto_misure.csv'));
     Fs=12000; N=2*Fs; righe={};

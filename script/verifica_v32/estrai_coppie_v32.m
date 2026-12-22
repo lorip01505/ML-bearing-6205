@@ -1,7 +1,7 @@
 function estrai_coppie_v32()
 % Dopo simula_coppie_v32. Nessun nuovo fit e nessuna nuova simulazione.
 % Tre condizioni primarie e controlli esplorativi per capire il fondo.
-    root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root=radice_progetto(mfilename('fullpath'));
     d=fullfile(root,'dati','verifica_v32'); out=fullfile(d,'coppie');
     A=readtable(fullfile(d,'risposta_casi.csv'),'TextType','string');
     assert(height(A)==8 && numel(unique(A.id))==8);

@@ -15,7 +15,7 @@
 % e, per confronto con il cancello 1, a piena banda.
 %
 % Uscite: dati/prova_colpo/risultati.txt, dati/prova_colpo/risultati.csv
-root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+root = radice_progetto(mfilename('fullpath'));
 addpath(fullfile(root,'script','prova_colpo'));
 out_dir = fullfile(root,'dati','prova_colpo');  if ~exist(out_dir,'dir'), mkdir(out_dir); end
 fid = fopen(fullfile(out_dir,'risultati.txt'),'w');

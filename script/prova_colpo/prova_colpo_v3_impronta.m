@@ -6,7 +6,7 @@
 % Condizioni, semi e criterio: come prova_colpo_v3.m (Test 1 UNSW, 5 lunghezze):
 %   (1) rms(6,9)/rms(1,0) a 12 kHz >= 2   (2) kurtosis a 12 kHz in [3,5 ; 11,5] per tutte.
 % Uscita: dati/prova_colpo/risultati_impronta.csv
-root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+root = radice_progetto(mfilename('fullpath'));
 addpath(fullfile(root,'script','prova_colpo'));
 cache_w = fullfile(root,'_cache','prova_colpo_impronta');  if ~exist(cache_w,'dir'), mkdir(cache_w); end
 Simulink.fileGenControl('set','CacheFolder',cache_w,'CodeGenFolder',cache_w,'createDir',true);

@@ -13,7 +13,7 @@ function costruisci_feature_cwru_cieco_v3()
 %   costruisci_feature_reali_v3: per i sani il test NON e' cieco).
 % Stessa catena del resto (D79): finestre da 2 s, acquisizione a 12 kHz, estrai_feature_v3.
 % Uscita: dati/cwru_esteso/feature_v3_cwru_cieco.csv (una riga per finestra).
-    root = fileparts(fileparts(mfilename('fullpath')));
+    root = radice_progetto(mfilename('fullpath'));
     f_out = fullfile(root, 'dati', 'cwru_esteso', 'feature_v3_cwru_cieco.csv');
     assert(~exist(f_out, 'file'), ['Il test cieco e'' gia'' stato estratto (%s): ', ...
         'non si rifa'' (D73). Se serve davvero, spostare il file in _archivio/ e dichiararlo.'], f_out);

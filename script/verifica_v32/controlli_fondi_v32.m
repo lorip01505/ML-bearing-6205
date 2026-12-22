@@ -1,6 +1,6 @@
 function controlli_fondi_v32()
 % Controlli di sola acquisizione sul principale. Nessuna integrazione dinamica.
-    root=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root=radice_progetto(mfilename('fullpath'));
     d=fullfile(root,'dati','verifica_v32'); out=fullfile(d,'coppie');
     A=readtable(fullfile(d,'audit_principale.csv'),'TextType','string');
     A=A(A.fonte~="bianco",:);
