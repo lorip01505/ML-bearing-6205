@@ -121,8 +121,8 @@ def campione_matlab():
     base = Path("dati/dataset_v3")
     file = [Path("setup_progetto.m"), Path("modello/parametri_v3.m")]
     file.extend(Path("script") / (nome + ".m") for nome in (
-        "radice_progetto", "costruisci_tabella_v3", "acquisizione", "estrai_feature_v3",
-        "lunghezza_da_spostamento", "fondo_reale_v3"))
+        "radice_progetto", "v3/costruisci_tabella_v3", "comuni/acquisizione",
+        "v3/estrai_feature_v3", "comuni/lunghezza_da_spostamento", "v3/fondo_reale_v3"))
     file.extend(Path("dati/fondo_reale_hust") / f"N{n}.mat" for n in (500, 502, 504))
     attesi = {}
     comandi = ["setup_progetto"]
@@ -141,7 +141,7 @@ def campione_matlab():
         cartella = str(copia).replace("'", "''")
         comandi.insert(0, f"cd('{cartella}')")
         comandi.insert(2, "assert(strcmpi(which('costruisci_tabella_v3'),"
-                       f"fullfile('{cartella}','script','costruisci_tabella_v3.m')))")
+                       f"fullfile('{cartella}','script','v3','costruisci_tabella_v3.m')))")
         subprocess.run(["matlab", "-batch", "; ".join(comandi) + ";"], cwd=copia, check=True)
         for p, righe in attesi.items():
             with (copia / p).open(encoding="utf-8-sig", newline="") as f:

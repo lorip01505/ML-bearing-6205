@@ -15,18 +15,25 @@ Il modello Simscape Multibody simula 8.050 prove con e senza sfaldamento sull’
 | Allarme D100 | 202/216 nel test dedicato alla lunghezza, di cui 57/68 allarmi veri riconosciuti | UNSW, 31/36 confronti corretti, con 14/17 allarmi riconosciuti e 2 falsi allarmi su 19 casi sotto soglia |
 | Lunghezza | Errore assoluto medio (MAE) 0,44 mm su 216 difetti selezionati | UNSW, MAE 1,399 mm su 23 misure da 2 mm in su. **Obiettivo D87 di 1 mm non raggiunto**. Sopra 3,5 mm il MAE è 1,71 mm. |
 
-Le etichette di addestramento sono simulate. Il rilevatore usa anche rumore registrato su sani HUST. Su 517 prove con fondo HUST l’accuratezza bilanciata scende dal 96,2% al 75,3% escludendo dall’allenamento la sorgente in prova. Le misure sopra valutano compiti separati. La prestazione complessiva sui tre stati resta da validare su sani e guasti indipendenti. [Analisi della v3.2](report/analisi_v3_2_17-12-2026.md) · [Limiti](report/limiti_del_modello.md)
+Le etichette di addestramento sono simulate. Il rilevatore usa anche rumore registrato su sani HUST. Su 517 prove con fondo HUST l’accuratezza bilanciata scende dal 96,2% al 75,3% escludendo dall’allenamento la sorgente in prova. Le misure sopra valutano compiti separati. La prestazione complessiva sui tre stati resta da validare su sani e guasti indipendenti. [Analisi della v3.2](report/analisi_v32/analisi_v3_2_17-12-2026.md) · [Limiti](report/limiti_del_modello.md)
 
 ## Come orientarsi
 
 | Attività | Percorso e confini |
 |---|---|
-| Capire il modello | [Parametri v3](modello/parametri_v3.m) → [costruzione](modello/build_modello_v3.m) → `modello/modello_v3.slx`. [Simulazione](script/simula_prova_v3.m) e [profilo del difetto](script/profilo_difetto.m). |
-| Seguire il segnale | [Acquisizione](script/acquisizione.m) → [feature a 12 kHz](script/estrai_feature_v3.m) → [tabelle simulate](script/costruisci_tabella_v3.m). Le [tabelle reali](script/costruisci_feature_reali_v3.m) servono alla verifica. |
+| Capire il modello | [Parametri v3](modello/parametri_v3.m) → [costruzione](modello/build_modello_v3.m) → `modello/modello_v3.slx`. [Simulazione](script/v3/simula_prova_v3.m) e [profilo del difetto](script/comuni/profilo_difetto.m). |
+| Seguire il segnale | [Acquisizione](script/comuni/acquisizione.m) → [feature a 12 kHz](script/v3/estrai_feature_v3.m) → [tabelle simulate](script/v3/costruisci_tabella_v3.m). Le [tabelle reali](script/v3/costruisci_feature_reali_v3.m) servono alla verifica. |
 | Riprodurre il ML | [Otto CSV richiesti](ML/v3/LEGGIMI.md#ingressi) → [lettura](ML/v3/dati.py) → [addestramento](ML/v3/esegui_v3.py) → [metriche salvate](ML/v3/risultati/principale_test/metriche.json). |
-| Capire le prove separate | [Protocollo](ML/v3/verifica/PROTOCOLLO.md), `script/verifica_v32/`, `script/prova_colpo/` e `ML/v3/verifica/`. I risultati esplorativi D101–D105 restano distinti dalla v3.2. [U16](report/upgrade_futuri/U16_tempi_difetto.md) · [U17](report/upgrade_futuri/U17_contatto_distribuito.md). |
+| Capire le prove separate | [Protocollo](ML/v3/verifica/PROTOCOLLO.md), `script/verifiche/verifica_v32/`, `script/esperimenti/prova_colpo/` e `ML/v3/verifica/`. I risultati esplorativi D101–D105 restano distinti dalla v3.2. [U16](report/upgrade_futuri/U16_tempi_difetto.md) · [U17](report/upgrade_futuri/U17_contatto_distribuito.md). |
 | Ricostruire una scelta | [Registro](report/registro_decisioni.md) per motivi e alternative, [note Fase 6](report/note_tecniche/fase6_note_tecniche.md) per metodi e verifiche, [diario](report/diario_modifiche.md) per cronologia. |
-| Consultare lo storico | `ML/classification.ipynb`, `script/estrai_feature.m` e `script/verifica_regressione_feature.m` riguardano dati-v2. I [piani](planning/) documentano le fasi originali. |
+| Consultare lo storico | `ML/storico/classification.ipynb`, `script/storico/estrai_feature.m` e `script/verifiche/verifica_regressione_feature.m` riguardano dati-v2. I [piani](planning/) documentano le fasi originali. |
+
+### Dove lavorare
+
+- [Script v3](script/v3/) per la versione attuale, [funzioni comuni](script/comuni/) per acquisizione e calcoli condivisi. Il comando `setup_progetto` include anche [verifiche](script/verifiche/) e [storico](script/storico/). Il vecchio comando notturno inoltra gli argomenti allo script in `script/v3/`.
+- Per le prove separate eseguire dalla radice `setup_progetto` e aggiungere solo la cartella necessaria con `addpath('script/esperimenti')`, `addpath('script/esperimenti/prova_colpo')` o `addpath('script/verifiche/verifica_v32')`. Eseguire le prove che scrivono file in una copia.
+- [Analisi v3.2](report/analisi_v32/), [guide](report/guide/) e [appunti storici](report/storico/) sono separati dai cinque documenti principali di `report/`. I piani originali e i commenti storici in `modello/` possono citare il vecchio percorso di uno script. Cercarlo per nome nelle sottocartelle di `script/`.
+- Le verifiche Python sono divise per [precarico](ML/v3/verifica/precarico/), [contatto](ML/v3/verifica/contatto/), [lunghezza](ML/v3/verifica/lunghezza/) e [rumore](ML/v3/verifica/rumore/). Per un pacchetto già estratto usare i comandi del suo `LEGGIMI.md`.
 
 ## Verificare senza sovrascrivere
 

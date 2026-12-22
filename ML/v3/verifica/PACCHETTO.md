@@ -7,11 +7,11 @@ Usare Python 3.13 (verificato con 3.13.12 su Windows). Le versioni usate sono in
 ~~~powershell
 py ML/v3/esegui_v3.py
 py ML/v3/test_cieco_cwru.py
-py script/figure_v3.py
-py ML/v3/verifica/confronto.py
-py ML/v3/verifica/diagnosi_principale.py
-py ML/v3/verifica/periodicita.py
-py ML/v3/verifica/casi.py
+py script/v3/figure_v3.py
+py ML/v3/verifica/precarico/confronto.py
+py ML/v3/verifica/precarico/diagnosi_principale.py
+py ML/v3/verifica/precarico/periodicita.py
+py ML/v3/verifica/precarico/casi.py
 ~~~
 
 - I primi tre comandi replicano la versione storica e le quattro figure. Usano le otto tabelle originali. I dati CWRU sono già stati esaminati. Il nome dello script è storico.

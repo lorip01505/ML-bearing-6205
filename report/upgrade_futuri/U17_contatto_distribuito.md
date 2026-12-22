@@ -1,6 +1,6 @@
 # U17 · Contatto distribuito e dinamica della sfera
 
-**Cosa.** Accoppiare alla macchina di prova la risposta del [contatto distribuito D105](../contatto_sfera_17-12-2026.md) per un foro circolare e un solco con uguale estensione longitudinale. Conservare il riferimento D81.
+**Cosa.** Accoppiare alla macchina di prova la risposta del [contatto distribuito D105](../analisi_v32/contatto_sfera_17-12-2026.md) per un foro circolare e un solco con uguale estensione longitudinale. Conservare il riferimento D81.
 
 **Perché è rimandato.** La sezione media della tesi non determina la forma trasversale nelle 36 misure. La correzione locale può modificare anche lo spostamento delle piste. Nello scenario con carico nullo occorre verificare la dinamica della sfera.
 

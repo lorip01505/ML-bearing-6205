@@ -23,24 +23,27 @@ function test_setup_progetto()
     mkdir(fullfile(copia, 'modello'));
     copyfile(fullfile(origine, 'setup_progetto.m'), copia);
     copyfile(fullfile(origine, 'modello', 'parametri_v3.m'), fullfile(copia, 'modello'));
-    for nome = ["radice_progetto", "costruisci_tabella_v3", "estrai_feature_v3", "fondo_reale", "fondo_reale_v3", ...
-                "lunghezza_da_spostamento"]
-        copyfile(fullfile(origine, 'script', nome + ".m"), fullfile(copia, 'script'));
+    for cartella = ["comuni", "v3", "storico"]
+        mkdir(fullfile(copia, 'script', cartella));
+    end
+    for nome = ["radice_progetto.m", "v3/costruisci_tabella_v3.m", "v3/estrai_feature_v3.m", ...
+                "storico/fondo_reale.m", "v3/fondo_reale_v3.m", "comuni/lunghezza_da_spostamento.m"]
+        copyfile(fullfile(origine, 'script', nome), fullfile(copia, 'script', nome));
     end
     cd(copia);
     rehash;
     assert(strcmp(which('setup_progetto'), fullfile(copia, 'setup_progetto.m')));
-    assert(strcmp(which('acquisizione'), fullfile(origine, 'script', 'acquisizione.m')));
+    assert(strcmp(which('acquisizione'), fullfile(origine, 'script', 'comuni', 'acquisizione.m')));
     atteso_errore('diagnostica:FileMancante');
-    file = fullfile(origine, 'script', 'acquisizione.m');
-    copyfile(file, fullfile(copia, 'script'));
+    file = fullfile(origine, 'script', 'comuni', 'acquisizione.m');
+    copyfile(file, fullfile(copia, 'script', 'comuni'));
     rehash;
     setup_progetto;
-    assert(strcmp(which('acquisizione'), fullfile(copia, 'script', 'acquisizione.m')));
+    assert(strcmp(which('acquisizione'), fullfile(copia, 'script', 'comuni', 'acquisizione.m')));
     % Una prova spostata di due livelli deve continuare a leggere il piano della copia.
     sotto = fullfile(copia, 'script', 'prove storiche', 'v3');
     mkdir(sotto);
-    copyfile(fullfile(origine, 'script', 'stato_dataset_v3.m'), sotto);
+    copyfile(fullfile(origine, 'script', 'v3', 'stato_dataset_v3.m'), sotto);
     piani = fullfile(copia, 'dati', 'dataset_v3');
     mkdir(piani);
     writelines(["id"; "uno"; "due"], fullfile(piani, 'piano_fittizio.csv'));
@@ -49,7 +52,7 @@ function test_setup_progetto()
     risultato = evalc("stato_dataset_v3('fittizio')");
     assert(contains(risultato, '0 / 2 prove'));
     try
-        radice_progetto(fullfile(origine,'script','stato_dataset_v3'));
+        radice_progetto(fullfile(origine,'script','v3','stato_dataset_v3'));
         error('Accettato uno script di un’altra copia');
     catch err
         if ~strcmp(err.identifier, 'diagnostica:CopiaDiversa'), rethrow(err); end

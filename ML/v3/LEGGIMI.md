@@ -17,7 +17,7 @@ I due modelli hanno compiti separati. Le etichette di addestramento vengono dall
 
 ## Ingressi
 
-Le tabelle le scrive MATLAB con la stessa catena per simulato e reale (`script/acquisizione.m`, `script/estrai_feature_v3.m`, correzioni D97):
+Le tabelle le scrive MATLAB con la stessa catena per simulato e reale (`script/comuni/acquisizione.m`, `script/v3/estrai_feature_v3.m`, correzioni D97):
 
 | File | Contenuto |
 |---|---|
@@ -30,6 +30,17 @@ Le tabelle le scrive MATLAB con la stessa catena per simulato e reale (`script/a
 **16 ingressi totali**, compreso `rpm`. L’elenco è in [dati.FEATURE](dati.py) (D86 e correzioni D97). I nomi e le impronte SHA-256 degli otto CSV sono in [ingressi_v32.sha256](ingressi_v32.sha256).
 
 **Due selezioni diverse.** Il riferimento D99 usa il calcolo storico di `F_ratio` e comprende 1.422 + 216 difetti. La [verifica separata D101](verifica/PROTOCOLLO.md) usa la reazione statica e seleziona 1.519 + 231 difetti. I CSV di lunghezza in `dati/verifica_v32/` hanno gli stessi nomi di quelli in `dati/dataset_v3/`. Tenerli nelle rispettive cartelle.
+
+## Verifiche separate
+
+| Cartella | Contenuto |
+|---|---|
+| [precarico](verifica/precarico/) | Confronto tra selezioni, diagnosi dei casi e periodicità |
+| [contatto](verifica/contatto/) | Passaggio della sfera e contatto locale |
+| [lunghezza](verifica/lunghezza/) | Calibrazione e bande di errore |
+| [rumore](verifica/rumore/) | Fondi, coppie e spettri |
+
+Eseguire gli script dalla radice usando il percorso completo. Il [protocollo](verifica/PROTOCOLLO.md) e il [generatore del pacchetto](verifica/pacchetto.py) restano in `ML/v3/verifica/`. Il [notebook v2](../storico/classification.ipynb) resta disponibile per riprodurre il lavoro precedente.
 
 ## Uso
 
@@ -44,7 +55,7 @@ Chi dispone del pacchetto interno D101 può estrarlo in una cartella vuota e seg
 ```powershell
 py ML/v3/esegui_v3.py         # allena e valuta su principale -> test, CWRU 0 hp e UNSW
 py ML/v3/test_cieco_cwru.py   # valuta il rilevatore sui record CWRU 1-3 hp
-py script/figure_v3.py        # rigenera le 4 figure in report/figure/
+py script/v3/figure_v3.py        # rigenera le 4 figure in report/figure/
 ```
 
 Uscite in `ML/v3/risultati/principale_test/`: `metriche.json`, `errore_per_fascia_test.csv`, `cwru_per_record.csv`, `unsw_per_registrazione.csv`, `unsw_confronto_misure.csv`, `modello_finale.joblib`; e `ML/v3/risultati/test_cieco_cwru.csv` + `test_cieco_cwru_sintesi.json`.
@@ -64,6 +75,6 @@ costruisci_tabella_v3('test', 'lunghezza')
 ## Note di trasparenza scientifica
 
 - **Correzioni post-audit (D96–D98):** la separazione dei compiti e le correzioni dei bug sono state introdotte dopo aver ispezionato i primi risultati della v3; pertanto le verifiche su **UNSW** e sui **sani CWRU `98–100`** (già presenti nella verifica `0 hp`) sono verifiche **post-correzione** e non test ciechi intatti.
-- **Limiti noti.** D87 esclude i difetti CWRU da 0,014″ dal criterio di successo. Su UNSW il MAE per L ≥ 2 mm è 1,399 mm su 23 misure. Il limite D87 di 1,00 mm rimane superato. Il codice e il JSON storici riportano 1,2 mm per quel controllo. Entrambi i limiti danno esito negativo. Vedere [analisi v3.2](../../report/analisi_v3_2_17-12-2026.md) e [registro D87](../../report/registro_decisioni.md).
+- **Limiti noti.** D87 esclude i difetti CWRU da 0,014″ dal criterio di successo. Su UNSW il MAE per L ≥ 2 mm è 1,399 mm su 23 misure. Il limite D87 di 1,00 mm rimane superato. Il codice e il JSON storici riportano 1,2 mm per quel controllo. Entrambi i limiti danno esito negativo. Vedere [analisi v3.2](../../report/analisi_v32/analisi_v3_2_17-12-2026.md) e [registro D87](../../report/registro_decisioni.md).
 - **Verifica indipendente.** NOVIC+ è riservato al modello finale (D101). Nessuno dei comandi qui sopra richiede i suoi segnali.
 - **Archivio versione precedente (con RUL):** `_archivio/v3_pre_pulizia_20261209/`.

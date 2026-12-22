@@ -11,9 +11,9 @@ Trasformare le 180 prove di `dati/dataset/` in una **tabella di feature**: una r
 | File | Contenuto |
 |---|---|
 | `modello/params_feature.m` | Tutti i parametri dell'estrazione (struttura `PF`): banda, ordine del filtro, armoniche, bande di energia, distanza minima fra i picchi, coefficienti di BPFO/BPFI/BSF ricalcolati dalla geometria |
-| `script/estrai_feature.m` | Funzione: segnale + Fs + rpm → una riga di feature. **Usa solo il segnale e la velocità**, nessuna etichetta del file |
-| `script/costruisci_tabella_feature.m` | Ciclo sulle 180 prove (canale `acc_y_mis`), salvataggio e log. ~10–15 s in tutto |
-| `script/verifica_feature.m` | Tutte le verifiche del §4 + figura |
+| `script/storico/estrai_feature.m` | Funzione: segnale + Fs + rpm → una riga di feature. **Usa solo il segnale e la velocità**, nessuna etichetta del file |
+| `script/storico/costruisci_tabella_feature.m` | Ciclo sulle 180 prove (canale `acc_y_mis`), salvataggio e log. ~10–15 s in tutto |
+| `script/verifiche/verifica_feature.m` | Tutte le verifiche del §4 + figura |
 | `dati/dataset_features/feature_tabella.mat` | Tabella `T` (180 × 24) e parametri `PF` |
 | `dati/dataset_features/feature_tabella.csv` | Stessa tabella per Python |
 | `dati/dataset_features/feature_log.txt`, `verifica_feature_log.txt` | Log |
@@ -172,15 +172,15 @@ Regressione della severity (bagged trees, una inizializzazione), RMSE medio sull
 
 **Cosa migliorare in entrambe** (Fase 4): gli errori stanno alla velocità fuori dall'intervallo di addestramento, perché alberi e soglie non estrapolano. Servono feature meno dipendenti dalla velocità (per esempio ampiezze divise per una legge in funzione di rpm da ricavare dai dati, rapporti fra feature) e la verifica dell'effetto con lo stesso protocollo a più inizializzazioni.
 
-**Aggiornamento del 13/10/2026 (dopo D45).** Con le frazioni di banda corrette la prova di riferimento (stessa procedura, 10 seed) dà: 1500 rpm 100 % (100–100), 3000 rpm 93,3 % (88,9–100); 1800 e 2000 rpm 100 %; regressione RMSE 0,120 / 0,039 / 0,046 / 0,139 (media 0,086). La differenza rispetto al 95,6 % precedente rientra nella variabilità fra seed. Valori riportati in `report/guida_preparazione_dati_ml.md` §7.
+**Aggiornamento del 13/10/2026 (dopo D45).** Con le frazioni di banda corrette la prova di riferimento (stessa procedura, 10 seed) dà: 1500 rpm 100 % (100–100), 3000 rpm 93,3 % (88,9–100); 1800 e 2000 rpm 100 %; regressione RMSE 0,120 / 0,039 / 0,046 / 0,139 (media 0,086). La differenza rispetto al 95,6 % precedente rientra nella variabilità fra seed. Valori riportati in `report/guide/guida_preparazione_dati_ml.md` §7.
 
 ## 11. Ampliamento del dataset: nuovi livelli e velocità di verifica (20/10/2026)
 
-Decisioni D50 (livelli 0,1 · 0,4 · 0,6 · 0,75 · 0,9 in allenamento; 0,27 e 0,79 di verifica) e D51 (2500 e 4000 rpm solo come test finale). Griglie in `script/genera_dataset.m` (gruppi `principale`, `test_severita`, `test_velocita`); `costruisci_tabella_feature` ed `esporta_ml_ready` diventano funzioni con il gruppo come argomento (calcoli invariati; versioni precedenti in `_archivio/dataset_v2_20261020/`).
+Decisioni D50 (livelli 0,1 · 0,4 · 0,6 · 0,75 · 0,9 in allenamento; 0,27 e 0,79 di verifica) e D51 (2500 e 4000 rpm solo come test finale). Griglie in `script/storico/genera_dataset.m` (gruppi `principale`, `test_severita`, `test_velocita`); `costruisci_tabella_feature` ed `esporta_ml_ready` diventano funzioni con il gruppo come argomento (calcoli invariati; versioni precedenti in `_archivio/dataset_v2_20261020/`).
 
 ### 11.1 Verifica del passo del solutore con i colpi più corti
 
-Con s = 0,1 e 4000 rpm il colpo dura Δt = w/v = (0,1 · 0,533 mm) / 3,92 m/s = **13,6 µs**, cioè 2,7 passi da 5 µs (D37; finora il colpo più corto era 36 µs, s = 0,2 a 3000 rpm, 7 passi). Prima di generare le prove, ogni caso critico è stato simulato con il passo normale (5 µs) e con un passo 5 volte più fine (1 µs) come riferimento, sul segnale pulito (`script/verifica_passo_colpi_corti.m`, uscita in `dati/verifica_passo_colpi_corti.txt`):
+Con s = 0,1 e 4000 rpm il colpo dura Δt = w/v = (0,1 · 0,533 mm) / 3,92 m/s = **13,6 µs**, cioè 2,7 passi da 5 µs (D37; finora il colpo più corto era 36 µs, s = 0,2 a 3000 rpm, 7 passi). Prima di generare le prove, ogni caso critico è stato simulato con il passo normale (5 µs) e con un passo 5 volte più fine (1 µs) come riferimento, sul segnale pulito (`script/verifiche/verifica_passo_colpi_corti.m`, uscita in `dati/verifica_passo_colpi_corti.txt`):
 
 | Caso | Δt [µs] | Passi da 5 µs | Errore impulso 5 µs / 1 µs | Differenza feature (5 µs contro 1 µs) | rms(differenza)/rms |
 |---|---|---|---|---|---|

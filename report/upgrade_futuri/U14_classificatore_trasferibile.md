@@ -30,7 +30,7 @@ Strade possibili, dalla più semplice alla più costosa. Si possono combinare.
 ## Come si verifica
 
 - **Banco di prova iniziale: il CWRU** (già usato per il baseline zero-shot). Stesso cuscinetto (6205) e difetti di 0,007" / 0,014" / 0,021", cioè **s = 0,33 / 0,67 / 1**. I file locali (97–100 sani, 130, 197, 234) danno solo 7 record e non sono sufficienti per convalidare l'adattamento. Per una verifica indipendente servono record ulteriori: **scaricati il 17/11/2026** in `dati/cwru_esteso/` i record dello stesso difetto ai carichi 1, 2, 3 hp (12 kHz: 131–133, 198–200, 235–237) e a 0–3 hp a 48 kHz (135–138, 201–204, 238–241), non ancora guardati. Ogni carico ha il suo sano (97–100), quindi si presta alla strada 1. Uso proposto in A09.
-- **Altri dataset reali con il 6205**, solo per la diagnosi (difetti artificiali, non run-to-failure): SDUST, MCC5-THU (SKF 6205-2Z-C3), HUST, NOVIC+ (KAIST). Elenco e dettagli in `report/ricerca_dataset_reali.md` §3. Vanno controllate geometria interna, frequenza di campionamento, dimensione dei difetti e posizione del sensore.
+- **Altri dataset reali con il 6205**, solo per la diagnosi (difetti artificiali, non run-to-failure): SDUST, MCC5-THU (SKF 6205-2Z-C3), HUST, NOVIC+ (KAIST). Elenco e dettagli in `report/storico/ricerca_dataset_reali.md` §3. Vanno controllate geometria interna, frequenza di campionamento, dimensione dei difetti e posizione del sensore.
 - **Confronto prima/dopo**: il baseline zero-shot CWRU è già misurato (17/11/2026: sano/guasto 7/7, severità dei difetti grandi sottostimata; la variante senza feature di ampiezza peggiora, D60). Ogni strada successiva va valutata su un set reale indipendente, non sugli stessi record usati per svilupparla.
 
 ## Costi e rischi
@@ -42,4 +42,4 @@ Strade possibili, dalla più semplice alla più costosa. Si possono combinare.
 
 ## Collegamenti
 
-`report/limiti_del_modello.md` §L1–L2; `planning/piano_finale_progetto.md` §2–4; note tecniche Fase 3 §4.3 (CWRU); upgrade U02, U03, U05, U10; `report/ricerca_dataset_reali.md`.
+`report/limiti_del_modello.md` §L1–L2; `planning/piano_finale_progetto.md` §2–4; note tecniche Fase 3 §4.3 (CWRU); upgrade U02, U03, U05, U10; `report/storico/ricerca_dataset_reali.md`.

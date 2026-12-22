@@ -6,6 +6,14 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 22/12/2026 (4) — Riordino di script, report e verifiche ML
+
+**Cosa** — Separati script attuali, funzioni condivise, verifiche, esperimenti e storico. I cinque documenti principali restano in `report/`. Il notebook precedente è in `ML/storico/`. Le analisi Python sono divise per argomento.
+
+**Perché** — Ridurre le possibilità di usare uno script storico nella versione corrente e rendere più facili da trovare i documenti per l’esame.
+
+**File** — [Mappa del progetto](../README.md#dove-lavorare), [prove in copia](note_tecniche/fase6_note_tecniche.md#94-riordino-delle-cartelle), `setup_progetto.m`, strumenti e pacchetto. Il riferimento locale precedente al riordino è `795dc0b`. Le cartelle dati e modello rimangono al loro posto.
+
 ## 22/12/2026 (3) — Percorsi MATLAB e dati della v3.2
 
 **Cosa** — I 45 script MATLAB, incluse le vecchie prove, usano una funzione comune per trovare i dati. L’avvio verifica i file essenziali e gli omonimi. I comandi Python della v3.2 controllano le tabelle prima di scrivere i risultati.
@@ -40,7 +48,7 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 **Perché** — Stabilire se la larghezza laterale del danno può cambiare la forza a parità di lunghezza e profondità, prima di adottare una geometria o rigenerare il dataset.
 
-**File** — [Analisi e fonti](contatto_sfera_17-12-2026.md), ML/v3/verifica, dati/verifica_v32/contatto, figure v32_contatto e v32_profilo_contatto, stato, note §8.20, spiegazioni §V, registro, U17 e indice upgrade.
+**File** — [Analisi e fonti](analisi_v32/contatto_sfera_17-12-2026.md), ML/v3/verifica, dati/verifica_v32/contatto, figure v32_contatto e v32_profilo_contatto, stato, note §8.20, spiegazioni §V, registro, U17 e indice upgrade.
 
 **Aperti** — Geometria trasversale reale, accoppiamento alla dinamica della macchina e trattamento del possibile distacco. Nessuna variante adottata.
 
@@ -50,7 +58,7 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 **Perché** — Stabilire quali durate nel modello rappresentano la geometria e quali dipendono dalla risposta meccanica prima di modificare la stima dei mm.
 
-**File** — [Analisi](passaggio_sfera_17-12-2026.md), figura v32_passaggio, verifiche MATLAB e Python nelle cartelle verifica_v32 e verifica, dati/verifica_v32/passaggio, stato, note §8.19, spiegazioni §V, U16 e registro.
+**File** — [Analisi](analisi_v32/passaggio_sfera_17-12-2026.md), figura v32_passaggio, verifiche MATLAB e Python nelle cartelle verifica_v32 e verifica, dati/verifica_v32/passaggio, stato, note §8.19, spiegazioni §V, U16 e registro.
 
 **Aperti** — Profilo reale, pressione sui bordi e istanti di ingresso e uscita ricavabili dal sensore. Nessun aggiornamento dello SLX o del dataset ufficiale.
 
@@ -60,7 +68,7 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 **Perché** — La priorità esplicitata da Lorenzo è misurare la lunghezza con precisione. Un buon rilevamento alla BPFO non basta per misurare la durata.
 
-**File** — [Analisi](bande_lunghezza_17-12-2026.md), figura v32_bande_mm, script/verifica_v32 e ML/v3/verifica, dati/verifica_v32/bande_mm, note §8.18, registro, spiegazioni §V, U16 e stato.
+**File** — [Analisi](analisi_v32/bande_lunghezza_17-12-2026.md), figura v32_bande_mm, script/verifiche/verifica_v32 e ML/v3/verifica, dati/verifica_v32/bande_mm, note §8.18, registro, spiegazioni §V, U16 e stato.
 
 **Aperti** — Verificare ingresso e uscita delle sfere. Nessuna nuova integrazione dinamica, v3.2 invariata.
 
@@ -68,12 +76,12 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 **Cosa**
 - Calcoli (note tecniche Fase 6 §8.17): massa della sfera esclusa (risonanza sfera–pista ~37 kHz, fuori banda); profondità del fondo rilevante solo sopra ~1,4 mm; **impronta di contatto di Hertz** lunga 0,65 mm a 10,5 kN, ignorata dal modello (sfera rigida).
-- Variante C (impronta nel profilo `h(t)`, `script/prova_colpo/profilo_difetto_arrotondato.m` con `opz.b_impronta`; `prova_colpo_v3_impronta.m`), 5 simulazioni nelle condizioni del Test 1 UNSW, criterio invariato (§8.13).
+- Variante C (impronta nel profilo `h(t)`, `script/esperimenti/prova_colpo/profilo_difetto_arrotondato.m` con `opz.b_impronta`; `prova_colpo_v3_impronta.m`), 5 simulazioni nelle condizioni del Test 1 UNSW, criterio invariato (§8.13).
 - **Esito**: andamento dell'ampiezza corretto per la prima volta (rapporto rms 6,9/1,0 = 2,11 contro 0,82–0,94; reale 2,81), ma kurtosis ancora 21–22 a 1–2 mm (reale 6–7): criterio non superato. Il confronto della kurtosis usa il simulato senza fondo (limite del criterio, dichiarato, esito non cambiato).
 
 **Perché**: verificare le cause rimaste del colpo troppo forte sui difetti piccoli (richiesta dell'utente).
 
-**File**: `script/prova_colpo/*`, `dati/prova_colpo/risultati_impronta.csv`, `log_matlab_impronta.txt`; note tecniche Fase 6 §8.17. Modello ufficiale invariato.
+**File**: `script/esperimenti/prova_colpo/*`, `dati/prova_colpo/risultati_impronta.csv`, `log_matlab_impronta.txt`; note tecniche Fase 6 §8.17. Modello ufficiale invariato.
 
 **Aperti**: decidere se adottare l'impronta e risimulare, se rifare il confronto della kurtosis con il fondo, o dichiarare il limite.
 
@@ -85,7 +93,7 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 **Perché** — La sola percentuale di guasti riconosciuti non distingue un rilevatore sensibile al difetto da uno che dà la stessa risposta anche al sano. Occorre controllare entrambi gli stati e seguire gli errori per ID.
 
-**File** — [Analisi](<coppie_rumore_v32_17-12-2026.md>), figura v32_coppie_fondo, script/verifica_v32 e ML/v3/verifica, output in dati/verifica_v32/coppie, registro, note Fase 6 §8.16, spiegazioni §V, U06 e stato. Nessun aggiornamento della v3.2 ufficiale.
+**File** — [Analisi](<analisi_v32/coppie_rumore_v32_17-12-2026.md>), figura v32_coppie_fondo, script/verifiche/verifica_v32 e ML/v3/verifica, output in dati/verifica_v32/coppie, registro, note Fase 6 §8.16, spiegazioni §V, U06 e stato. Nessun aggiornamento della v3.2 ufficiale.
 
 **Aperti** — Verificare su fondi indipendenti la banda di analisi e la rappresentatività del sano. NOVIC+ resta riservato.
 
@@ -95,7 +103,7 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 **Perché** — Verificare che un miglioramento sui sani non nasconda guasti gravi mancati e preservare il test esterno per il modello finale.
 
-**File** — [Valutazione e limiti](valutazione_correzioni_v32_17-12-2026.md), script separati in ML/v3/verifica e script/verifica_v32, dati/verifica_v32 fuori Git, stato, note di Fase 6 §8.15, spiegazioni §V, registro D101, scheda U06 e diario.
+**File** — [Valutazione e limiti](analisi_v32/valutazione_correzioni_v32_17-12-2026.md), script separati in ML/v3/verifica e script/verifiche/verifica_v32, dati/verifica_v32 fuori Git, stato, note di Fase 6 §8.15, spiegazioni §V, registro D101, scheda U06 e diario.
 
 **Aperti** — Nessuna delle varianti risolve insieme i due tipi di errore. Da discutere il controllo per coppie U06 e il protocollo sui sani esterni. Nessun aggiornamento della versione ufficiale.
 
@@ -105,21 +113,21 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 **Perché** — Confrontare le premesse di Fase 0 e i criteri D87 con le prestazioni ottenute e distinguere la riproducibilità dalla generalizzazione.
 
-**File** — Nuovo [rapporto di analisi](analisi_v3_2_17-12-2026.md), aggiornati le note tecniche di Fase 6 §8.14, le spiegazioni §V, il diario e STATO_PROGETTO.md.
+**File** — Nuovo [rapporto di analisi](analisi_v32/analisi_v3_2_17-12-2026.md), aggiornati le note tecniche di Fase 6 §8.14, le spiegazioni §V, il diario e STATO_PROGETTO.md.
 
 **Aperti** — Verifica indipendente dei sani, filtro del precarico, coerenza dei criteri e delle istruzioni di consegna, revisione del collega. Le raccomandazioni sono proposte da valutare.
 
 ## 17/12/2026 (3) — Prova piccola sul modello del colpo (nessuna variante supera il criterio)
 
 **Cosa**
-- Copia di prova del modello (`script/prova_colpo/build_modello_v3_prova.m`, `modello_v3_prova.slx`) con interruttore per limitare `Q_loss` a `Q_max` (variante A) e profilo con spigoli arrotondati (`profilo_difetto_arrotondato.m`, raggio 0,5 / 1 / 2 mm, scelta senza fonte approvata dall'utente). Modello ufficiale non toccato.
+- Copia di prova del modello (`script/esperimenti/prova_colpo/build_modello_v3_prova.m`, `modello_v3_prova.slx`) con interruttore per limitare `Q_loss` a `Q_max` (variante A) e profilo con spigoli arrotondati (`profilo_difetto_arrotondato.m`, raggio 0,5 / 1 / 2 mm, scelta senza fonte approvata dall'utente). Modello ufficiale non toccato.
 - Condizioni del Test 1 UNSW, 5 lunghezze; 40 simulazioni in due processi paralleli (`prova_colpo_v3.m`, `prova_colpo_v3_soloB.m`). Controlli superati (profilo e modello di prova identici agli ufficiali a correzioni spente).
 - Criterio fissato prima; il campo di kurtosis è stato corretto a [3,5 ; 11,5] dopo aver visto solo i valori reali, prima dei risultati del modello (dichiarato).
 - **Esito**: rapporto rms 6,9/1,0 mm fra 0,82 e 0,94 in tutte le varianti (reale 2,81); kurtosis a 1 mm 21–23 (reale 5,9). Nessuna variante supera il criterio; nessuna risimulazione.
 
 **Perché**: verificare se il colpo troppo forte del modello sui difetti piccoli dipende dalla formula del carico o dagli spigoli vivi.
 
-**File**: nuovi `script/prova_colpo/*`, `dati/prova_colpo/*` (risultati, log); note tecniche Fase 6 §8.13.
+**File**: nuovi `script/esperimenti/prova_colpo/*`, `dati/prova_colpo/*` (risultati, log); note tecniche Fase 6 §8.13.
 
 **Aperti**: la causa è altrove (profondità del fondo 50 µm, scarico della sfera legato alla sola geometria, sfera senza massa): decidere se indagare o dichiarare il limite.
 
@@ -134,7 +142,7 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 **Perché**: dichiarare solo ciò che il sistema sa fare sul reale (scelta dell'utente dopo l'analisi della precisione per intervallo, note tecniche Fase 6 §8.12).
 
-**File**: `ML/v3/dati.py` (`classe_uscita`), `ML/v3/esegui_v3.py`, `script/figure_v3.py`, `ML/v3/risultati/principale_test/*`, `ML/v3/risultati/log_D100.txt`, `report/figure/v3_classi_confusione.png`, `report/registro_decisioni.md` (D100), `report/note_tecniche/fase6_note_tecniche.md` (§8.12), documenti sopra, `STATO_PROGETTO.md`.
+**File**: `ML/v3/dati.py` (`classe_uscita`), `ML/v3/esegui_v3.py`, `script/v3/figure_v3.py`, `ML/v3/risultati/principale_test/*`, `ML/v3/risultati/log_D100.txt`, `report/figure/v3_classi_confusione.png`, `report/registro_decisioni.md` (D100), `report/note_tecniche/fase6_note_tecniche.md` (§8.12), documenti sopra, `STATO_PROGETTO.md`.
 
 **Aperti**: prova piccola sul modello del colpo (sottostima dei difetti grandi, note tecniche Fase 6 §8.13).
 
@@ -143,14 +151,14 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 ## 17/12/2026 — Analisi della v3.1 e tentativo D99 (lunghezza allenata anche sotto 1 mm)
 
 **Cosa**
-- Ripreso il lavoro del 09/12 (fatto in Antigravity/Gemini, `report/handoff_per_claude_v3.1.md`). Rieseguita la pipeline v3.1: risultati identici bit per bit. Prove di robustezza (note tecniche Fase 6 §8.11): il fondo bianco di D98 vale 0,2–0,3 mm su UNSW ed è una scelta post-hoc; una stima costante (3,85 mm) dà 1,61 mm, quasi come la stima fisica (1,57 mm); la rete sottostima in tutti i 23 punti `≥ 2 mm`; sotto 1,5 mm stima 2,9–7,1 mm (classe `iniziale` 0/11, 5/5 falsi allarmi).
+- Ripreso il lavoro del 09/12 (fatto in Antigravity/Gemini, `report/storico/handoff_per_claude_v3.1.md`). Rieseguita la pipeline v3.1: risultati identici bit per bit. Prove di robustezza (note tecniche Fase 6 §8.11): il fondo bianco di D98 vale 0,2–0,3 mm su UNSW ed è una scelta post-hoc; una stima costante (3,85 mm) dà 1,61 mm, quasi come la stima fisica (1,57 mm); la rete sottostima in tutti i 23 punti `≥ 2 mm`; sotto 1,5 mm stima 2,9–7,1 mm (classe `iniziale` 0/11, 5/5 falsi allarmi).
 - Causa trovata sul solo simulato: il regressore era allenato su `[1 ; 8,2] mm` e non conosceva i difetti piccoli. **D99** (scelta dell'utente): regressore allenato su `(0 ; 8,2] mm`, un solo tentativo su UNSW, atteso scritto nel registro prima di eseguire.
 - Tabelle `feature_*_lunghezza.csv` rigenerate in MATLAB (1422 + 216 prove; le 922 + 138 vecchie identiche bit per bit); pipeline eseguita una volta; figure `v3_*` rigenerate e controllate.
 - **Esito**: sul simulato i difetti piccoli ora si riconoscono (`iniziale` 89/96, MAE 0,44 mm, falsi allarmi 3/148). **Su UNSW no**: `iniziale` ancora 0/11 (stime 1,9–7,3 mm), falsi allarmi 5 → 2, MAE `≥ 2 mm` 1,23 → 1,40 mm, ρ 0,90 → 0,84. Il difetto reale piccolo ha una firma BPFO circa 10 volte più debole del simulato: limite sim-to-real del modello.
 
 **Perché**: l'utente considera grave l'errore sui difetti piccoli; la correzione è giustificata dal simulato, e si fa un solo tentativo su UNSW per non trasformare la verifica in una taratura.
 
-**File**: modificati `script/costruisci_tabella_v3.m`, `ML/v3/esegui_v3.py`, `ML/v3/dati.py`, `script/figure_v3.py`, `report/registro_decisioni.md` (D99), `report/note_tecniche/fase6_note_tecniche.md` (§8.11), `STATO_PROGETTO.md`; rigenerati `dati/dataset_v3/feature_principale_lunghezza.csv`, `feature_test_lunghezza.csv`, `ML/v3/risultati/principale_test/*`, `report/figure/v3_*.png`; nuovo `ML/v3/risultati/log_D99.txt`; v3.1 archiviata in `_archivio/v3.1_prima_di_D99_20261217/`.
+**File**: modificati `script/v3/costruisci_tabella_v3.m`, `ML/v3/esegui_v3.py`, `ML/v3/dati.py`, `script/v3/figure_v3.py`, `report/registro_decisioni.md` (D99), `report/note_tecniche/fase6_note_tecniche.md` (§8.11), `STATO_PROGETTO.md`; rigenerati `dati/dataset_v3/feature_principale_lunghezza.csv`, `feature_test_lunghezza.csv`, `ML/v3/risultati/principale_test/*`, `report/figure/v3_*.png`; nuovo `ML/v3/risultati/log_D99.txt`; v3.1 archiviata in `_archivio/v3.1_prima_di_D99_20261217/`.
 
 **Aperti**: scegliere quale versione resta ufficiale (v3.1 o v3.2), poi aggiornare report, limiti, README e `ML/v3/LEGGIMI.md`.
 
@@ -163,17 +171,17 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 - **D96**: rimosso definitivamente il RUL dagli obiettivi (non obbligatorio); archiviati `ML/v3/rul.py`, `ML/v3/rul_indicatore.py`, i vecchi risultati e le vecchie tabelle CSV in `_archivio/v3_pre_pulizia_20261209/`.
 - **D97**: corretti 3 bug reali nel codice MATLAB:
   1. `modello/parametri_v3.m`: aggiunta la cedevolezza `1/k_p` di `Montaggio B` in `y_A0` per `cfg = 1` (prima il 40 % delle prove lavorava sotto l'80 % del carico nominale).
-  2. `script/estrai_feature_v3.m`: corretto `ses_bpfo_db` (riferimento limitato dentro la banda passante del filtro: sani CWRU `98/99` scesi da `34–49 dB` a `1,5–8 dB` contro `17–36 dB` sui difetti), protezione `hi - lo < 200`, e interpolazione parabolica su `cv_intervallo`.
-  3. `script/costruisci_feature_cwru_cieco_v3.m`: corretto `0.0254` → `25.4` (mm da pollici).
-- **D98**: `script/costruisci_tabella_v3.m` ricalcola dai `.mat` esistenti (senza nuove simulazioni) sia le tabelle per il rilevatore (`7.000` + `1.050`, fondo misto) sia le tabelle pulite per il regressore lunghezza (`feature_principale_lunghezza.csv`: `922` prove `cfg = 1`, `F_ratio ≥ 0,85`, `1–8,2 mm`, fondo bianco; `feature_test_lunghezza.csv`: `138` prove).
-- Riscritta la pipeline `ML/v3/` (`dati.py`, `esegui_v3.py`, `test_cieco_cwru.py`, `LEGGIMI.md`) e `script/figure_v3.py` senza RUL, con bersaglio lineare `L_mm` e modelli separati:
+  2. `script/v3/estrai_feature_v3.m`: corretto `ses_bpfo_db` (riferimento limitato dentro la banda passante del filtro: sani CWRU `98/99` scesi da `34–49 dB` a `1,5–8 dB` contro `17–36 dB` sui difetti), protezione `hi - lo < 200`, e interpolazione parabolica su `cv_intervallo`.
+  3. `script/v3/costruisci_feature_cwru_cieco_v3.m`: corretto `0.0254` → `25.4` (mm da pollici).
+- **D98**: `script/v3/costruisci_tabella_v3.m` ricalcola dai `.mat` esistenti (senza nuove simulazioni) sia le tabelle per il rilevatore (`7.000` + `1.050`, fondo misto) sia le tabelle pulite per il regressore lunghezza (`feature_principale_lunghezza.csv`: `922` prove `cfg = 1`, `F_ratio ≥ 0,85`, `1–8,2 mm`, fondo bianco; `feature_test_lunghezza.csv`: `138` prove).
+- Riscritta la pipeline `ML/v3/` (`dati.py`, `esegui_v3.py`, `test_cieco_cwru.py`, `LEGGIMI.md`) e `script/v3/figure_v3.py` senza RUL, con bersaglio lineare `L_mm` e modelli separati:
   - **Rilevamento**: simulato `96,9 %`, CWRU `0 hp` `4/4` sani e `4/4` guasti, CWRU `1–3 hp` `15/15` sui record che contano (`12/12` difetti + `3/3` sani non ciechi) + `1/6` sul `0,014"` (`200`, totale `16/21`), UNSW `326/326`.
   - **Lunghezza (`boosting_l1`, scelto solo in CV simulata)**: simulato `MAE = 0,48 mm` (`ρ = 0,90`, classi `83 %`, allarme `3,5 mm` `62/68`); **UNSW (`L ≥ 2 mm`)**: `MAE = 1,23 mm` (Test 1 `0,98 mm`, Test 2 `0,71 mm`, Test 3 `2,00 mm`, batte la stima fisica pura `1,57 mm`; `ρ = 0,90`; classi `61 %`; allarme `3,5 mm` `14/17`, falsi `5/19` tutti nei punti `< 1,5 mm`).
 - Aggiunto `report/documentazione/Articolo Zhang 108466.pdf` al `.gitignore`; allineati report (§1, §2, §8–§10, Appendice A), `README.md`, `registro_decisioni.md`, `limiti_del_modello.md`, `fase6_note_tecniche.md` e `STATO_PROGETTO.md`.
 
 **Perché**: eliminare il RUL (non richiesto), correggere bug concreti emersi dall'audit e far funzionare davvero sul reale sia il rilevamento (CWRU) sia la stima della lunghezza in mm (UNSW) senza risimulare da capo.
 
-**File**: modificati `modello/parametri_v3.m`, `script/estrai_feature_v3.m`, `script/costruisci_feature_cwru_cieco_v3.m`, `script/costruisci_tabella_v3.m`, `script/figure_v3.py`, `ML/v3/dati.py`, `ML/v3/esegui_v3.py`, `ML/v3/test_cieco_cwru.py`, `ML/v3/LEGGIMI.md`, `.gitignore`, `README.md`, `STATO_PROGETTO.md`, `report/report_progetto_meccatronica.md`, `report/registro_decisioni.md`, `report/limiti_del_modello.md`, `report/note_tecniche/fase6_note_tecniche.md`, `report/diario_modifiche.md`; rigenerate le 4 figure `report/figure/v3_*.png`; archiviati vecchi RUL/risultati/CSV/handoff in `_archivio/v3_pre_pulizia_20261209/`.
+**File**: modificati `modello/parametri_v3.m`, `script/v3/estrai_feature_v3.m`, `script/v3/costruisci_feature_cwru_cieco_v3.m`, `script/v3/costruisci_tabella_v3.m`, `script/v3/figure_v3.py`, `ML/v3/dati.py`, `ML/v3/esegui_v3.py`, `ML/v3/test_cieco_cwru.py`, `ML/v3/LEGGIMI.md`, `.gitignore`, `README.md`, `STATO_PROGETTO.md`, `report/report_progetto_meccatronica.md`, `report/registro_decisioni.md`, `report/limiti_del_modello.md`, `report/note_tecniche/fase6_note_tecniche.md`, `report/diario_modifiche.md`; rigenerate le 4 figure `report/figure/v3_*.png`; archiviati vecchi RUL/risultati/CSV/handoff in `_archivio/v3_pre_pulizia_20261209/`.
 
 **Aperti**: conferma/revisione di Sirio su `ML/v3/`; rimozione di `Articolo Zhang 108466.pdf` dalla storia git (da eseguire dall'utente); eventuale test cieco su sani reali mai visti (es. NOVIC+); nuova release `dati-v3.1` su GitHub se richiesta dal collega.
 
@@ -235,14 +243,14 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 - **Test cieco CWRU 1–3 hp**, una volta, con il sistema di §8.8 congelato: **15 su 15** (difetti 0,18 e 0,53 mm a carichi mai visti 12/12, sani 3/3). Il difetto da 0,014" non è riconosciuto (0/6, non conta, D87). Note tecniche Fase 6 §8.9.
   - Nel file `test_cieco_cwru.csv` la colonna `L_vera` è in metri: conversione dei pollici con 0,0254 in `costruisci_feature_cwru_cieco_v3.m`. Non cambia le uscite; il file non si rifà.
 - Attività pianificata "Simulazioni v3 (progetto diagnostica)" **disattivata** (non eliminata).
-- Nuovo `script/figure_v3.py` → `report/figure/v3_unsw_indicatore_U.png`, `v3_classi_confusione.png`, `v3_errore_per_fascia.png`, `v3_cwru_cieco.png`.
+- Nuovo `script/v3/figure_v3.py` → `report/figure/v3_unsw_indicatore_U.png`, `v3_classi_confusione.png`, `v3_errore_per_fascia.png`, `v3_cwru_cieco.png`.
 - Report di consegna: data e stato; esito in §1; §8 (fase 6); §9 diviso in 9.1–9.8, con i risultati (9.5–9.6), le correzioni dichiarate (9.7) e i criteri e le conclusioni (9.8); §10; appendice.
 - `limiti_del_modello.md` §L13bis e riepilogo; `spiegazioni_da_zero.md` §U.
 
 **Perché**: piano di risimulazione §5, passi 5–6.
 
 **File**:
-- nuovi: `script/figure_v3.py`, 4 figure, `dati/cwru_esteso/feature_v3_cwru_cieco.csv`, `ML/v3/risultati/test_cieco_cwru.csv`, `test_cieco_cwru_sintesi.json`;
+- nuovi: `script/v3/figure_v3.py`, 4 figure, `dati/cwru_esteso/feature_v3_cwru_cieco.csv`, `ML/v3/risultati/test_cieco_cwru.csv`, `test_cieco_cwru_sintesi.json`;
 - modificati: report, limiti, spiegazioni, note tecniche Fase 6.
 
 **Aperti** (dall'utente): commit e push; chiedere al professore se il RUL è obbligatorio; data dell'esame; revisione del collega di `ML/v3/`; ricaricare STATO e LEGGIMI nel Project di claude.ai.
@@ -264,7 +272,7 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 **Perché**: scelta dell'utente del 06/12 ("il lavoro migliore possibile").
 
 **File**:
-- modificati: `script/costruisci_tabella_v3.m` (D94), `ML/v3/esegui_v3.py` (indicatore di salute, criterio D95), `ML/v3/rul.py` (soglia come parametro), registro (D94, D95), note tecniche Fase 6 (§8.8, §9);
+- modificati: `script/v3/costruisci_tabella_v3.m` (D94), `ML/v3/esegui_v3.py` (indicatore di salute, criterio D95), `ML/v3/rul.py` (soglia come parametro), registro (D94, D95), note tecniche Fase 6 (§8.8, §9);
 - nuovo: `ML/v3/rul_indicatore.py`;
 - rifatti: tabelle delle feature v3 e `ML/v3/risultati/principale_test/`;
 - archiviati: `_archivio/v3_correzione_D92_D93_20261206/`.
@@ -317,7 +325,7 @@ Note tecniche Fase 6 §8.7, prove 3 e 4. Nessuna modifica a codice o dati.
 **Perché**: scelta dell'utente del 06/12 (correzioni dichiarate, un solo tentativo, test cieco intatto).
 
 **File**:
-- modificati: `script/acquisizione.m` (campo `tipo` del fondo), `script/costruisci_tabella_v3.m` (fondo misto, colonna `fondo`), `ML/v3/esegui_v3.py` (`inizio_crescita_relativo`), registro (D92, D93), note tecniche Fase 6 (§8.6, §9);
+- modificati: `script/comuni/acquisizione.m` (campo `tipo` del fondo), `script/v3/costruisci_tabella_v3.m` (fondo misto, colonna `fondo`), `ML/v3/esegui_v3.py` (`inizio_crescita_relativo`), registro (D92, D93), note tecniche Fase 6 (§8.6, §9);
 - rifatti: `dati/dataset_v3/feature_principale.csv`, `feature_test.csv`, `ML/v3/risultati/principale_test/`;
 - archiviati in `_archivio/v3_prima_correzione_20261206/`: tabelle, risultati e codice della prima esecuzione.
 
@@ -379,7 +387,7 @@ Note tecniche Fase 6 §8.7, prove 3 e 4. Nessuna modifica a codice o dati.
 
 **Perché**: controllo dopo la prima notte.
 
-**File**: modificato `script/notte_v3.ps1` (solo il testo del log); dati nuovi in `dati/dataset_v3/principale/`.
+**File**: modificato `script/v3/notte_v3.ps1` (solo il testo del log); dati nuovi in `dati/dataset_v3/principale/`.
 
 **Aperti**: due notti ancora (04/12 e 05/12), con il PC collegato alla corrente. *Superato dalla voce (2) qui sotto: basta la notte del 04/12.*
 
@@ -411,7 +419,7 @@ Note tecniche Fase 6 §8.7, prove 3 e 4. Nessuna modifica a codice o dati.
 Il PC si era bloccato: bisognava trovare la causa e rendere sicuro il lancio automatico.
 
 **File**
-- **Modificati**: `script/genera_dataset_v3.m`, `script/lancia_notte_v3.m`, `script/stato_dataset_v3.m`, `script/notte_v3.ps1`, `planning/piano_risimulazione.md` (§2, §4, §4bis), `report/note_tecniche/fase6_note_tecniche.md` (§5.3, §9), `STATO_PROGETTO.md`.
+- **Modificati**: `script/v3/genera_dataset_v3.m`, `script/v3/lancia_notte_v3.m`, `script/v3/stato_dataset_v3.m`, `script/v3/notte_v3.ps1`, `planning/piano_risimulazione.md` (§2, §4, §4bis), `report/note_tecniche/fase6_note_tecniche.md` (§5.3, §9), `STATO_PROGETTO.md`.
 
 **Aperti**
 - Verificare stanotte che con 4 processi la RAM resti stabile (log `dati/dataset_v3/log_notte.txt`, `stato_dataset_v3`).
@@ -421,7 +429,7 @@ Il PC si era bloccato: bisognava trovare la causa e rendere sicuro il lancio aut
 ## 03/12/2026 (4) — Lancio automatico delle notti alle 23:00
 
 **Cosa**
-- Nuovo `script/notte_v3.ps1`: risveglia il PC dalla sospensione, non parte se il PC va a batteria o se le prove sono già tutte fatte, tiene il PC sveglio finché lavorano i processi, lancia `lancia_notte_v3({'principale','test'}, 10, 7.5)` e scrive il log `dati/dataset_v3/log_notte.txt`.
+- Nuovo `script/v3/notte_v3.ps1`: risveglia il PC dalla sospensione, non parte se il PC va a batteria o se le prove sono già tutte fatte, tiene il PC sveglio finché lavorano i processi, lancia `lancia_notte_v3({'principale','test'}, 10, 7.5)` e scrive il log `dati/dataset_v3/log_notte.txt`.
 - Registrata l'attività pianificata di Windows "Simulazioni v3 (progetto diagnostica)": ogni sera alle 23:00 fino all'8/12/2026, con riattivazione del PC.
 - Nessuna impostazione di sistema cambiata: il PC ha la sospensione S3 e, collegato alla corrente, i timer di riattivazione già attivi e la sospensione automatica disattivata.
 - Provati la modalità di prova e il riconoscimento dei processi.
@@ -430,7 +438,7 @@ Il PC si era bloccato: bisognava trovare la causa e rendere sicuro il lancio aut
 Richiesta dell'utente: lanciare le simulazioni in automatico alle 23, con il PC di solito in sospensione.
 
 **File**
-- **Nuovi**: `script/notte_v3.ps1`.
+- **Nuovi**: `script/v3/notte_v3.ps1`.
 - **Modificati**: `planning/piano_risimulazione.md` (§4bis), `STATO_PROGETTO.md`.
 
 **Aperti**
@@ -492,14 +500,14 @@ Richiesta dell'utente: fare tutto, compreso il codice Python (il collega lo rive
 **File**
 - **Nuovi**:
   - `modello/parametri_v3.m`, `modello/build_modello_v3.m`, `modello/modello_v3.slx`;
-  - script del modello, del dataset e delle notti: `script/profilo_difetto.m`, `simula_prova_v3.m`, `salva_prova_v3.m`, `piano_dataset_v3.m`, `crea_piani_v3.m`, `genera_dataset_v3.m`, `lancia_notte_v3.m`, `stato_dataset_v3.m`, `prova_modello_v3.m`;
+  - script del modello, del dataset e delle notti: `script/comuni/profilo_difetto.m`, `simula_prova_v3.m`, `salva_prova_v3.m`, `piano_dataset_v3.m`, `crea_piani_v3.m`, `genera_dataset_v3.m`, `lancia_notte_v3.m`, `stato_dataset_v3.m`, `prova_modello_v3.m`;
   - script della catena e delle feature: `acquisizione.m`, `fondo_reale_v3.m`, `estrai_feature_v3.m`, `lunghezza_da_spostamento.m`, `costruisci_tabella_v3.m`, `costruisci_feature_reali_v3.m`, `costruisci_feature_cwru_cieco_v3.m`;
   - script dei dati UNSW: `analisi_unsw.m`, `rigidezza_carico_unsw.m`, `confronto_unsw_modello.m`, `risonanze_banchi_reali.m`, `digitalizza_unsw.py`;
   - `ML/v3/` (`dati.py`, `rul.py`, `esegui_v3.py`, `test_cieco_cwru.py`, `LEGGIMI.md`);
   - `planning/piano_risimulazione.md`, `report/note_tecniche/fase6_note_tecniche.md`, `report/bozza_mail_autori_unsw.md`;
   - figure `report/figure/v3_passaggio_{A,B,C}.png`, `confronto_unsw_modello.png`, `risonanze_banchi_reali.png`, `unsw_test{1,3}_panoramica.png`.
 - **Dati** (non in git): `dati/dataset_v3/` (piani, pilota, `feature_pilota.csv`), `dati/unsw/` (archivi, estratti, `dimensioni_misurate.csv`, `feature_v3_unsw.csv`, `rigidezza_carico.txt`), `dati/cwru/feature_v3_cwru.csv`.
-- **Modificati**: `report/registro_decisioni.md`, `report/report_progetto_meccatronica.md` (§1, §8, nuovi §9–§10, appendice), `report/limiti_del_modello.md` (L9, nuovo L13), `report/spiegazioni_da_zero.md` (nuovo §T), `report/analisi_progetto_e_piano_03-12-2026.md` (§6–§7), `planning/piano_miglioramento_zero_shot.md` (superato), `STATO_PROGETTO.md`.
+- **Modificati**: `report/registro_decisioni.md`, `report/report_progetto_meccatronica.md` (§1, §8, nuovi §9–§10, appendice), `report/limiti_del_modello.md` (L9, nuovo L13), `report/spiegazioni_da_zero.md` (nuovo §T), `report/storico/analisi_progetto_e_piano_03-12-2026.md` (§6–§7), `planning/piano_miglioramento_zero_shot.md` (superato), `STATO_PROGETTO.md`.
 
 **Aperti**
 - Simulazioni principale + test: **2 notti** con 10 processi (piano §2–§4), da lanciare dall'utente.
@@ -515,13 +523,13 @@ Richiesta dell'utente: fare tutto, compreso il codice Python (il collega lo rive
 **Cosa**
 - Letti il codice principale e i documenti chiave; scritta un'analisi con la valutazione, una per una, delle scelte del 26/11 (pro, contro, giudizio) e un ordine dei passi A–G leggermente modificato (scaricare UNSW prima del passo C; due "cancelli" di controllo). Nessuna decisione presa: proposte e domande per l'utente nel §7 dell'analisi.
 - Trovati 7 punti nuovi (N1–N7). Il principale (N1, verificato): la forza del colpo agisce sullo stesso corpo rigido su cui si misura l'accelerazione, quindi circa metà di ogni picco simulato è −F/m_h "diretto". Inoltre l'uscita del modello è campionata a 20 kHz senza filtro anti-aliasing. Altri: l'intervallo di c_rad di Friswell va scalato con k (N3); in UNSW il carico è orizzontale (N4); HUST non può essere insieme fondo e verifica (N5); il formato dati v1 non regge la scala in mm (N6); con i parametri sorteggiati vanno ricalcolate le grandezze derivate (N7).
-- Nuovo `script/verifica_forza_diretta_sensore.m` (legge 4 prove del dataset, non simula, non scrive file).
+- Nuovo `script/verifiche/verifica_forza_diretta_sensore.m` (legge 4 prove del dataset, non simula, non scrive file).
 
 **Perché**
 Richiesta dell'utente: avere un quadro completo e capire se le scelte del 26/11 valgono la pena prima di cominciare i passi A–G.
 
 **File**
-- Nuovi: `report/analisi_progetto_e_piano_03-12-2026.md`, `script/verifica_forza_diretta_sensore.m`.
+- Nuovi: `report/storico/analisi_progetto_e_piano_03-12-2026.md`, `script/verifiche/verifica_forza_diretta_sensore.m`.
 - Modificati: questo diario.
 
 **Aperti**
@@ -532,14 +540,14 @@ Le sei domande del §7 dell'analisi (etichetta in mm, intervalli per copertura d
 ## 26/11/2026 (5) — Verifica di fattibilità e recap per il 3/12
 
 **Cosa**
-- Verifica di fattibilità del modello attuale a carichi alti e velocità basse (150 N–10,5 kN, 360–1800 rpm): 26–29 s per simulazione, solutore stabile, risonanze principali a 2,5–3,3 kHz, fino a circa il 10 % dell'energia sopra 6 kHz a 10,5 kN. Nuovo `script/prova_carichi_velocita.m`, log in `dati/prova_carichi_velocita_log.txt`, risultati nell'analisi §8.
+- Verifica di fattibilità del modello attuale a carichi alti e velocità basse (150 N–10,5 kN, 360–1800 rpm): 26–29 s per simulazione, solutore stabile, risonanze principali a 2,5–3,3 kHz, fino a circa il 10 % dell'energia sopra 6 kHz a 10,5 kN. Nuovo `script/storico/prova_carichi_velocita.m`, log in `dati/prova_carichi_velocita_log.txt`, risultati nell'analisi §8.
 - Fonte per il colpo a due eventi trovata nel progetto: tesi di H. Zhang (`report/documentazione/public version.pdf`, §2.2.1 e §2.4).
 - Ricerca sulle masse dei supporti: trovato solo SNL 505 (circa 1,4 kg, dato di un distributore); da completare.
 - L'utente ha deciso di non lanciare simulazioni e di riprendere giovedì 3/12. Nuovo `planning/recap_per_03-12-2026.md` con le scelte fatte e i passi A–G.
 
 **Perché**: preparare la risimulazione da capo.
 
-**File**: nuovi `script/prova_carichi_velocita.m`, `planning/recap_per_03-12-2026.md`; modificati `report/analisi_problemi_ml_chat_claude_code.md` (§4, §7, §8), `STATO_PROGETTO.md`; in `dati/` il log della prova.
+**File**: nuovi `script/storico/prova_carichi_velocita.m`, `planning/recap_per_03-12-2026.md`; modificati `report/storico/analisi_problemi_ml_chat_claude_code.md` (§4, §7, §8), `STATO_PROGETTO.md`; in `dati/` il log della prova.
 
 **Aperti**: tutto il recap.
 
@@ -547,9 +555,9 @@ Le sei domande del §7 dell'analisi (etichetta in mm, intervalli per copertura d
 
 ## 26/11/2026 (4) — Analisi dei problemi del ML per una risimulazione da capo
 
-**Cosa**: nuovo `report/analisi_problemi_ml_chat_claude_code.md`. È l'analisi di questa chat (17–26/11) e del progetto: 16 problemi che toccano il ML (CC-1…CC-16), impostazioni da cambiare in una nuova simulazione, cose da tenere, decisioni non ancora registrate, domande aperte, le 5 priorità. Stesso formato del prompt dato alle altre chat, per unire le analisi.
+**Cosa**: nuovo `report/storico/analisi_problemi_ml_chat_claude_code.md`. È l'analisi di questa chat (17–26/11) e del progetto: 16 problemi che toccano il ML (CC-1…CC-16), impostazioni da cambiare in una nuova simulazione, cose da tenere, decisioni non ancora registrate, domande aperte, le 5 priorità. Stesso formato del prompt dato alle altre chat, per unire le analisi.
 **Perché**: decisione dell'utente del 26/11: risimulare da capo con le impostazioni migliori, partendo dall'analisi dei problemi emersi dal ML in poi.
-**File**: nuovo `report/analisi_problemi_ml_chat_claude_code.md`; modificato `STATO_PROGETTO.md`.
+**File**: nuovo `report/storico/analisi_problemi_ml_chat_claude_code.md`; modificato `STATO_PROGETTO.md`.
 **Aperti**: registrare le decisioni dell'utente del 26/11 (togliere `non classificabile`; risimulare da capo) dopo l'unione delle analisi; tutte le domande del §5 dell'analisi.
 
 ---
@@ -558,7 +566,7 @@ Le sei domande del §7 dell'analisi (etichetta in mm, intervalli per copertura d
 
 **Cosa**
 - Fonti: Rosa et al. 2024 (arXiv:2407.14625), che riporta Smith & Randall 2015: il difetto 0,014" sull'anello esterno non è diagnosticabile e la dimensione del difetto nel CWRU non è prevedibile; HUST bearing dataset (CC BY 4.0, BMC Res. Notes 16:138) per il fondo.
-- Scaricati in `dati/fondo_reale_hust/` i tre 6205 sani HUST (N500, N502, N504). Nuovo `script/fondo_reale.m`; `script/costruisci_tabella_feature.m` con argomento `fondo` (`'bianco'` default invariato, verificato byte per byte; `'hust'`). Tabelle con il fondo reale per tutti i 5 gruppi in `dati/dataset_features_fondo_hust/`, senza nuove simulazioni.
+- Scaricati in `dati/fondo_reale_hust/` i tre 6205 sani HUST (N500, N502, N504). Nuovo `script/storico/fondo_reale.m`; `script/storico/costruisci_tabella_feature.m` con argomento `fondo` (`'bianco'` default invariato, verificato byte per byte; `'hust'`). Tabelle con il fondo reale per tutti i 5 gruppi in `dati/dataset_features_fondo_hust/`, senza nuove simulazioni.
 - Notebook §3f: rete A + controllo D61 riallenati. Simulato invariato (RMSE 0,0325). CWRU: tutti i sani riconosciuti `sano`; 0 hp: 3 giusti su 7 (errori 197, 201, 234, 238). La soglia del controllo sale a 106 (sani simulati a 3000 rpm): il controllo non protegge più sui carichi diversi.
 - Documentati: registro D63, note tecniche Fase 4 §12, limiti L3, U02 (fatto), README degli upgrade.
 
@@ -566,8 +574,8 @@ Le sei domande del §7 dell'analisi (etichetta in mm, intervalli per copertura d
 Scelta dell'utente: un risultato pulito, senza note sul limite dei sani reali, e senza usare il CWRU per costruire il dataset.
 
 **File**
-- Nuovi: `script/fondo_reale.m`; in `dati/` (non in git) `dati/fondo_reale_hust/` (3 `.mat`) e `dati/dataset_features_fondo_hust/`.
-- Modificati: `script/costruisci_tabella_feature.m`, `ML/classification.ipynb` (§3f), `report/registro_decisioni.md` (D63), `report/note_tecniche/fase4_note_tecniche.md` (§12), `report/limiti_del_modello.md`, `report/upgrade_futuri/U02_rumore_fondo_reale.md`, `report/upgrade_futuri/README.md`, `STATO_PROGETTO.md`.
+- Nuovi: `script/storico/fondo_reale.m`; in `dati/` (non in git) `dati/fondo_reale_hust/` (3 `.mat`) e `dati/dataset_features_fondo_hust/`.
+- Modificati: `script/storico/costruisci_tabella_feature.m`, `ML/storico/classification.ipynb` (§3f), `report/registro_decisioni.md` (D63), `report/note_tecniche/fase4_note_tecniche.md` (§12), `report/limiti_del_modello.md`, `report/upgrade_futuri/U02_rumore_fondo_reale.md`, `report/upgrade_futuri/README.md`, `STATO_PROGETTO.md`.
 
 **Aperti**
 - Obiettivo dell'utente (al massimo 2–3 errori sui 7 record a 0 hp): con le fonti trovate sembra non raggiungibile senza aggiustamenti; da discutere.
@@ -587,7 +595,7 @@ Scelta dell'utente: un risultato pulito, senza note sul limite dei sani reali, e
 Scelta dell'utente, per vedere se togliendo le frazioni di banda i sani reali tornano classificabili.
 
 **File**
-- Modificati: `ML/classification.ipynb` (§3e), `report/registro_decisioni.md` (D62), `report/note_tecniche/fase4_note_tecniche.md` (§11), `planning/piano_miglioramento_zero_shot.md`, `STATO_PROGETTO.md`.
+- Modificati: `ML/storico/classification.ipynb` (§3e), `report/registro_decisioni.md` (D62), `report/note_tecniche/fase4_note_tecniche.md` (§11), `planning/piano_miglioramento_zero_shot.md`, `STATO_PROGETTO.md`.
 
 **Aperti**
 - Scegliere fra D61 e D62 (consiglio: D61, con il limite sui sani dichiarato). Le 4 varianti ammesse sono esaurite: poi test cieco (A09) oppure U02.
@@ -606,7 +614,7 @@ Scelta dell'utente, per vedere se togliendo le frazioni di banda i sani reali to
 Scelta dell'utente: provare il metodo 1, dato che il 2 andrebbe nella direzione sbagliata.
 
 **File**
-- Modificati: `ML/classification.ipynb` (§3d + conclusione), `report/registro_decisioni.md` (D61, nota in A09), `report/note_tecniche/fase4_note_tecniche.md` (§10), `report/limiti_del_modello.md` (L3, L12), `report/report_progetto_meccatronica.md`, `report/spiegazioni_da_zero.md`, `report/upgrade_futuri/U02_rumore_fondo_reale.md`, `report/upgrade_futuri/README.md`, `planning/piano_miglioramento_zero_shot.md`, `planning/fase4_modello_ml.md`.
+- Modificati: `ML/storico/classification.ipynb` (§3d + conclusione), `report/registro_decisioni.md` (D61, nota in A09), `report/note_tecniche/fase4_note_tecniche.md` (§10), `report/limiti_del_modello.md` (L3, L12), `report/report_progetto_meccatronica.md`, `report/spiegazioni_da_zero.md`, `report/upgrade_futuri/U02_rumore_fondo_reale.md`, `report/upgrade_futuri/README.md`, `planning/piano_miglioramento_zero_shot.md`, `planning/fase4_modello_ml.md`.
 
 **Aperti**
 - Cosa fare per i sani reali prima del test cieco: fondo colorato nel modello (U02), distanza su meno feature (ultima variante ammessa) o accettare e dichiarare (note tecniche Fase 4 §10.5).
@@ -627,7 +635,7 @@ Scelta dell'utente: provare il metodo 1, dato che il 2 andrebbe nella direzione 
 
 **Cosa**
 - **Variante B** (decisione dell'utente): la stessa MLP allenata senza le 6 feature di ampiezza assoluta (`rms`, `picco_picco`, `rms_banda_inv`, `env_bpfo_1x/2x/3x`), fissata prima di vedere i risultati. Nuova sezione §3c del notebook, notebook rieseguito.
-- `script/costruisci_feature_cwru.m` ha ora un argomento `gruppo`: `'base'` (i 7 record, invariato: tabella identica byte per byte) e `'hp0_48k'` (135, 201, 238: gli stessi difetti a 0 hp registrati a 48 kHz) → `dati/cwru/feature_tabella_cwru_hp0_48k.csv`. I record a 1–3 hp non sono stati letti.
+- `script/storico/costruisci_feature_cwru.m` ha ora un argomento `gruppo`: `'base'` (i 7 record, invariato: tabella identica byte per byte) e `'hp0_48k'` (135, 201, 238: gli stessi difetti a 0 hp registrati a 48 kHz) → `dati/cwru/feature_tabella_cwru_hp0_48k.csv`. I record a 1–3 hp non sono stati letti.
 - **Esito: variante B non adottata (D60).** Simulato RMSE 0,089 contro 0,032; CWRU 0 hp MAE 0,319 contro 0,262 e sano 97 classificato lieve. Con le registrazioni a 48 kHz si vede che sul banco reale lo stesso difetto dà spettri e ampiezze molto diversi fra due registrazioni, e che il difetto da 0,014" non mostra la BPFO in nessuna delle due (197, 201): per quei record la risposta "guasto" non viene dal difetto. Note tecniche Fase 4 §9.
 - **Limiti della severità sul reale** scritti in `report/limiti_del_modello.md` §L12 (tre cause: D31, variabilità fra registrazioni, difetto 0,014" non visibile); nuovo upgrade rimandato **U15** (legame fra geometria del difetto e forza del colpo). Precisato ovunque che il "7 su 7" sano/guasto vale per 5 record per il motivo giusto.
 - Report: paragrafo della verifica su cuscinetti reali riscritto; `spiegazioni_da_zero.md` §S aggiornata.
@@ -636,7 +644,7 @@ Scelta dell'utente: provare il metodo 1, dato che il 2 andrebbe nella direzione 
 Verificare l'ipotesi del §8.6 (sottostima dovuta al legame ampiezza–larghezza) senza usare il test cieco, e scrivere i limiti da dichiarare.
 
 **File**
-- Modificati: `script/costruisci_feature_cwru.m`, `ML/classification.ipynb` (§3c + conclusione, rieseguito), `report/registro_decisioni.md` (D60, nota in A09), `report/note_tecniche/fase4_note_tecniche.md` (§9, precisazione in §8.5), `report/limiti_del_modello.md` (§L12, righe L2 e riepilogo), `report/report_progetto_meccatronica.md`, `report/spiegazioni_da_zero.md`, `report/upgrade_futuri/README.md`, `report/upgrade_futuri/U14_classificatore_trasferibile.md`, `report/proposta_sim_to_real.md`, `planning/fase4_modello_ml.md`, `planning/piano_finale_progetto.md`.
+- Modificati: `script/storico/costruisci_feature_cwru.m`, `ML/storico/classification.ipynb` (§3c + conclusione, rieseguito), `report/registro_decisioni.md` (D60, nota in A09), `report/note_tecniche/fase4_note_tecniche.md` (§9, precisazione in §8.5), `report/limiti_del_modello.md` (§L12, righe L2 e riepilogo), `report/report_progetto_meccatronica.md`, `report/spiegazioni_da_zero.md`, `report/upgrade_futuri/README.md`, `report/upgrade_futuri/U14_classificatore_trasferibile.md`, `report/storico/proposta_sim_to_real.md`, `planning/fase4_modello_ml.md`, `planning/piano_finale_progetto.md`.
 - Nuovi: `report/upgrade_futuri/U15_legame_difetto_forza_colpo.md`; in `dati/` (non in git): `dati/cwru/feature_tabella_cwru_hp0_48k.csv`.
 
 **Aperti**
@@ -648,10 +656,10 @@ Verificare l'ipotesi del §8.6 (sottostima dovuta al legame ampiezza–larghezza
 ## 17/11/2026 — Revisione del notebook (RF, MLP, CWRU): feature CWRU corrette, lavoro del collega ripristinato, record CWRU aggiuntivi
 
 **Cosa**
-- **Revisione delle parti nuove di `ML/classification.ipynb`** (commit del collega fd8ad69): Random Forest e MLP sul simulato corrette, numeri riprodotti fuori dal notebook (note tecniche Fase 4 §8.1).
-- **Tre errori in `script/costruisci_feature_cwru.m`**, corretti: (1) `params_feature` era chiamato dopo `Fs = 12000` e la sovrascriveva con 20000, quindi tutte le feature CWRU erano calcolate con Fs = 20 kHz (verificato: lo script originale riproduce esattamente i numeri del notebook del 10/11); (2) i sani 97–100 sono campionati a **48 kHz**, non a 12 kHz (verificato dalla riga a 1× e dalla durata); (3) 98 e 99 non hanno il campo RPM: ora 1772 e 1750 rpm dal sito invece di 1797. Tabella CWRU rigenerata (32 finestre invece di 85), identica a una ricostruzione indipendente.
+- **Revisione delle parti nuove di `ML/storico/classification.ipynb`** (commit del collega fd8ad69): Random Forest e MLP sul simulato corrette, numeri riprodotti fuori dal notebook (note tecniche Fase 4 §8.1).
+- **Tre errori in `script/storico/costruisci_feature_cwru.m`**, corretti: (1) `params_feature` era chiamato dopo `Fs = 12000` e la sovrascriveva con 20000, quindi tutte le feature CWRU erano calcolate con Fs = 20 kHz (verificato: lo script originale riproduce esattamente i numeri del notebook del 10/11); (2) i sani 97–100 sono campionati a **48 kHz**, non a 12 kHz (verificato dalla riga a 1× e dalla durata); (3) 98 e 99 non hanno il campo RPM: ora 1772 e 1750 rpm dal sito invece di 1797. Tabella CWRU rigenerata (32 finestre invece di 85), identica a una ricostruzione indipendente.
 - **Verifica zero-shot rifatta** (notebook rieseguito; numeri sul simulato identici): sano/guasto giusto in 7 record su 7 (prima 4), accuracy 5/7, balanced accuracy 66,7 % (prima 33,3 %), MAE della severità 0,180 (prima 0,296). Il 130 è stimato 0,42 (vero 0,33); i difetti grandi sono sottostimati (197: 0,07; 234: 0,44), perché nel CWRU l'ampiezza non cresce con la larghezza del difetto, nel modello sì (D31). Note tecniche Fase 4 §8.5–§8.6.
-- Lo stesso errore dei 48 kHz c'era nella verifica della Fase 3: corretti `script/verifica_feature.m` §6 (log rigenerato) e note tecniche Fase 3 §4.3 (riga del 97).
+- Lo stesso errore dei 48 kHz c'era nella verifica della Fase 3: corretti `script/verifiche/verifica_feature.m` §6 (log rigenerato) e note tecniche Fase 3 §4.3 (riga del 97).
 - Notebook: quattro "?" al posto di "—", "è", "à" corretti.
 - **Ripristinato il lavoro del collega perso nel merge** 71d1cfa: il merge aveva tenuto solo la versione dell'11/11 di registro, diario, note tecniche Fase 4 e report. Rimessi dal commit fd8ad69: decisione del 10/11 (RUL fuori dagli obiettivi, A06/A07 chiuse), voce del diario del 10/11, sezione delle note tecniche (ora §7), modifiche al report. La decisione, chiamata D58 dal collega come il refactoring dell'11/11, è diventata **D59** ovunque.
 - **Scaricati 21 record CWRU** con difetto sull'anello esterno a ore 6 in `dati/cwru_esteso/` (12 kHz a 1–3 hp: 131–133, 198–200, 235–237; 48 kHz a 0–3 hp: 135–138, 201–204, 238–241), elenco verificato sul sito CWRU. Controllati solo frequenza di campionamento e durata, **nessuna feature estratta**: i record a 1–3 hp sono tenuti come test cieco. Nuova decisione aperta **A09** (come usarli).
@@ -661,7 +669,7 @@ Verificare l'ipotesi del §8.6 (sottostima dovuta al legame ampiezza–larghezza
 Richiesta dell'utente: controllare le parti aggiunte al notebook e cercare altri dati CWRU utili. Il risultato scarso sul CWRU veniva soprattutto da un errore di frequenza di campionamento, non dal modello.
 
 **File**
-- Modificati: `script/costruisci_feature_cwru.m`, `script/verifica_feature.m`, `script/estrai_feature.m` (solo commento), `ML/classification.ipynb` (rieseguito), `report/registro_decisioni.md` (D59 ripristinata, A06/A07 chiuse, A09 nuova), `report/note_tecniche/fase4_note_tecniche.md` (§3.6, nota in §5, nuove §7 e §8), `report/note_tecniche/fase3_note_tecniche.md` (§4.3), `report/report_progetto_meccatronica.md`, `report/spiegazioni_da_zero.md` (§S, nota in §R), `report/limiti_del_modello.md`, `report/upgrade_futuri/U14_classificatore_trasferibile.md`, `report/upgrade_futuri/U10_confronto_cwru_esteso.md`, `report/upgrade_futuri/README.md`, `report/proposta_sim_to_real.md`, `planning/fase4_modello_ml.md`, `planning/piano_finale_progetto.md`, `planning/fase0_setup_scope.md` (D58 → D59).
+- Modificati: `script/storico/costruisci_feature_cwru.m`, `script/verifiche/verifica_feature.m`, `script/storico/estrai_feature.m` (solo commento), `ML/storico/classification.ipynb` (rieseguito), `report/registro_decisioni.md` (D59 ripristinata, A06/A07 chiuse, A09 nuova), `report/note_tecniche/fase4_note_tecniche.md` (§3.6, nota in §5, nuove §7 e §8), `report/note_tecniche/fase3_note_tecniche.md` (§4.3), `report/report_progetto_meccatronica.md`, `report/spiegazioni_da_zero.md` (§S, nota in §R), `report/limiti_del_modello.md`, `report/upgrade_futuri/U14_classificatore_trasferibile.md`, `report/upgrade_futuri/U10_confronto_cwru_esteso.md`, `report/upgrade_futuri/README.md`, `report/storico/proposta_sim_to_real.md`, `planning/fase4_modello_ml.md`, `planning/piano_finale_progetto.md`, `planning/fase0_setup_scope.md` (D58 → D59).
 - Generati (in `dati/`, non in git): `dati/cwru/feature_tabella_cwru.csv` (rigenerata), `dati/dataset_features/verifica_feature_log.txt` (rigenerato), `dati/cwru_esteso/` (21 file `.mat` + `LEGGIMI.md`).
 
 **Aperti**
@@ -687,21 +695,21 @@ Richiesta dell'utente: controllare le parti aggiunte al notebook e cercare altri
   - report: banda dello spettro della pilota (1,5–5 kHz, non 1–5,5), riga "rpm" nella tabella delle feature, Appendice A (`dati/feature/` → `dati/dataset_features/`, script nuovi), prossimi passi;
   - README (`ml/` → `ML/`, ML in Python, gruppi `test_carico`), `planning/` (caselle e numeri di `dati-v1`), note tecniche Fase 2 (percorso dei log), legenda del registro (U14).
 - **Refactoring** (decisione **D58**): griglia del dataset in un solo file (`griglia_dataset.m`), calcoli della ridge in un solo file (`ridge_riferimento.m`), feature prese per nome, prova di non regressione (`verifica_regressione_feature.m`), "prova a secco" in `genera_dataset.m`, un solo `verifica_albero_rigido.m` (quello commentato). **Verificato**: elenco dei 924 lavori identico, uscite della ridge identiche, tutti i CSV identici byte per byte; `dati/` invariata.
-- **RUL**: provato `script/costruisci_sequenze.m` su una copia fuori dal progetto: funziona (30 righe × 29 colonne), ma conferma che con una legge uguale per tutte le traiettorie il RUL è funzione della sola severità (correlazione −1,0000; da `env_bpfo_1x` RMSE 0,088 s su 5 s). Confronto di tre strade con fonti verificate (a: legge di crescita + sequenze simulate; b: dataset run-to-failure; c: indicatore di salute + modello di degrado del Predictive Maintenance Toolbox) in note tecniche Fase 4 §5. Consiglio, non decisione: (c) con una versione piccola di (a). A06 e A07 restano aperte.
+- **RUL**: provato `script/storico/costruisci_sequenze.m` su una copia fuori dal progetto: funziona (30 righe × 29 colonne), ma conferma che con una legge uguale per tutte le traiettorie il RUL è funzione della sola severità (correlazione −1,0000; da `env_bpfo_1x` RMSE 0,088 s su 5 s). Confronto di tre strade con fonti verificate (a: legge di crescita + sequenze simulate; b: dataset run-to-failure; c: indicatore di salute + modello di degrado del Predictive Maintenance Toolbox) in note tecniche Fase 4 §5. Consiglio, non decisione: (c) con una versione piccola di (a). A06 e A07 restano aperte.
 
 **Perché**
 Richiesta dell'utente: revisione degli errori, codice a standard professionale senza cambiare i risultati, e capire come sbloccare il RUL.
 
 **File**
-- Nuovi: `script/griglia_dataset.m`, `script/ridge_riferimento.m`, `script/verifica_regressione_feature.m`.
-- Modificati (codice): `script/genera_dataset.m`, `script/costruisci_tabella_feature.m`, `script/esporta_ml_ready.m`, `script/verifica_notebook_ridge.m`, `script/valuta_test_carico.m`, `script/verifica_feature.m`, `script/rigidezza_hertz_6205.m`, `script/prova_pilota_guasto.m` (una riga del grafico).
-- Modificati (solo commenti): `modello/params_guasto.m`, `modello/params_feature.m`, `script/salva_prova.m`, `script/crea_indice_dataset.m` (+ un controllo "nessuna prova"), `script/estrai_feature.m`.
-- Spostati: `script/verifica_albero_rigido.m` (versione breve) → `_archivio/refactoring_20261111/verifica_albero_rigido_versione_breve.m`; `script/verifica_albero_rigido_commentato.m` → `script/verifica_albero_rigido.m`. In `_archivio/refactoring_20261111/` anche le versioni precedenti degli script riscritti.
-- Documenti: `report/note_tecniche/fase4_note_tecniche.md` (§5, §6), `report/registro_decisioni.md` (D58, nota su D44, A06, legenda), `report/report_progetto_meccatronica.md`, `report/note_tecniche/fase2_note_tecniche.md`, `report/limiti_del_modello.md` (L9), `report/spiegazioni_da_zero.md` (§R), `report/recap_progetto.md` (nota al §7), `planning/fase0`, `fase2`, `fase3`, `piano_finale_progetto.md`, `README.md`, `STATO_PROGETTO.md`.
+- Nuovi: `script/storico/griglia_dataset.m`, `script/storico/ridge_riferimento.m`, `script/verifiche/verifica_regressione_feature.m`.
+- Modificati (codice): `script/storico/genera_dataset.m`, `script/storico/costruisci_tabella_feature.m`, `script/storico/esporta_ml_ready.m`, `script/verifiche/verifica_notebook_ridge.m`, `script/verifiche/valuta_test_carico.m`, `script/verifiche/verifica_feature.m`, `script/esperimenti/rigidezza_hertz_6205.m`, `script/storico/prova_pilota_guasto.m` (una riga del grafico).
+- Modificati (solo commenti): `modello/params_guasto.m`, `modello/params_feature.m`, `script/storico/salva_prova.m`, `script/storico/crea_indice_dataset.m` (+ un controllo "nessuna prova"), `script/storico/estrai_feature.m`.
+- Spostati: `script/verifiche/verifica_albero_rigido.m` (versione breve) → `_archivio/refactoring_20261111/verifica_albero_rigido_versione_breve.m`; `script/verifica_albero_rigido_commentato.m` → `script/verifiche/verifica_albero_rigido.m`. In `_archivio/refactoring_20261111/` anche le versioni precedenti degli script riscritti.
+- Documenti: `report/note_tecniche/fase4_note_tecniche.md` (§5, §6), `report/registro_decisioni.md` (D58, nota su D44, A06, legenda), `report/report_progetto_meccatronica.md`, `report/note_tecniche/fase2_note_tecniche.md`, `report/limiti_del_modello.md` (L9), `report/spiegazioni_da_zero.md` (§R), `report/storico/recap_progetto.md` (nota al §7), `planning/fase0`, `fase2`, `fase3`, `piano_finale_progetto.md`, `README.md`, `STATO_PROGETTO.md`.
 
 **Aperti**
 - Seconda parte del refactoring (file grossi o condivisi), in attesa dell'accordo dell'utente: note tecniche Fase 4 §6, ultimo capoverso.
-- `script/costruisci_sequenze.m` (del collega): problemi elencati in note tecniche Fase 4 §5.2, non modificato.
+- `script/storico/costruisci_sequenze.m` (del collega): problemi elencati in note tecniche Fase 4 §5.2, non modificato.
 - RUL: A06/A07 da decidere con il collega; chiedere al professore se è obbligatorio.
 - Articolo di Li et al. (1999) da scaricare a mano per leggere la forma esatta della legge di crescita, se si sceglie la strada (a).
 - README: l'attribuzione "Estrazione delle feature: Sirio" non coincide con `LEGGIMI_PER_CLAUDE.md` (collega = pipeline ML); non toccata, la decide l'utente.
@@ -713,9 +721,9 @@ Richiesta dell'utente: revisione degli errori, codice a standard professionale s
 *Voce scritta dal collega (con la decisione chiamata D58), persa nel merge del 17/11 e ripristinata lo stesso giorno come D59. I risultati CWRU qui sotto sono superati: feature calcolate con Fs = 20 kHz (voce del 17/11).*
 
 **Cosa**
-- Aggiunti al notebook `ML/classification.ipynb` i confronti Random Forest e MLP: regressione severità e classificazione, leave-one-speed-out, 10 seed, metriche e matrici di confusione. La ridge resta il riferimento; i test simulati sono solo valutazione finale.
+- Aggiunti al notebook `ML/storico/classification.ipynb` i confronti Random Forest e MLP: regressione severità e classificazione, leave-one-speed-out, 10 seed, metriche e matrici di confusione. La ridge resta il riferimento; i test simulati sono solo valutazione finale.
 - Approvata A07 e registrata D59: il RUL e l'LSTM per RUL escono dagli obiettivi. La nuova verifica è una rete MLP allenata solo sul simulato e applicata in zero-shot al CWRU; l'adattamento di dominio sarà considerato solo dopo aver misurato questa baseline.
-- Nuovo `script/costruisci_feature_cwru.m`: estrae le stesse feature in finestre non sovrapposte da 2 s dai record CWRU locali, conserva `record_id` e scrive `dati/cwru/feature_tabella_cwru.csv`. Notebook e note specificano di aggregare le finestre per record e includere il 197 come caso difficile.
+- Nuovo `script/storico/costruisci_feature_cwru.m`: estrae le stesse feature in finestre non sovrapposte da 2 s dai record CWRU locali, conserva `record_id` e scrive `dati/cwru/feature_tabella_cwru.csv`. Notebook e note specificano di aggregare le finestre per record e includere il 197 come caso difficile.
 - Estrattore eseguito con MATLAB: 85 finestre, 7 record, tabella 85 × 26 senza valori mancanti. Notebook eseguito: su simulato MLP RMSE medio 0,0317 (ridge 0,0272), Random Forest 0,0670; sul CWRU zero-shot MLP accuracy 4/7, balanced accuracy 33,33 %, MAE severità 0,2958 (0,1576 mm). Conclusione: trasferimento non dimostrato, prestazioni simulate non generalizzano ai record reali disponibili.
 - Aggiornati piano Fase 4, proposta sim-to-real, note tecniche e obiettivo nel report.
 
@@ -723,8 +731,8 @@ Richiesta dell'utente: revisione degli errori, codice a standard professionale s
 Scelta dell'utente: togliere il RUL e verificare se la rete allenata sul modello fisico si trasferisce a dati reali.
 
 **File**
-- Nuovo: `script/costruisci_feature_cwru.m`.
-- Modificati: `ML/classification.ipynb`, `planning/fase0_setup_scope.md`, `planning/fase4_modello_ml.md`, `planning/piano_finale_progetto.md`, `report/proposta_sim_to_real.md`, `report/registro_decisioni.md` (D59, A07 chiusa, A06 superata), `report/note_tecniche/fase4_note_tecniche.md`, `report/report_progetto_meccatronica.md`, `report/limiti_del_modello.md`, `report/upgrade_futuri/U14_classificatore_trasferibile.md`, `report/upgrade_futuri/README.md`.
+- Nuovo: `script/storico/costruisci_feature_cwru.m`.
+- Modificati: `ML/storico/classification.ipynb`, `planning/fase0_setup_scope.md`, `planning/fase4_modello_ml.md`, `planning/piano_finale_progetto.md`, `report/storico/proposta_sim_to_real.md`, `report/registro_decisioni.md` (D59, A07 chiusa, A06 superata), `report/note_tecniche/fase4_note_tecniche.md`, `report/report_progetto_meccatronica.md`, `report/limiti_del_modello.md`, `report/upgrade_futuri/U14_classificatore_trasferibile.md`, `report/upgrade_futuri/README.md`.
 - Generato: `dati/cwru/feature_tabella_cwru.csv`.
 
 **Aperti**
@@ -756,7 +764,7 @@ Richiesta dell'utente.
   - `simula_prova_guasto.m` e `genera_impulsi_guasto.m` hanno un argomento facoltativo `F_load_prova`, che ricalcola F_ext, k_rad (Hertz) e Q_max con le formule dei file dei parametri e li passa al modello con `setVariable`. Senza l'argomento il comportamento non cambia;
   - in `genera_dataset.m` ci sono i gruppi nuovi;
   - `costruisci_tabella_feature.m` ed `esporta_ml_ready.m` riconoscono i gruppi nuovi;
-  - nuovo `script/valuta_test_carico.m`: la ridge del notebook, allenata a 150 N, provata sui carichi nuovi.
+  - nuovo `script/verifiche/valuta_test_carico.m`: la ridge del notebook, allenata a 150 N, provata sui carichi nuovi.
 - Verifiche prima del lancio:
   - con 150 N passati esplicitamente il segnale coincide bit per bit con `dati/dataset/lieve_sev033_1800rpm_run01.mat`;
   - a 1480 N: F_nom = 237,2 N come atteso, impulso +0,004 %, rms pulito ×8,4, modi da 2060/3255 a 2480/3959 Hz, ω·h = 0,12, c_rad nell'intervallo di Friswell.
@@ -771,8 +779,8 @@ Richiesta dell'utente.
 Scelta dell'utente (A08, opzione b, 4 velocità): verificare se la diagnosi regge a un carico mai visto. Serve anche per un eventuale RUL, perché i due carichi sono sopra il limite di fatica.
 
 **File**
-- Modificati: `script/simula_prova_guasto.m`, `script/genera_impulsi_guasto.m`, `script/genera_dataset.m`, `script/costruisci_tabella_feature.m`, `script/esporta_ml_ready.m`, `report/registro_decisioni.md` (D57, A08 chiusa), `report/limiti_del_modello.md`.
-- Nuovi: `script/valuta_test_carico.m`; dati in `dati/dataset_test_carico_740N/` e `dati/dataset_test_carico_1480N/`.
+- Modificati: `script/storico/simula_prova_guasto.m`, `script/storico/genera_impulsi_guasto.m`, `script/storico/genera_dataset.m`, `script/storico/costruisci_tabella_feature.m`, `script/storico/esporta_ml_ready.m`, `report/registro_decisioni.md` (D57, A08 chiusa), `report/limiti_del_modello.md`.
+- Nuovi: `script/verifiche/valuta_test_carico.m`; dati in `dati/dataset_test_carico_740N/` e `dati/dataset_test_carico_1480N/`.
 
 ---
 
@@ -785,10 +793,10 @@ Scelta dell'utente (A08, opzione b, 4 velocità): verificare se la diagnosi regg
   - Calcolo: a 0,05·C la rigidezza aumenta di 1,70 volte, i colpi di 4,9 volte (+14 dB) e L10 ≈ 74 000 h; a 0,1·C rispettivamente 2,14, 9,9 (+20 dB) e ≈ 9 300 h.
 - Corretti:
   - `report/documentazione/cuscinetto_SKF6205.md` §2.4: tolta la frase senza fonte "tipica di un piccolo motore … come il banco CWRU";
-  - `report/proposta_sim_to_real.md` §1: il motivo per cui i dataset di vita sono accelerati vale anche a carichi normali (durate di anni), non solo per i "1000 anni" del carico minimo.
+  - `report/storico/proposta_sim_to_real.md` §1: il motivo per cui i dataset di vita sono accelerati vale anche a carichi normali (durate di anni), non solo per i "1000 anni" del carico minimo.
 - Aperta la decisione **A08**: (a) tenere 150 N con la motivazione corretta, (b) aggiungere un gruppo `test_carico`, (c) cambiare il carico principale.
 
-- Proposta dell'utente: `test_carico` (opzione b) agli stessi livelli di severità di UNSW, per associarli e stimare la % di vita residua. Valutazione in `report/ricerca_dataset_reali.md` §6.8ter.
+- Proposta dell'utente: `test_carico` (opzione b) agli stessi livelli di severità di UNSW, per associarli e stimare la % di vita residua. Valutazione in `report/storico/ricerca_dataset_reali.md` §6.8ter.
   - `test_carico` è fattibile subito: `F_load` ricalcola già rigidezza e Q_max.
   - L'associazione diretta con UNSW non funziona: UNSW non ha livelli; le sue dimensioni (0,5–9 mm) sono fuori dalla validità del modello (≤ 0,53 mm); i carichi sono diversi (7–10,5 kN contro 0,74–1,48 kN); nel nostro campo la curva è piatta.
   - In più, a 150 N siamo sotto il limite di fatica P_u = 0,335 kN: una % di vita per fatica ha senso solo ai carichi di `test_carico`.
@@ -798,14 +806,14 @@ Scelta dell'utente (A08, opzione b, 4 velocità): verificare se la diagnosi regg
 Domanda dell'utente, che chiede una verifica concreta e non accomodante della scelta del carico.
 
 **File**
-- Modificati: `report/limiti_del_modello.md`, `report/proposta_sim_to_real.md`, `report/documentazione/cuscinetto_SKF6205.md`, `report/registro_decisioni.md` (A08), `STATO_PROGETTO.md`.
+- Modificati: `report/limiti_del_modello.md`, `report/storico/proposta_sim_to_real.md`, `report/documentazione/cuscinetto_SKF6205.md`, `report/registro_decisioni.md` (A08), `STATO_PROGETTO.md`.
 
 ---
 
 ## 03/11/2026 — Proposta alternativa al RUL: "dal modello al cuscinetto vero" (A07)
 
 **Cosa**
-- Nuovo `report/proposta_sim_to_real.md`. Ulteriori ricerche: nessun dataset run-to-failure corrisponde al nostro caso, e per un motivo fisico (a 150 N L10 ≈ 1000 anni, carico sotto il limite di fatica: tutti i dati di vita sono accelerati).
+- Nuovo `report/storico/proposta_sim_to_real.md`. Ulteriori ricerche: nessun dataset run-to-failure corrisponde al nostro caso, e per un motivo fisico (a 150 N L10 ≈ 1000 anni, carico sotto il limite di fatica: tutti i dati di vita sono accelerati).
 - Proposta: al posto del RUL, un ML allenato solo sul simulato che stima la larghezza del difetto in mm su cuscinetti 6205 veri, con un'uscita "non so". Dati di verifica: CWRU, UNSW, SDUST, HUST, MCC5. Passi: misura di partenza sul CWRU, feature normalizzate, simulato più vario, rete con adattamento di dominio (parte del collega), uscita "non so", verifica finale. Idee aggiuntive: progetto del sistema di misura con il modello; regola severità → azione.
 - Aperta la decisione **A07**; A06 annotata (strada (i) scartata dall'utente).
 
@@ -813,7 +821,7 @@ Domanda dell'utente, che chiede una verifica concreta e non accomodante della sc
 L'utente non è convinto da un RUL diviso in due parti separate e chiede un'alternativa più coerente e innovativa.
 
 **File**
-- Nuovi: `report/proposta_sim_to_real.md`.
+- Nuovi: `report/storico/proposta_sim_to_real.md`.
 - Modificati: `report/registro_decisioni.md` (A06, A07), `STATO_PROGETTO.md`.
 
 **Aperti**
@@ -827,9 +835,9 @@ L'utente non è convinto da un RUL diviso in due parti separate e chiede un'alte
 **Cosa**
 - Nuovo `report/limiti_del_modello.md`: i limiti noti del modello fisico, del dataset e del ML spiegati da zero (L1 modello più pulito del reale, L2 classificatore non trasferibile, L3 rumore bianco, L4 modulazione a 1×, L5 altre semplificazioni, L6 rms non monotono, L7 dataset, L8 risultati del ML, L9 RUL, L10 CWRU 197), ognuno con cause, conseguenze, possibili rimedi e frase per l'esame.
 - Nuovo upgrade **U14** (classificatore trasferibile), decisione **D56**: rimandato.
-- Ricerca su internet di dataset reali (`report/ricerca_dataset_reali.md`): un solo run-to-failure con il 6205 (KAIST 2024, a quanto risulta una sola vita); run-to-failure con più vite su altri cuscinetti (XJTU-SY 15, FEMTO 17, IMS, UNSW 4); dataset 6205 con difetti artificiali per la verifica del classificatore (SDUST, MCC5-THU, HUST, NOVIC+, Ottawa). Aperta la decisione **A06** (dati simulati o reali per il RUL).
-- Aggiunto in `report/ricerca_dataset_reali.md` §5 cosa cambierebbe per il progetto. Il RUL simulato è credibile quanto la sua legge di crescita. XJTU-SY non tocca la nostra simulazione. I tempi non si convertono: con la formula ISO 281 del catalogo SKF, L10 ≈ 10–15 h per XJTU-SY (P/C = 0,8–0,9) contro ~1000 anni per il nostro 6205 a 150 N, che è anche sotto il limite di fatica P_u = 0,335 kN. Una rete allenata su XJTU-SY si riallena altrove, ma i pesi non si trasferiscono direttamente.
-- Aggiunta in `report/ricerca_dataset_reali.md` §6 la proposta in dettaglio per A06: diagnosi sul simulato e RUL su XJTU-SY in frazione di vita, con le nostre feature normalizzate sull'inizio della vita; verifica esterna sul KAIST 6205. Contiene i 9 passi, le uscite attese, i rischi e le decisioni da prendere.
+- Ricerca su internet di dataset reali (`report/storico/ricerca_dataset_reali.md`): un solo run-to-failure con il 6205 (KAIST 2024, a quanto risulta una sola vita); run-to-failure con più vite su altri cuscinetti (XJTU-SY 15, FEMTO 17, IMS, UNSW 4); dataset 6205 con difetti artificiali per la verifica del classificatore (SDUST, MCC5-THU, HUST, NOVIC+, Ottawa). Aperta la decisione **A06** (dati simulati o reali per il RUL).
+- Aggiunto in `report/storico/ricerca_dataset_reali.md` §5 cosa cambierebbe per il progetto. Il RUL simulato è credibile quanto la sua legge di crescita. XJTU-SY non tocca la nostra simulazione. I tempi non si convertono: con la formula ISO 281 del catalogo SKF, L10 ≈ 10–15 h per XJTU-SY (P/C = 0,8–0,9) contro ~1000 anni per il nostro 6205 a 150 N, che è anche sotto il limite di fatica P_u = 0,335 kN. Una rete allenata su XJTU-SY si riallena altrove, ma i pesi non si trasferiscono direttamente.
+- Aggiunta in `report/storico/ricerca_dataset_reali.md` §6 la proposta in dettaglio per A06: diagnosi sul simulato e RUL su XJTU-SY in frazione di vita, con le nostre feature normalizzate sull'inizio della vita; verifica esterna sul KAIST 6205. Contiene i 9 passi, le uscite attese, i rischi e le decisioni da prendere.
 - Aggiunto il §6.7, su come stimare il "% di vita" sul **nostro** cuscinetto. Il RUL si conta dalla comparsa del difetto e la fine vita va scelta con fonte. Tre modi: trasferimento del modello XJTU-SY (adatto a un 6205 reale, verificato sul KAIST; non adatto al simulato), ponte con la severità stimata + fine vita + forma della crescita (consigliato per il nostro cuscinetto), LSTM su vite simulate. Esempio: con s = 0,75 e fine a s = 1 resta il 25 % con crescita lineare e il 13 % con crescita quadratica.
 - Aggiunto il §6.8 con la proposta dell'utente: curva severità → % di vita residua ricavata dai dati reali e applicata al nostro cuscinetto. Valida, con quattro precisazioni:
   - la curva si fa con la vita vera, non con le previsioni dei modelli;
@@ -841,8 +849,8 @@ L'utente non è convinto da un RUL diviso in due parti separate e chiede un'alte
   - 4 prove, 9,7 GB in tutto;
   - le dimensioni dello sfaldamento **non sono nel dataset pubblico**: stanno solo nell'articolo (Zhang et al., 2022), con le foto nella tesi di Zhuang (2021). Articolo e tesi non si leggono in automatico (errore 403): vanno scaricati a mano;
   - possibile problema di scala, da verificare: gli sfaldamenti UNSW sembrano arrivare a diversi mm, mentre la nostra scala finisce a 0,53 mm.
-  Aggiornati §2.5 e §6.8 di `report/ricerca_dataset_reali.md`.
-- L'utente ha scaricato tre documenti in `report/documentazione/`: articolo Zhang et al. 2022 (`Articolo Zhang 108466.pdf`), tesi di dottorato di H. Zhang 2021 (`public version.pdf`), articolo KAIST (`unsworks.pdf`). Letti; risultati in `report/ricerca_dataset_reali.md` §2.1, §2.5 e nuovo §6.8bis.
+  Aggiornati §2.5 e §6.8 di `report/storico/ricerca_dataset_reali.md`.
+- L'utente ha scaricato tre documenti in `report/documentazione/`: articolo Zhang et al. 2022 (`Articolo Zhang 108466.pdf`), tesi di dottorato di H. Zhang 2021 (`public version.pdf`), articolo KAIST (`unsworks.pdf`). Letti; risultati in `report/storico/ricerca_dataset_reali.md` §2.1, §2.5 e nuovo §6.8bis.
   - **KAIST**: una sola vita, NSK 6205 (7,90 / 38,5 mm, BPFO −0,23 % rispetto al CWRU), guasto misto (anello interno, anello esterno, sfere).
   - **UNSW**: Nachi 6205 con la geometria del CWRU; 7 prove nella tesi, 4 pubbliche (3 sull'anello esterno); carichi al 50–75 % di C; dimensione misurata smontando il cuscinetto, presente solo nei grafici.
   - **Forma della crescita**: lo sfaldamento resta quasi fermo per gran parte della vita, poi cresce rapidamente fino a 6–9 mm; la vibrazione smette di crescere sopra ~3,5 mm.
@@ -853,8 +861,8 @@ L'utente non è convinto da un RUL diviso in due parti separate e chiede un'alte
 Richiesta dell'utente: capire bene i limiti, documentare come rendere trasferibile il classificatore, valutare dataset reali per il RUL al posto delle sequenze simulate (proposta dell'utente e del collega).
 
 **File**
-- Nuovi: `report/limiti_del_modello.md`, `report/upgrade_futuri/U14_classificatore_trasferibile.md`, `report/ricerca_dataset_reali.md`.
-- Modificati: `report/registro_decisioni.md` (D56, A06), `report/upgrade_futuri/README.md`, `report/recap_progetto.md` (§5, §6.1, §8), `STATO_PROGETTO.md`.
+- Nuovi: `report/limiti_del_modello.md`, `report/upgrade_futuri/U14_classificatore_trasferibile.md`, `report/storico/ricerca_dataset_reali.md`.
+- Modificati: `report/registro_decisioni.md` (D56, A06), `report/upgrade_futuri/README.md`, `report/storico/recap_progetto.md` (§5, §6.1, §8), `STATO_PROGETTO.md`.
 
 **Aperti**
 - A06 da decidere con il collega.
@@ -865,20 +873,20 @@ Richiesta dell'utente: capire bene i limiti, documentare come rendere trasferibi
 ## 03/11/2026 — Recap del progetto (punto della situazione)
 
 **Cosa**
-- Nuovo `report/recap_progetto.md`: appunto di lavoro (non da consegnare) con calendario, stato per fase, risultati del ML, decisioni cambiate nel tempo, limiti noti, cosa resta, incongruenze trovate nei documenti e domande aperte. Numeri presi dai documenti esistenti, nessun calcolo nuovo.
+- Nuovo `report/storico/recap_progetto.md`: appunto di lavoro (non da consegnare) con calendario, stato per fase, risultati del ML, decisioni cambiate nel tempo, limiti noti, cosa resta, incongruenze trovate nei documenti e domande aperte. Numeri presi dai documenti esistenti, nessun calcolo nuovo.
 - Nessuna modifica a modello, dati, script o decisioni.
-- Seconda versione, su richiesta dell'utente: spiegati meglio i valori assiali (D38), il jitter, i controlli della prova pilota, i tre gruppi del dataset e la storia del bilanciamento (D35 → D50 → D52/D53), le 19 feature una per una; aggiunti i passi per iniziare i modelli non lineari e il RUL, con i problemi di `script/costruisci_sequenze.m` e le decisioni da prendere.
+- Seconda versione, su richiesta dell'utente: spiegati meglio i valori assiali (D38), il jitter, i controlli della prova pilota, i tre gruppi del dataset e la storia del bilanciamento (D35 → D50 → D52/D53), le 19 feature una per una; aggiunti i passi per iniziare i modelli non lineari e il RUL, con i problemi di `script/storico/costruisci_sequenze.m` e le decisioni da prendere.
 
 **Perché**
 Richiesta dell'utente: fare il punto su dove siamo arrivati.
 
 **File**
-- Nuovi: `report/recap_progetto.md`.
+- Nuovi: `report/storico/recap_progetto.md`.
 - Modificati: `STATO_PROGETTO.md` (data e riga del 03/11).
 
 **Aperti**
 - Sette incongruenze di testo fra i documenti (recap §7), non corrette in attesa dell'utente.
-- Domande del recap §8: scadenza, release `dati-v2`, portata del RUL, revisione di `script/costruisci_sequenze.m`, banco di prova comune.
+- Domande del recap §8: scadenza, release `dati-v2`, portata del RUL, revisione di `script/storico/costruisci_sequenze.m`, banco di prova comune.
 
 ---
 
@@ -887,15 +895,15 @@ Richiesta dell'utente: fare il punto su dove siamo arrivati.
 **Cosa**
 - **D55**: classe in uscita `lieve/grave` per le prove al limite, cioè con severità stimata in 0,5 ± δ oppure con classificatore e severità da parti opposte di 0,5. δ = 95° percentile dell'errore sui guasti nella validazione per velocità (0,0637, fascia 0,436–0,564), calcolato dal notebook. Nessuna fascia sano/lieve.
 - Risultati: validazione 27 prove al limite su 280, 0 errori fra le 253 decise; `test_velocita` 16 su 160, 0 errori fra le 144 decise; `test_severita` 0 al limite, tutte giuste.
-- `ML/classification.ipynb` ricostruito: funziona su Colab e sul PC; controlli sulle dimensioni delle tabelle; ciclo sulle 4 velocità escluse; calcolo della fascia; modello finale; verifica con tabella delle uscite per prova; errore per livello con grafico; coefficienti. **Eseguito sul PC** senza errori; numeri identici alla replica MATLAB.
+- `ML/storico/classification.ipynb` ricostruito: funziona su Colab e sul PC; controlli sulle dimensioni delle tabelle; ciclo sulle 4 velocità escluse; calcolo della fascia; modello finale; verifica con tabella delle uscite per prova; errore per livello con grafico; coefficienti. **Eseguito sul PC** senza errori; numeri identici alla replica MATLAB.
 - Installati sul PC, per l'utente, pandas 3.1, scikit-learn 1.9, matplotlib 3.11 e Jupyter (pip `--user`, Python 3.13 richiamato con `py`).
-- `script/verifica_notebook_ridge.m` esteso con la fascia; il percentile riproduce l'interpolazione di numpy (con `prctile` di MATLAB verrebbe 0,0644).
+- `script/verifiche/verifica_notebook_ridge.m` esteso con la fascia; il percentile riproduce l'interpolazione di numpy (con `prctile` di MATLAB verrebbe 0,0644).
 
 **Perché**
 Proposta dell'utente e del collega: non forzare una classe quando la severità è vicina alla soglia. Larghezza e regola scelte dall'utente fra le opzioni proposte.
 
 **File**
-- Modificati: `ML/classification.ipynb` (ricostruito), `script/verifica_notebook_ridge.m`, `report/registro_decisioni.md` (D55), `report/note_tecniche/fase4_note_tecniche.md` (§3.1, §3.6, §3.7), `report/guida_preparazione_dati_ml.md` (§6, §11), `report/report_progetto_meccatronica.md` (§8), `STATO_PROGETTO.md`.
+- Modificati: `ML/storico/classification.ipynb` (ricostruito), `script/verifiche/verifica_notebook_ridge.m`, `report/registro_decisioni.md` (D55), `report/note_tecniche/fase4_note_tecniche.md` (§3.1, §3.6, §3.7), `report/guide/guida_preparazione_dati_ml.md` (§6, §11), `report/report_progetto_meccatronica.md` (§8), `STATO_PROGETTO.md`.
 - Archiviati: versione precedente del notebook → `_archivio/ML_20261027/classification_prima_di_D55.ipynb`.
 
 **Aperti**
@@ -914,7 +922,7 @@ Proposta dell'utente e del collega: non forzare una classe quando la severità �
 Scelta dell'utente. L'utente pensava che il classificatore facesse meno errori: la verifica mostra che i due metodi si equivalgono. La scelta resta valida perché il classificatore non richiede una soglia sano/lieve senza fonte.
 
 **File**
-- Modificati: `report/registro_decisioni.md` (D54, nota su D46), `report/note_tecniche/fase4_note_tecniche.md` (§3.3, §3.6), `report/guida_preparazione_dati_ml.md` (§6, §11), `report/report_progetto_meccatronica.md` (§8, §9), `ML/classification.ipynb` (introduzione), `STATO_PROGETTO.md`.
+- Modificati: `report/registro_decisioni.md` (D54, nota su D46), `report/note_tecniche/fase4_note_tecniche.md` (§3.3, §3.6), `report/guide/guida_preparazione_dati_ml.md` (§6, §11), `report/report_progetto_meccatronica.md` (§8, §9), `ML/storico/classification.ipynb` (introduzione), `STATO_PROGETTO.md`.
 
 **Aperti**
 - Tabella finale delle uscite nel notebook (severità, classe, casi al limite).
@@ -924,27 +932,27 @@ Scelta dell'utente. L'utente pensava che il classificatore facesse meno errori: 
 ## 27/10/2026 — Notebook ML rivisto: 20 sani nel train (D52), classi bilanciate (D53), primi risultati su `dati-v2`
 
 **Cosa**
-- Revisione in più passaggi del notebook del collega, ora `ML/classification.ipynb` (prima `Reg_Class.ipynb`, poi `Clas_Reg.ipynb`). Ogni versione è stata replicata in MATLAB con gli stessi numeri. Problemi trovati e corretti dall'utente e dal collega: tabella di allenamento ancora `dati-v1` su Drive (s = 0,1 stimato come un sano), pesi D47 mai applicati, test di `test_severita` calcolato sul gruppo sbagliato, variabile `df` non definita, modello finale allenato dopo i test (note tecniche Fase 4 §3.1).
+- Revisione in più passaggi del notebook del collega, ora `ML/storico/classification.ipynb` (prima `Reg_Class.ipynb`, poi `Clas_Reg.ipynb`). Ogni versione è stata replicata in MATLAB con gli stessi numeri. Problemi trovati e corretti dall'utente e dal collega: tabella di allenamento ancora `dati-v1` su Drive (s = 0,1 stimato come un sano), pesi D47 mai applicati, test di `test_severita` calcolato sul gruppo sbagliato, variabile `df` non definita, modello finale allenato dopo i test (note tecniche Fase 4 §3.1).
 - **D52** (supera D47): nel train solo i sani dei run 01–05 (5 per velocità), nei test tutti i sani. Confronto misurato fra nessuna correzione, pesi e sottocampionamento: differenze ≤ 0,001 di RMSE.
 - **D53**: `RidgeClassifier(class_weight="balanced")`; dopo D52 le classi del train sono 20/100/120. Errori nella validazione per velocità da 17 a 10 su 280.
 - Confronto classe ricavata dalla severità contro classificatore diretto: stessa accuratezza (7 contro 6 errori su 160); il livello s = 0,5 sta sulla soglia. Il punto di D46 resta da decidere (aperto).
 - Risultati verificati: validazione per velocità RMSE 0,0233 / 0,0154 / 0,0247 / 0,0454 (1500 / 1800 / 2000 / 3000 rpm esclusa), media 0,027; verifica finale `test_velocita` RMSE 0,033 e accuracy 96,25 % (6 errori, tutti a 4000 rpm), `test_severita` RMSE 0,014 e accuracy 100 %.
 - Nel notebook riscritti solo i testi: introduzione, titoli numerati, commenti, valori attesi, "coefficienti" invece di "importanza delle feature". Codice invariato; le celle modificate vanno rieseguite.
 - Spiegata all'utente la cartella `dati/dataset_features/`: per il ML servono solo i tre `feature_tabella.csv` (principale, `test_velocita`, `test_severita`); `ml_ready/` contiene gli stessi valori divisi in X e y.
-- Nuovo `script/verifica_notebook_ridge.m`: replica del notebook in MATLAB con i valori attesi.
+- Nuovo `script/verifiche/verifica_notebook_ridge.m`: replica del notebook in MATLAB con i valori attesi.
 
 **Perché**
 Richiesta dell'utente di controllare il notebook; i pesi D47 non convincevano l'utente e il collega, che hanno scelto il sottocampionamento dopo il confronto numerico.
 
 **File**
-- Nuovi: `script/verifica_notebook_ridge.m`.
-- Modificati: `ML/classification.ipynb` (solo testi e commenti), `report/registro_decisioni.md` (D52, D53, D47 superata), `report/note_tecniche/fase4_note_tecniche.md` (§3), `report/guida_preparazione_dati_ml.md` (§1, §6, §7, §9, §10, §11), `report/report_progetto_meccatronica.md` (§8, §9), `planning/fase4_modello_ml.md`, `STATO_PROGETTO.md`.
+- Nuovi: `script/verifiche/verifica_notebook_ridge.m`.
+- Modificati: `ML/storico/classification.ipynb` (solo testi e commenti), `report/registro_decisioni.md` (D52, D53, D47 superata), `report/note_tecniche/fase4_note_tecniche.md` (§3), `report/guide/guida_preparazione_dati_ml.md` (§1, §6, §7, §9, §10, §11), `report/report_progetto_meccatronica.md` (§8, §9), `planning/fase4_modello_ml.md`, `STATO_PROGETTO.md`.
 - Archiviati: `ML/Reg_Class_pesi_livelli.ipynb` → `_archivio/ML_20261027/` (usava i pesi D47 e la tabella `dati-v1`).
 
 **Aperti**
 - Classe ricavata dalla severità (D46) o classificatore diretto: da decidere con il collega.
 - Rieseguire il notebook su Colab e confrontare con i valori attesi; ciclo sulle 4 velocità nel notebook.
-- Altri modelli con lo stesso protocollo; RUL (`script/costruisci_sequenze.m` non ancora rivisto).
+- Altri modelli con lo stesso protocollo; RUL (`script/storico/costruisci_sequenze.m` non ancora rivisto).
 
 ---
 
@@ -963,8 +971,8 @@ Richiesta dell'utente di controllare il notebook; i pesi D47 non convincevano l'
 Proposta dell'utente e del collega (velocità nuove) e decisione A05; richieste dell'utente sui punti 2 e 4 della revisione del notebook.
 
 **File**
-- Nuovi: `script/verifica_passo_colpi_corti.m`, `ML/Reg_Class_pesi_livelli.ipynb`, `report/note_tecniche/fase4_note_tecniche.md`, `dati/dataset_test_severita/`, `dati/dataset_test_velocita/`, `dati/dataset_features/test_severita/`, `dati/dataset_features/test_velocita/`, `dati/dataset_features/ml_ready/test_*`, `dati/verifica_passo_colpi_corti.txt`.
-- Modificati: `script/genera_dataset.m`, `script/costruisci_tabella_feature.m`, `script/esporta_ml_ready.m`, `dati/dataset/` (+100 prove, indice), `dati/dataset_features/` (tabelle e log), `report/registro_decisioni.md` (D50, D51, A05 chiusa), `report/guida_preparazione_dati_ml.md` (§1, §4, §6, §7, §9, §11, §12), `report/note_tecniche/fase3_note_tecniche.md` (§11), `report/report_progetto_meccatronica.md` (§6.3, §7, §8, §9), `report/istruzioni_dataset_fase3.md`, `report/upgrade_futuri/README.md` e `U12`, `README.md`, `STATO_PROGETTO.md`.
+- Nuovi: `script/verifiche/verifica_passo_colpi_corti.m`, `ML/Reg_Class_pesi_livelli.ipynb`, `report/note_tecniche/fase4_note_tecniche.md`, `dati/dataset_test_severita/`, `dati/dataset_test_velocita/`, `dati/dataset_features/test_severita/`, `dati/dataset_features/test_velocita/`, `dati/dataset_features/ml_ready/test_*`, `dati/verifica_passo_colpi_corti.txt`.
+- Modificati: `script/storico/genera_dataset.m`, `script/storico/costruisci_tabella_feature.m`, `script/storico/esporta_ml_ready.m`, `dati/dataset/` (+100 prove, indice), `dati/dataset_features/` (tabelle e log), `report/registro_decisioni.md` (D50, D51, A05 chiusa), `report/guide/guida_preparazione_dati_ml.md` (§1, §4, §6, §7, §9, §11, §12), `report/note_tecniche/fase3_note_tecniche.md` (§11), `report/report_progetto_meccatronica.md` (§6.3, §7, §8, §9), `report/guide/istruzioni_dataset_fase3.md`, `report/upgrade_futuri/README.md` e `U12`, `README.md`, `STATO_PROGETTO.md`.
 - Archiviati: `_archivio/dataset_v2_20261020/` (script, tabelle e indice della versione da 180 prove).
 
 **Aperti**
@@ -1039,7 +1047,7 @@ Discussione con l'utente sulle tre opzioni (pesi, meno sani, nuove simulazioni):
 
 **File**
 - Nuovo: `report/upgrade_futuri/U12_nuovi_livelli_severita.md`.
-- Modificati: `report/registro_decisioni.md`, `report/guida_preparazione_dati_ml.md`, `report/upgrade_futuri/README.md`, `STATO_PROGETTO.md`.
+- Modificati: `report/registro_decisioni.md`, `report/guide/guida_preparazione_dati_ml.md`, `report/upgrade_futuri/README.md`, `STATO_PROGETTO.md`.
 
 ---
 
@@ -1048,7 +1056,7 @@ Discussione con l'utente sulle tre opzioni (pesi, meno sani, nuove simulazioni):
 **Cosa**
 - **D46**: l'obiettivo principale del ML è la stima della severità (regressione); la classe si ricava dalla stima (soglia D34). Chiude A03; D02 superata per l'obiettivo principale.
 - Aperta **A04**: come correggere lo sbilanciamento delle severità (60 sani contro 20 per livello): pesi, sottocampionamento o nuove simulazioni.
-- Tolta `y_binario.csv` (sano/guasto è sempre al 100 %): modificati `script/esporta_ml_ready.m` e la guida, rilanciato lo script; vecchio file in `_archivio/ml_ready_y_binario_20261013/`.
+- Tolta `y_binario.csv` (sano/guasto è sempre al 100 %): modificati `script/storico/esporta_ml_ready.m` e la guida, rilanciato lo script; vecchio file in `_archivio/ml_ready_y_binario_20261013/`.
 - Ampliamenti della Fase 3 rimandati: nuove schede **U05–U11** in `report/upgrade_futuri/` (velocità, rumore, finestre, selezione, velocità incerta, CWRU esteso, figure).
 
 **Perché**
@@ -1056,7 +1064,7 @@ Decisioni dell'utente a chiusura della Fase 3.
 
 **File**
 - Nuovi: `report/upgrade_futuri/U05…U11`.
-- Modificati: `script/esporta_ml_ready.m`, `report/guida_preparazione_dati_ml.md`, `report/registro_decisioni.md`, `report/upgrade_futuri/README.md`, `planning/piano_finale_progetto.md`, `STATO_PROGETTO.md`.
+- Modificati: `script/storico/esporta_ml_ready.m`, `report/guide/guida_preparazione_dati_ml.md`, `report/registro_decisioni.md`, `report/upgrade_futuri/README.md`, `planning/piano_finale_progetto.md`, `STATO_PROGETTO.md`.
 
 **Aperti**
 - A04; linguaggio del ML (MATLAB o Python).
@@ -1066,17 +1074,17 @@ Decisioni dell'utente a chiusura della Fase 3.
 ## 13/10/2026 — Guida al ML rivista, script di esportazione, correzione delle frazioni di banda
 
 **Cosa**
-- **`report/guida_preparazione_dati_ml.md`** (prima versione del collega) rivista: composizione per severità del dataset, avvertenze sulle feature, variante con `rpm`, partizioni salvate in file, protocollo *leave-one-severity-out*, metriche per livello di severità, riferimento da battere, lettura in MATLAB e Python, regressione della severità proposta come obiettivo principale (A03). Versione originale in `_archivio/fase3_frazioni_banda_20261013/`.
-- Nuovo **`script/esporta_ml_ready.m`** (codice identico a quello della guida): controlli automatici e tabelle in `dati/dataset_features/ml_ready/` (`input/`, `target/`, `metadata/`, `split/fold_velocita.csv`). Lanciato e verificato: 180 righe ovunque, ID allineati, 45 prove per fold, nessun leakage, valori uguali alla tabella canonica.
-- **Correzione D45**: il controllo dello script ha trovato che le frazioni di banda sommavano fino a 1,0038 (bin a 2, 3, 4 kHz contati due volte da `bandpower`). Corretto `script/estrai_feature.m`: somma = 1 esatto, frazioni cambiate ≤ 1,4 %, altre feature identiche. Tabella rigenerata, `verifica_feature.m` rilanciato (risultati invariati), riferimento ML ricalcolato (3000 rpm: 93,3 %, prima 95,6 %, dentro la variabilità fra seed).
+- **`report/guide/guida_preparazione_dati_ml.md`** (prima versione del collega) rivista: composizione per severità del dataset, avvertenze sulle feature, variante con `rpm`, partizioni salvate in file, protocollo *leave-one-severity-out*, metriche per livello di severità, riferimento da battere, lettura in MATLAB e Python, regressione della severità proposta come obiettivo principale (A03). Versione originale in `_archivio/fase3_frazioni_banda_20261013/`.
+- Nuovo **`script/storico/esporta_ml_ready.m`** (codice identico a quello della guida): controlli automatici e tabelle in `dati/dataset_features/ml_ready/` (`input/`, `target/`, `metadata/`, `split/fold_velocita.csv`). Lanciato e verificato: 180 righe ovunque, ID allineati, 45 prove per fold, nessun leakage, valori uguali alla tabella canonica.
+- **Correzione D45**: il controllo dello script ha trovato che le frazioni di banda sommavano fino a 1,0038 (bin a 2, 3, 4 kHz contati due volte da `bandpower`). Corretto `script/storico/estrai_feature.m`: somma = 1 esatto, frazioni cambiate ≤ 1,4 %, altre feature identiche. Tabella rigenerata, `verifica_feature.m` rilanciato (risultati invariati), riferimento ML ricalcolato (3000 rpm: 93,3 %, prima 95,6 %, dentro la variabilità fra seed).
 - Decisione aperta **A03** (regressione della severità come obiettivo principale) nel registro.
 
 **Perché**
 Richiesta dell'utente: correggere la guida prima di consegnarla al collega; domanda sulla stima della severità.
 
 **File**
-- Nuovi: `script/esporta_ml_ready.m`, `dati/dataset_features/ml_ready/` (7 CSV).
-- Modificati: `report/guida_preparazione_dati_ml.md`, `script/estrai_feature.m`, `dati/dataset_features/feature_tabella.*` e log, `report/registro_decisioni.md` (D45, A03), `report/note_tecniche/fase3_note_tecniche.md` (§7, §10), `STATO_PROGETTO.md`.
+- Nuovi: `script/storico/esporta_ml_ready.m`, `dati/dataset_features/ml_ready/` (7 CSV).
+- Modificati: `report/guide/guida_preparazione_dati_ml.md`, `script/storico/estrai_feature.m`, `dati/dataset_features/feature_tabella.*` e log, `report/registro_decisioni.md` (D45, A03), `report/note_tecniche/fase3_note_tecniche.md` (§7, §10), `STATO_PROGETTO.md`.
 - Archiviati: `_archivio/fase3_frazioni_banda_20261013/` (estrai_feature e tabella precedenti, guida originale).
 
 **Aperti**
@@ -1087,16 +1095,16 @@ Richiesta dell'utente: correggere la guida prima di consegnarla al collega; doma
 ## 13/10/2026 — Cartella delle feature rinominata: `dati/dataset_features/`
 
 **Cosa**
-- La cartella di uscita della Fase 3 passa da `dati/feature/` a **`dati/dataset_features/`** (scelta dell'utente). `costruisci_tabella_feature.m` era già stato cambiato dall'utente; allineati `verifica_feature.m` (percorso di lettura e del log) e il commento in testa a `costruisci_tabella_feature.m`. Nessun altro script usa quel percorso (`ML/classification.ipynb` non contiene percorsi).
+- La cartella di uscita della Fase 3 passa da `dati/feature/` a **`dati/dataset_features/`** (scelta dell'utente). `costruisci_tabella_feature.m` era già stato cambiato dall'utente; allineati `verifica_feature.m` (percorso di lettura e del log) e il commento in testa a `costruisci_tabella_feature.m`. Nessun altro script usa quel percorso (`ML/storico/classification.ipynb` non contiene percorsi).
 - Spostati nella cartella nuova `feature_collega_confronto.mat` e `verifica_feature_log.txt`; la cartella vecchia (copie della tabella e del log) archiviata in `_archivio/dati_feature_vecchia_20261013/`.
 - Verifiche: tabella nuova identica alla vecchia (differenza massima 0); `verifica_feature.m` rilanciato dalla cartella nuova con gli stessi risultati.
-- Documenti aggiornati al nuovo percorso: `STATO_PROGETTO.md`, `planning/fase3_estrazione_feature.md`, `report/avvio_fase3.md`, `report/istruzioni_dataset_fase3.md`, `report/report_progetto_meccatronica.md`, `report/spiegazioni_da_zero.md`, `report/note_tecniche/fase3_note_tecniche.md`; aggiornata la nota sul percorso in `report/guida_preparazione_dati_ml.md`. Le voci precedenti di questo diario restano con il nome vecchio (sono storia).
+- Documenti aggiornati al nuovo percorso: `STATO_PROGETTO.md`, `planning/fase3_estrazione_feature.md`, `report/storico/avvio_fase3.md`, `report/guide/istruzioni_dataset_fase3.md`, `report/report_progetto_meccatronica.md`, `report/spiegazioni_da_zero.md`, `report/note_tecniche/fase3_note_tecniche.md`; aggiornata la nota sul percorso in `report/guide/guida_preparazione_dati_ml.md`. Le voci precedenti di questo diario restano con il nome vecchio (sono storia).
 
 **Perché**
 Nome più chiaro, coerente con `dati/dataset/`.
 
 **File**
-- Modificati: `script/verifica_feature.m`, `script/costruisci_tabella_feature.m` (commento), i documenti sopra.
+- Modificati: `script/verifiche/verifica_feature.m`, `script/storico/costruisci_tabella_feature.m` (commento), i documenti sopra.
 - Spostati: `dati/feature/` → `dati/dataset_features/` e `_archivio/dati_feature_vecchia_20261013/`.
 
 ---
@@ -1120,7 +1128,7 @@ Discussione con l'utente su quale sia il risultato finale del progetto e su come
 ## 13/10/2026 — Commenti estesi negli script delle feature
 
 **Cosa**
-- Commenti molto più dettagliati in `script/estrai_feature.m`, `modello/params_feature.m` e `script/costruisci_tabella_feature.m`: idea fisica di ogni gruppo di feature, perché l'inviluppo, perché la frequenza esatta invece del massimo della FFT, formula dell'interpolazione parabolica, significato e valori tipici di ogni feature, formule di BPFO/BPFI/BSF. **Nessuna modifica al codice.**
+- Commenti molto più dettagliati in `script/storico/estrai_feature.m`, `modello/params_feature.m` e `script/storico/costruisci_tabella_feature.m`: idea fisica di ogni gruppo di feature, perché l'inviluppo, perché la frequenza esatta invece del massimo della FFT, formula dell'interpolazione parabolica, significato e valori tipici di ogni feature, formule di BPFO/BPFI/BSF. **Nessuna modifica al codice.**
 - Verifica: tabella rigenerata identica a quella precedente (differenza massima 0, stesse colonne e righe).
 
 **Perché**
@@ -1155,7 +1163,7 @@ Richiesta dell'utente: capire quale delle due estrazioni è migliore e cosa migl
 
 **Cosa**
 - Decisioni **D40–D44** (concordate con l'utente): cinque gruppi di feature (19 colonne), banda dell'inviluppo fissa 1–5,5 kHz, armoniche 1×–3× BPFO, frazioni di energia in 4 sottobande, statistiche dei picchi dell'inviluppo con dispersione robusta.
-- Nuovi `modello/params_feature.m`, `script/estrai_feature.m`, `script/costruisci_tabella_feature.m`, `script/verifica_feature.m`.
+- Nuovi `modello/params_feature.m`, `script/storico/estrai_feature.m`, `script/storico/costruisci_tabella_feature.m`, `script/verifiche/verifica_feature.m`.
 - Tabella **`dati/feature/feature_tabella.mat` / `.csv`**: 180 × 24, classi 60/60/60, nessun valore mancante, ~10–15 s di calcolo.
 - Verifiche superate: segnali sintetici (ampiezza a BPFO esatta, potenza in banda del rumore bianco entro lo 0,6 %, decadimento del modo +4 %); il guasto più debole sta 21× sopra il sano più alto; controlli BPFI/BSF al livello del rumore; ampiezza a BPFO monotona con la severità a 1800/2000/3000 rpm (non a 1500, come l'rms: fisica nota); dispersione degli intervalli 0,0103 contro 0,0100 vero.
 - Stessa catena sul CWRU: BPFO è la riga più forte dell'inviluppo nel 130 e nel 234; ampiezza relativa ~10× più bassa che nel modello; 197.mat senza BPFO.
@@ -1163,10 +1171,10 @@ Richiesta dell'utente: capire quale delle due estrazioni è migliore e cosa migl
 - Upgrade **U04** (banda adattiva con il kurtogramma), su richiesta dell'utente.
 
 **Perché**
-Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è l'input della Fase 4.
+Avvio della Fase 3 (`report/storico/avvio_fase3.md`): serve la tabella di feature che è l'input della Fase 4.
 
 **File**
-- Nuovi: `modello/params_feature.m`, `script/estrai_feature.m`, `script/costruisci_tabella_feature.m`, `script/verifica_feature.m`, `dati/feature/` (tabella, log), `report/figure/fase3_scatter_feature.png`, `report/note_tecniche/fase3_note_tecniche.md`, `report/upgrade_futuri/U04_banda_inviluppo_adattiva.md`.
+- Nuovi: `modello/params_feature.m`, `script/storico/estrai_feature.m`, `script/storico/costruisci_tabella_feature.m`, `script/verifiche/verifica_feature.m`, `dati/feature/` (tabella, log), `report/figure/fase3_scatter_feature.png`, `report/note_tecniche/fase3_note_tecniche.md`, `report/upgrade_futuri/U04_banda_inviluppo_adattiva.md`.
 - Modificati: `report/registro_decisioni.md`, `report/upgrade_futuri/README.md`, `planning/fase3_estrazione_feature.md`, `report/report_progetto_meccatronica.md` (§7 nuovo, rinumerati §8–9), `report/spiegazioni_da_zero.md` (sezione P), `STATO_PROGETTO.md`.
 
 **Aperti**
@@ -1179,13 +1187,13 @@ Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è
 ## 06/10/2026 — Guida al dataset per la Fase 3 e documento di passaggio
 
 **Cosa**
-- Nuovo **`report/istruzioni_dataset_fase3.md`**: guida operativa al dataset per chi sviluppa la pipeline ML. Contenuto: cosa contengono le 180 prove, codice di lettura in MATLAB e in Python, elenco e significato di tutte le variabili e di tutti i campi di `info`, colonne di `dataset_indice.csv`, tabella delle frequenze caratteristiche (BPFO/BPFI/BSF/FTF alle quattro velocità), catena di calcolo dello spettro d'inviluppo, otto avvertenze (fra cui l'rms non monotono a 1500 rpm, la kurtosis che dipende dalla velocità, lo split per velocità invece che casuale, l'obbligo di usare `acc_y_mis`), cosa deve produrre la Fase 3.
-- Nuovo **`report/avvio_fase3.md`**: documento di passaggio di conoscenza per aprire la Fase 3 in una nuova chat (progetto, regole di lavoro, stato, numeri chiave, feature previste, trappole pratiche, primi passi suggeriti, voci rimaste in sospeso). Copiato anche fra i documenti del Project come `claude/AVVIO_FASE3.md`.
+- Nuovo **`report/guide/istruzioni_dataset_fase3.md`**: guida operativa al dataset per chi sviluppa la pipeline ML. Contenuto: cosa contengono le 180 prove, codice di lettura in MATLAB e in Python, elenco e significato di tutte le variabili e di tutti i campi di `info`, colonne di `dataset_indice.csv`, tabella delle frequenze caratteristiche (BPFO/BPFI/BSF/FTF alle quattro velocità), catena di calcolo dello spettro d'inviluppo, otto avvertenze (fra cui l'rms non monotono a 1500 rpm, la kurtosis che dipende dalla velocità, lo split per velocità invece che casuale, l'obbligo di usare `acc_y_mis`), cosa deve produrre la Fase 3.
+- Nuovo **`report/storico/avvio_fase3.md`**: documento di passaggio di conoscenza per aprire la Fase 3 in una nuova chat (progetto, regole di lavoro, stato, numeri chiave, feature previste, trappole pratiche, primi passi suggeriti, voci rimaste in sospeso). Copiato anche fra i documenti del Project come `claude/AVVIO_FASE3.md`.
 
 **Perché**: la Fase 3 è in carico soprattutto al collega e verrà seguita in una chat separata. Serviva un documento autosufficiente per lui (formato dei dati e insidie, così non deve chiedere nulla) e uno per la nuova chat, perché il contesto non si trasferisce da sola fra conversazioni.
 
 **File**
-- nuovi: `report/istruzioni_dataset_fase3.md`, `report/avvio_fase3.md`, documento di Project `claude/AVVIO_FASE3.md`
+- nuovi: `report/guide/istruzioni_dataset_fase3.md`, `report/storico/avvio_fase3.md`, documento di Project `claude/AVVIO_FASE3.md`
 - modificati: `STATO_PROGETTO.md`, `report/diario_modifiche.md`
 
 **Aperti**: nessuna nuova voce; restano quelli della voce precedente (revisioni dell'utente, consegna al collega, legge di crescita del difetto per la Fase 4).
@@ -1207,7 +1215,7 @@ Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è
 - nuovo: `report/upgrade_futuri/U03_modulazione_1x.md`
 - modificati: `report/registro_decisioni.md` (D39, A02 spostata tra le chiuse, legenda), `report/note_tecniche/fase2_note_tecniche.md` (§3 e checklist §7), `report/report_progetto_meccatronica.md` (§6.2, §7, §8, data), `report/spiegazioni_da_zero.md` (4 punti), `report/upgrade_futuri/README.md`, `planning/fase2_guasto_dataset.md` (chiusura), `STATO_PROGETTO.md`, `report/diario_modifiche.md`
 
-**Aperti**: revisione del modello del guasto da parte dell'utente (note tecniche Fase 2 §2) e revisione del modello sano (`report/guida_modello_sano.md`); consegna di `dati/dataset/` al collega per la Fase 3; legge di crescita del difetto per il RUL (inizio Fase 4).
+**Aperti**: revisione del modello del guasto da parte dell'utente (note tecniche Fase 2 §2) e revisione del modello sano (`report/guide/guida_modello_sano.md`); consegna di `dati/dataset/` al collega per la Fase 3; legge di crescita del difetto per il RUL (inizio Fase 4).
 
 ---
 
@@ -1253,7 +1261,7 @@ Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è
 - Scaricati in `dati/cwru/` i file CWRU sani (97–100) e con guasto all'anello esterno a ore 6 (130, 197, 234). Misurati: fondo del sano, jitter e variazione dei colpi.
 - Nuovi file:
   - `modello/params_guasto.m` e `modello/build_modello_guasto.m` → `modello_guasto.slx`, creato da quello sano senza modificarlo;
-  - `script/genera_impulsi_guasto.m`, `script/simula_prova_guasto.m`, `script/prova_pilota_guasto.m`, `script/genera_dataset.m`, `script/crea_indice_dataset.m`.
+  - `script/storico/genera_impulsi_guasto.m`, `script/storico/simula_prova_guasto.m`, `script/storico/prova_pilota_guasto.m`, `script/storico/genera_dataset.m`, `script/storico/crea_indice_dataset.m`.
 - Prova pilota superata:
   - impulso trasmesso entro 0,01 %, intervallo medio = 1/BPFO, picchi a BPFO netti nell'inviluppo;
   - sano: 1× entro 0,03 % dalla teoria;
@@ -1295,7 +1303,7 @@ Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è
   - nomi `<classe>_sev<SSS>_<rpm>rpm_run<NN>.mat`;
   - un file per prova più `dataset_indice.csv`;
   - rumore aggiunto dopo la simulazione (`acc_y_mis`).
-- Nuova funzione **`script/salva_prova.m`**: unico punto di salvataggio, controlla le etichette obbligatorie.
+- Nuova funzione **`script/storico/salva_prova.m`**: unico punto di salvataggio, controlla le etichette obbligatorie.
 - `params_modello_sano.m`: T_sim da 1,2 a **2,2 s** (2 s salvati).
 - Baseline a 1500, 1800, 2000 e 3000 rpm **rigenerate** nel nuovo formato: stessi risultati (errori < 0,1 %, pendenza 4,001).
 - Aggiornati:
@@ -1309,8 +1317,8 @@ Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è
 **Perché**: fissare il formato prima di generare il dataset della Fase 2 evita di dover rifare le simulazioni. Le scelte sono state discusse e approvate con l'utente.
 
 **File**
-- nuovi: `script/salva_prova.m`
-- modificati: `modello/params_modello_sano.m`, `script/run_baseline_sano.m`, `dati/baseline_sano_*.mat` (rigenerati), figure delle baseline, report, note, registro, `planning/fase2_guasto_dataset.md`, `LEGGIMI_PER_CLAUDE.md`, U01
+- nuovi: `script/storico/salva_prova.m`
+- modificati: `modello/params_modello_sano.m`, `script/storico/run_baseline_sano.m`, `dati/baseline_sano_*.mat` (rigenerati), figure delle baseline, report, note, registro, `planning/fase2_guasto_dataset.md`, `LEGGIMI_PER_CLAUDE.md`, U01
 
 **Aperti**
 - Fase 1 chiusa, salvo la revisione del modello da parte dell'utente. Prossimo passo: Fase 2 (forza del guasto, classi di severità, livello di rumore, generazione del dataset).
@@ -1329,7 +1337,7 @@ Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è
   - abbassamento statico: supporto 0,3285 µm (atteso 0,3284), cuscinetto 2,737 µm;
   - modi in fase: 2060 e 3220 Hz simulati, contro 2060 e 3255 Hz calcolati;
   - 1× sul supporto a 1800 rpm: 9,035·10⁻⁶ m/s² (atteso 9,033·10⁻⁶).
-- **Baseline a 1500, 1800, 2000 e 3000 rpm**: errori sotto lo 0,1 %; pendenza log-log 4,001 (attesa 4). Nuovo script `script/run_baseline_tutte_velocita.m` con grafico di riepilogo.
+- **Baseline a 1500, 1800, 2000 e 3000 rpm**: errori sotto lo 0,1 %; pendenza log-log 4,001 (attesa 4). Nuovo script `script/storico/run_baseline_tutte_velocita.m` con grafico di riepilogo.
 - **Problema risolto**: a 2000 rpm il picco FFT a 1× era il 17 % più basso per *leakage* spettrale (33,33 Hz tra due righe). Ora l'ampiezza a 1× si misura alla frequenza esatta su un numero intero di giri (D20).
 - **Tempo di calcolo**: 22,6 s per prova (≈ 1 ora per 150 prove).
 - **Aggiornati**: registro decisioni (D16–D20, A01 chiusa), report (§2, §4, §5 con tabella e figura delle velocità, §6–7), note tecniche della Fase 1, guida (supporti, esperimento D), schema fisico, U01, checklist.
@@ -1339,8 +1347,8 @@ Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è
 - Correzione rispetto a quanto detto in chat: il livello del segnale sano sul supporto è **più basso** che sul perno (circa 9 volte), non più vicino ai livelli reali. Il vantaggio è la posizione del sensore e il percorso della vibrazione, non il livello.
 
 **File**
-- nuovi: `script/run_baseline_tutte_velocita.m`, `dati/baseline_sano_{1500,2000,3000}rpm.mat`, `dati/baseline_riepilogo.mat`, `report/figure/baseline_sano_{1500,2000,3000}rpm.png`, `report/figure/baseline_riepilogo_velocita.png`
-- modificati: `modello/params_modello_sano.m`, `modello/build_modello_sano.m`, `modello/modello_sano.slx`, `script/run_baseline_sano.m`, `dati/baseline_sano_1800rpm.mat`, figure, documenti
+- nuovi: `script/storico/run_baseline_tutte_velocita.m`, `dati/baseline_sano_{1500,2000,3000}rpm.mat`, `dati/baseline_riepilogo.mat`, `report/figure/baseline_sano_{1500,2000,3000}rpm.png`, `report/figure/baseline_riepilogo_velocita.png`
+- modificati: `modello/params_modello_sano.m`, `modello/build_modello_sano.m`, `modello/modello_sano.slx`, `script/storico/run_baseline_sano.m`, `dati/baseline_sano_1800rpm.mat`, figure, documenti
 
 **Aperti**
 - Revisione del modello da parte del gruppo, allineamento sul formato dei dati, poi Fase 2.
@@ -1356,7 +1364,7 @@ Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è
   - verifica: abbassamento statico simulato −2,737 µm contro 2,74 µm atteso.
 - **Problema 3 (albero rigido), opzione B:**
   - albero **140 mm**, cuscinetti a **100 mm** (prima 250/200 mm);
-  - nuovo `script/verifica_albero_rigido.m`: trave FE su molle contro corpo rigido. Errore 4,4 % sul 1° modo (prima 37 %) → ipotesi verificata; figura `report/figure/verifica_albero_rigido.png`.
+  - nuovo `script/verifiche/verifica_albero_rigido.m`: trave FE su molle contro corpo rigido. Errore 4,4 % sul 1° modo (prima 37 %) → ipotesi verificata; figura `report/figure/verifica_albero_rigido.png`.
 - **Baseline rigenerata**:
   - 1× = 8,242·10⁻⁵ m/s² (atteso 8,241·10⁻⁵, errore 0,02 %);
   - f_n = 2260 Hz (attesa 2269);
@@ -1378,8 +1386,8 @@ Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è
 - L'albero lungo 250 mm non si comportava da rigido (errore 37 %). Si è scelto di rendere l'ipotesi vera invece di tollerarla, e l'albero flessibile è rimandato come upgrade.
 
 **File**
-- nuovi: `script/verifica_albero_rigido.m`, `dati/verifica_albero_rigido.mat`, `report/figure/verifica_albero_rigido.png`, `report/registro_decisioni.md`, `report/upgrade_futuri/README.md`, `report/upgrade_futuri/U01_albero_flessibile.md`
-- modificati: `modello/params_modello_sano.m`, `modello/build_modello_sano.m`, `modello/modello_sano.slx` (rigenerato), `script/rigidezza_hertz_6205.m`, `dati/baseline_sano_1800rpm.mat`, figure, report, note, guida, scheda del cuscinetto, `planning/fase1_modello_sano.md`, `LEGGIMI_PER_CLAUDE.md`
+- nuovi: `script/verifiche/verifica_albero_rigido.m`, `dati/verifica_albero_rigido.mat`, `report/figure/verifica_albero_rigido.png`, `report/registro_decisioni.md`, `report/upgrade_futuri/README.md`, `report/upgrade_futuri/U01_albero_flessibile.md`
+- modificati: `modello/params_modello_sano.m`, `modello/build_modello_sano.m`, `modello/modello_sano.slx` (rigenerato), `script/esperimenti/rigidezza_hertz_6205.m`, `dati/baseline_sano_1800rpm.mat`, figure, report, note, guida, scheda del cuscinetto, `planning/fase1_modello_sano.md`, `LEGGIMI_PER_CLAUDE.md`
 
 **Aperti**
 - A01: supporto rigido o con massa (prima della Fase 2).
@@ -1421,7 +1429,7 @@ Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è
 **Perché**: il valore 38,5 mm non veniva né da SKF né da CWRU. Per confrontarci con il dataset reale servono esattamente le sue frequenze.
 
 **File**
-- modificati: `script/bearing_params.m`, `script/run_baseline_sano.m`, `report/report_progetto_meccatronica.md` (§3), `report/documentazione/cuscinetto_SKF6205.md` (§1 riscritto), `report/note_tecniche/fase0_note_tecniche.md`, `report/note_tecniche/fase1_note_tecniche.md`
+- modificati: `script/storico/bearing_params.m`, `script/storico/run_baseline_sano.m`, `report/report_progetto_meccatronica.md` (§3), `report/documentazione/cuscinetto_SKF6205.md` (§1 riscritto), `report/note_tecniche/fase0_note_tecniche.md`, `report/note_tecniche/fase1_note_tecniche.md`
 - rigenerati: i file `.mat` e `.png` elencati sopra
 
 ---
@@ -1429,10 +1437,10 @@ Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è
 ## 27/09/2026 — Guida al modello, scheda del cuscinetto, rigidezza di Hertz
 
 **Cosa**
-- Nuova `report/guida_modello_sano.md`: spiegazione da zero del modello, con schema fisico, "perché un cuscinetto è una molla" (concetto chiave), corrispondenza tra disegno e blocchi, tre esperimenti guidati e domande di verifica.
+- Nuova `report/guide/guida_modello_sano.md`: spiegazione da zero del modello, con schema fisico, "perché un cuscinetto è una molla" (concetto chiave), corrispondenza tra disegno e blocchi, tre esperimenti guidati e domande di verifica.
 - Nuovo `report/documentazione/cuscinetto_SKF6205.md`: scheda del 6205 (dati CWRU), significato fisico di molla e smorzatore, calcolo di Hertz, valori di smorzamento dalla letteratura, riferimenti.
 - Scaricati in `report/documentazione/` la pagina CWRU *Bearing information* e un articolo open access sui dati CWRU.
-- Nuovo `script/rigidezza_hertz_6205.m`: K_n = 8,76e9 N/m^1,5. Risulta che k = 5e7 N/m corrisponde a circa 114 N per cuscinetto. Figura `report/figure/rigidezza_hertz_6205.png`.
+- Nuovo `script/esperimenti/rigidezza_hertz_6205.m`: K_n = 8,76e9 N/m^1,5. Risulta che k = 5e7 N/m corrisponde a circa 114 N per cuscinetto. Figura `report/figure/rigidezza_hertz_6205.png`.
 - Report: fonti per k_rad e c_rad (Fig. 2) e ipotesi sull'albero rigido aggiornate.
 
 **Perché**
@@ -1440,7 +1448,7 @@ Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è
 - Giustificare con fonti e calcoli i parametri del cuscinetto.
 
 **File**
-- nuovi: `report/guida_modello_sano.md`, `report/figure/schema_fisico_modello_sano.{svg,png}`, `report/documentazione/cuscinetto_SKF6205.md`, `report/documentazione/CWRU_bearing_information.html`, `report/documentazione/Statistical_batch_bearing_fault_detection_arXiv2024_CWRU.pdf`, `script/rigidezza_hertz_6205.m`, `report/figure/rigidezza_hertz_6205.png`
+- nuovi: `report/guide/guida_modello_sano.md`, `report/figure/schema_fisico_modello_sano.{svg,png}`, `report/documentazione/cuscinetto_SKF6205.md`, `report/documentazione/CWRU_bearing_information.html`, `report/documentazione/Statistical_batch_bearing_fault_detection_arXiv2024_CWRU.pdf`, `script/esperimenti/rigidezza_hertz_6205.m`, `report/figure/rigidezza_hertz_6205.png`
 - modificati: `report/report_progetto_meccatronica.md`, `report/note_tecniche/fase1_note_tecniche.md`
 
 **Aperti**
@@ -1486,8 +1494,8 @@ Avvio della Fase 3 (`report/avvio_fase3.md`): serve la tabella di feature che è
 - Il modello è generato da script per essere riproducibile e parametrico, così in Fase 2 basta un ciclo `sim()` con `setVariable`.
 
 **File**
-- nuovi: `modello/modello_sano.slx`, `modello/params_modello_sano.m`, `modello/build_modello_sano.m`, `script/run_baseline_sano.m`, `setup_progetto.m`, `dati/baseline_sano_1800rpm.mat`, `report/figure/baseline_sano_1800rpm.png`, `report/diario_modifiche.md`, `report/note_tecniche/fase0_note_tecniche.md`, `report/note_tecniche/fase1_note_tecniche.md`
-- modificati: `script/bearing_params.m` (percorso di salvataggio), `report/report_progetto_meccatronica.md` (riscritto come report di consegna), `planning/fase1_modello_sano.md` (checklist)
+- nuovi: `modello/modello_sano.slx`, `modello/params_modello_sano.m`, `modello/build_modello_sano.m`, `script/storico/run_baseline_sano.m`, `setup_progetto.m`, `dati/baseline_sano_1800rpm.mat`, `report/figure/baseline_sano_1800rpm.png`, `report/diario_modifiche.md`, `report/note_tecniche/fase0_note_tecniche.md`, `report/note_tecniche/fase1_note_tecniche.md`
+- modificati: `script/storico/bearing_params.m` (percorso di salvataggio), `report/report_progetto_meccatronica.md` (riscritto come report di consegna), `planning/fase1_modello_sano.md` (checklist)
 - spostati: `versione_sana.slx` → `_archivio/`
 
 **Aperti**

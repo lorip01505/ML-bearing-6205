@@ -7,7 +7,7 @@
 Far variare l'ampiezza dei colpi del guasto in modo **periodico a una volta per giro dell'albero** (1×f_r), oltre alla variazione casuale già presente (σ = 13,7 %, D33). Il parametro esiste già ed è spento:
 
 - `modello/params_guasto.m`: `m_1x = 0;`
-- `script/genera_impulsi_guasto.m`, riga 60: `A_k = F_nom*(1 + amp_std*z).*(1 + m_1x*cos(2*pi*fr*t_k));`
+- `script/storico/genera_impulsi_guasto.m`, riga 60: `A_k = F_nom*(1 + amp_std*z).*(1 + m_1x*cos(2*pi*fr*t_k));`
 
 Attivarlo significa porre `m_1x = 0.217`, il valore **misurato** sul file CWRU `130.mat`.
 
@@ -36,8 +36,8 @@ Dettagli del metodo e tabella completa: `report/note_tecniche/fase2_note_tecnich
 
 **Opzione A — fenomenologica (mezz'ora + rigenerazione).**
 1. `m_1x = 0.217` in `modello/params_guasto.m`.
-2. Rigenerare il dataset con `script/genera_dataset.m` (gli stessi seed danno le stesse prove più la modulazione).
-3. Rifare `script/prova_pilota_guasto.m`, le tabelle §8 delle note tecniche e la figura.
+2. Rigenerare il dataset con `script/storico/genera_dataset.m` (gli stessi seed danno le stesse prove più la modulazione).
+3. Rifare `script/storico/prova_pilota_guasto.m`, le tabelle §8 delle note tecniche e la figura.
 4. Dichiarare nel report che è un **effetto di banco riprodotto fenomenologicamente**, non derivato dalla fisica del modello.
 
 **Opzione B — con la causa fisica (mezza giornata).**

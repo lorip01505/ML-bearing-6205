@@ -15,7 +15,7 @@ Ogni albero reale si flette, e ogni modo di flessione è una risonanza in più c
 | 250 / 200 mm (iniziale) | 1698 Hz | **1071 Hz** | **−37 %** |
 | 140 / 100 mm (**adottata**) | 2269 Hz | 2169 Hz | −4,4 % |
 
-*(k_rad = 5,48·10⁷ N/m, D = 25 mm, supporti rigidi; calcolo in `script/verifica_albero_rigido.m`, figura `report/figure/verifica_albero_rigido.png`. Con i supporti con massa, aggiunti dopo, l'appoggio dell'albero è più cedevole: la verifica fatta con supporti rigidi resta dalla parte della sicurezza.)*
+*(k_rad = 5,48·10⁷ N/m, D = 25 mm, supporti rigidi; calcolo in `script/verifiche/verifica_albero_rigido.m`, figura `report/figure/verifica_albero_rigido.png`. Con i supporti con massa, aggiunti dopo, l'appoggio dell'albero è più cedevole: la verifica fatta con supporti rigidi resta dalla parte della sicurezza.)*
 
 ## 3. Perché è rimandato (scelta del 27/09/2026)
 
@@ -45,7 +45,7 @@ Si è scelto invece di **rendere l'albero davvero rigido** accorciandolo (opzion
 
 ## 6. Come si verificherebbe
 
-- **Confronto con il FE di riferimento**: `script/verifica_albero_rigido.m` calcola già le frequenze della trave su molle. Il modello Simscape con la trave flessibile deve riprodurle (es. 2169 e 2824 Hz per la geometria attuale, 1071 e 2308 Hz per quella 250/200 mm).
+- **Confronto con il FE di riferimento**: `script/verifiche/verifica_albero_rigido.m` calcola già le frequenze della trave su molle. Il modello Simscape con la trave flessibile deve riprodurle (es. 2169 e 2824 Hz per la geometria attuale, 1071 e 2308 Hz per quella 250/200 mm).
 - **Stesse verifiche del modello rigido**: abbassamento statico (ora da includere anche la freccia dell'albero), ampiezza a 1×, assenza di picchi a BPFO nel sano.
 - **Tempo di calcolo** di una prova da 1,2 s, da confrontare con i ~9 s attuali.
 

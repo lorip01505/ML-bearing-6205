@@ -1,7 +1,7 @@
 """Lettura delle tabelle di feature v3 (simulato, CWRU, UNSW) e delle dimensioni misurate UNSW.
 
-Le tabelle le scrive MATLAB con la STESSA catena per simulato e reale (script/acquisizione.m,
-script/estrai_feature_v3.m, decisioni D79, D86, D97 e D98):
+Le tabelle le scrive MATLAB con la STESSA catena per simulato e reale (script/comuni/acquisizione.m,
+script/v3/estrai_feature_v3.m, decisioni D79, D86, D97 e D98):
   dati/dataset_v3/feature_<gruppo>.csv            tutte le prove, fondo misto (rilevatore)
   dati/dataset_v3/feature_<gruppo>_lunghezza.csv  cfg=1, precarico valido, 0-8,2 mm, fondo bianco (D98, D99)
   dati/cwru/feature_v3_cwru.csv                   una riga per finestra da 2 s

@@ -198,7 +198,7 @@ Per stimare la severità l'rms da solo **non basta**: servono anche le feature c
 
 Il RUL era nell'obiettivo iniziale D02, ma è stato rimosso il 10/11/2026. Non si svilupperanno sequenze di degrado né una LSTM per predire il tempo residuo: nelle condizioni del progetto non ci sono dati reali run-to-failure adeguati e verificabili.
 
-`script/costruisci_sequenze.m` resta codice storico non usato. La Fase 4 verifica invece la stima di severità/classificazione e il trasferimento della rete dal simulato al CWRU; il limite emerso è descritto in L2.
+`script/storico/costruisci_sequenze.m` resta codice storico non usato. La Fase 4 verifica invece la stima di severità/classificazione e il trasferimento della rete dal simulato al CWRU; il limite emerso è descritto in L2.
 
 *Aggiornamento dell'11/11/2026.* I motivi del blocco, la prova dello script delle sequenze e il confronto di tre strade (legge di crescita + sequenze simulate; dataset reali; indicatore di salute + modello di degrado) sono in `report/note_tecniche/fase4_note_tecniche.md` §5. Spiegazione semplice in `report/spiegazioni_da_zero.md` §R.
 
@@ -234,7 +234,7 @@ D10 (27/09): il carico è stato scelto per **non stare sotto il minimo**. Con il
 Cosa dicono questi numeri:
 - **Per la diagnosi, 150 N è il caso più difficile**: il colpo è proporzionale al carico (D31), quindi con il carico minimo i colpi sono i più deboli rispetto al rumore. Con un carico più alto il guasto si vedrebbe meglio. Le nostre prestazioni sono quindi, da questo punto di vista, prudenti.
 - **Il confronto con il CWRU è coerente con un carico leggero**: con 150 N l'rms del modello è a −16 % dal CWRU. Con 740 N i colpi sarebbero circa 5 volte più forti e l'rms andrebbe ben oltre il valore reale. Non è una prova (sull'rms pesano anche supporti, smorzamento e percorso), ma va nella direzione giusta.
-- **I "1000 anni" dipendono dall'aver scelto il carico minimo.** Con un carico da progetto normale (0,05–0,1·C) la durata di base è di **anni**, come nelle macchine vere. Anche così è troppo lunga per una prova di laboratorio: per questo **tutti** i dataset di vita sono accelerati (vedi la correzione nel `report/proposta_sim_to_real.md` §1).
+- **I "1000 anni" dipendono dall'aver scelto il carico minimo.** Con un carico da progetto normale (0,05–0,1·C) la durata di base è di **anni**, come nelle macchine vere. Anche così è troppo lunga per una prova di laboratorio: per questo **tutti** i dataset di vita sono accelerati (vedi la correzione nel `report/storico/proposta_sim_to_real.md` §1).
 - Il catalogo ricorda anche che la durata reale dipende **"not only on load and bearing size, but also on … lubrication, degree of contamination, proper mounting"** (p. 89): nelle macchine con carico leggero il cuscinetto si guasta di solito per lubrificazione, contaminazione o montaggio, non per fatica pura.
 
 ### Cosa si potrebbe fare

@@ -8,13 +8,13 @@ DEST = ROOT / 'dati' / 'verifica_v32'
 FILES = [
     'ML/v3/dati.py', 'ML/v3/esegui_v3.py', 'ML/v3/test_cieco_cwru.py',
     'ML/v3/percorsi_v32.py', 'ML/v3/ingressi_v32.sha256',
-    'ML/v3/verifica/confronto.py', 'ML/v3/verifica/PROTOCOLLO.md',
-    'ML/v3/verifica/diagnosi_principale.py', 'ML/v3/verifica/periodicita.py',
-    'script/verifica_v32/verifica_periodicita_v32.m',
+    'ML/v3/verifica/precarico/confronto.py', 'ML/v3/verifica/PROTOCOLLO.md',
+    'ML/v3/verifica/precarico/diagnosi_principale.py', 'ML/v3/verifica/precarico/periodicita.py',
+    'script/verifiche/verifica_v32/verifica_periodicita_v32.m',
     'dati/verifica_v32/periodicita_principale.csv',
-    'ML/v3/verifica/casi.py', 'script/verifica_v32/verifica_casi_v32.m',
+    'ML/v3/verifica/precarico/casi.py', 'script/verifiche/verifica_v32/verifica_casi_v32.m',
     'dati/verifica_v32/casi_principale.csv',
-    'script/figure_v3.py', 'script/verifica_v32/prepara_verifica_v32.m',
+    'script/v3/figure_v3.py', 'script/verifiche/verifica_v32/prepara_verifica_v32.m',
     'dati/cwru/feature_v3_cwru.csv', 'dati/cwru_esteso/feature_v3_cwru_cieco.csv',
     'dati/unsw/feature_v3_unsw.csv', 'dati/unsw/dimensioni_misurate.csv',
 ]

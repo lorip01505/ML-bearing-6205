@@ -40,11 +40,11 @@ Python non è installato sul PC dell'utente, quindi il notebook non è stato ese
 
 **Cosa mostra l'errore per livello a 3000 rpm**: il modello sottostima in modo sistematico i livelli medio-bassi (di 0,05–0,07): è l'effetto della velocità fuori dall'intervallo di allenamento (upgrade U05), invisibile nel solo RMSE medio. Per la ridge i pesi cambiano poco (0,0475 → 0,0463); vanno usati comunque (D47) e contano di più con altri modelli.
 
-*Nota del 27/10/2026: i pesi D47 sono stati sostituiti dal sottocampionamento dei sani (D52, §3.2); questo notebook è superato da `ML/classification.ipynb` ed è stato spostato in `_archivio/ML_20261027/`.*
+*Nota del 27/10/2026: i pesi D47 sono stati sostituiti dal sottocampionamento dei sani (D52, §3.2); questo notebook è superato da `ML/storico/classification.ipynb` ed è stato spostato in `_archivio/ML_20261027/`.*
 
-## 3. Notebook `ML/classification.ipynb` (revisione del 27/10/2026)
+## 3. Notebook `ML/storico/classification.ipynb` (revisione del 27/10/2026)
 
-Il notebook del collega è stato rinominato due volte: `Reg_Class.ipynb` → `Clas_Reg.ipynb` (commit d2add71) → `classification.ipynb`. Le versioni precedenti restano nella storia di git. È stato rivisto più volte con l'utente; ogni versione è stata **replicata in MATLAB** con gli stessi calcoli del §1 (standardizzazione sul solo train, ridge con α = 1 e intercetta non penalizzata; `RidgeClassifier` come ridge multi-uscita su codifica ±1 e classe = uscita massima; `class_weight="balanced"` come pesi N / (3·N_classe)). Le cifre del notebook e della replica coincidono sempre fino all'ultima cifra stampata. Script della verifica finale: `script/verifica_notebook_ridge.m`.
+Il notebook del collega è stato rinominato due volte: `Reg_Class.ipynb` → `Clas_Reg.ipynb` (commit d2add71) → `classification.ipynb`. Le versioni precedenti restano nella storia di git. È stato rivisto più volte con l'utente; ogni versione è stata **replicata in MATLAB** con gli stessi calcoli del §1 (standardizzazione sul solo train, ridge con α = 1 e intercetta non penalizzata; `RidgeClassifier` come ridge multi-uscita su codifica ±1 e classe = uscita massima; `class_weight="balanced"` come pesi N / (3·N_classe)). Le cifre del notebook e della replica coincidono sempre fino all'ultima cifra stampata. Script della verifica finale: `script/verifiche/verifica_notebook_ridge.m`.
 
 ### 3.1 Problemi trovati e corretti
 
@@ -144,7 +144,7 @@ I coefficienti della ridge sulle feature standardizzate non sono un'importanza: 
 5. Verifica zero-shot della rete MLP sui record CWRU, con risultati aggregati per record; nessun dato reale etichettato per fit o scelta degli iperparametri. *(Fatta il 10/11, §7; rifatta con le feature corrette il 17/11, §8.)*
 6. Eventuale adattamento di dominio solo dopo la baseline zero-shot e con un protocollo reale separato (decisione aperta A09).
 
-Il RUL, la legge di crescita, le sequenze e l'LSTM sono stati rimossi dagli obiettivi della Fase 4 con D59; `script/costruisci_sequenze.m` resta codice storico e non viene usato. *(Testo del collega del 10/11, ripristinato il 17/11: era andato perso nel merge, §8.6.)*
+Il RUL, la legge di crescita, le sequenze e l'LSTM sono stati rimossi dagli obiettivi della Fase 4 con D59; `script/storico/costruisci_sequenze.m` resta codice storico e non viene usato. *(Testo del collega del 10/11, ripristinato il 17/11: era andato perso nel merge, §8.6.)*
 
 ### 3.7 Fascia lieve/grave (D55) e notebook ricostruito (27/10/2026)
 
@@ -168,16 +168,16 @@ Le prove al limite hanno tutte severità vera 0,5, 0,6 o 0,67. Confronto con il 
 
 **Fascia sano/lieve: no.** Il classificatore non confonde mai sani e lievi. Una fascia sulla severità vicino a 0 non si potrebbe definire: nella validazione i sani sono stimati fino a 0,040, mentre un guasto a s = 0,1 a 4000 rpm è stimato 0,036.
 
-**Notebook ricostruito** (`ML/classification.ipynb`; versione precedente in `_archivio/ML_20261027/classification_prima_di_D55.ipynb`):
+**Notebook ricostruito** (`ML/storico/classification.ipynb`; versione precedente in `_archivio/ML_20261027/classification_prima_di_D55.ipynb`):
 - gira **su Colab e sul PC**: prova a importare `google.colab`; se non c'è, cerca la cartella `dati/dataset_features` risalendo dalla cartella corrente;
 - `assert` sulle dimensioni delle tabelle (ferma subito una tabella `dati-v1`);
 - feature prese per nome (tutte le colonne tranne le 5 etichette), modelli creati da una funzione unica;
 - §1 ciclo sulle 4 velocità escluse (tabella per velocità, matrice di confusione totale), §2 fascia, §3 modello finale, §4 verifica con la tabella delle uscite per prova (`file`, severità vera e stimata, classe vera, del classificatore e in uscita), divisa anche per velocità in `test_velocita`, §5 errore per livello con grafico stimata contro vera e fascia, §6 coefficienti;
-- eseguito sul PC con Python 3.13 (`py -m nbconvert --to notebook --execute --inplace`), senza errori; i risultati salvati nel notebook sono quelli di questa esecuzione. Tutti i numeri coincidono con `script/verifica_notebook_ridge.m`.
+- eseguito sul PC con Python 3.13 (`py -m nbconvert --to notebook --execute --inplace`), senza errori; i risultati salvati nel notebook sono quelli di questa esecuzione. Tutti i numeri coincidono con `script/verifiche/verifica_notebook_ridge.m`.
 
 ## 4. Verifica a carichi mai visti: `test_carico_740N` e `test_carico_1480N` (D57, 03/11/2026)
 
-**Dati.** Due gruppi di verifica generati con il carico radiale a 0,05·C = 740 N e a 0,1·C = 1480 N invece di 150 N. Per ciascuno: 13 livelli × 1500/1800/2000/3000 rpm × 5 run + 15 sani per velocità, cioè 320 prove (60 sani, 120 lievi, 140 gravi). Simulazioni del 03/11, 12:57–14:07, con 3 processi: 528 simulazioni, nessun errore, errore massimo sull'impulso trasmesso 0,049 %. Tabelle in `dati/dataset_features/test_carico_740N/` e `.../test_carico_1480N/` (320 × 24), esportazione `ml_ready` con tutti i controlli superati. Script della valutazione: `script/valuta_test_carico.m`.
+**Dati.** Due gruppi di verifica generati con il carico radiale a 0,05·C = 740 N e a 0,1·C = 1480 N invece di 150 N. Per ciascuno: 13 livelli × 1500/1800/2000/3000 rpm × 5 run + 15 sani per velocità, cioè 320 prove (60 sani, 120 lievi, 140 gravi). Simulazioni del 03/11, 12:57–14:07, con 3 processi: 528 simulazioni, nessun errore, errore massimo sull'impulso trasmesso 0,049 %. Tabelle in `dati/dataset_features/test_carico_740N/` e `.../test_carico_1480N/` (320 × 24), esportazione `ml_ready` con tutti i controlli superati. Script della valutazione: `script/verifiche/valuta_test_carico.m`.
 
 **Cosa cambia nel modello con il carico.** Forza del colpo Q_max ∝ F_load (×4,9 e ×9,9), rigidezza di Hertz ∝ F_load^⅓ (×1,70 e ×2,14). Quindi cambiano sia l'**intensità** dei colpi sia le **frequenze proprie**: a 1480 N i modi in fase passano da 2060/3255 a 2480/3959 Hz.
 
@@ -236,7 +236,7 @@ Distanza di ogni prova dalla distribuzione delle feature di allenamento (feature
 | # | Motivo | Dove è scritto |
 |---|---|---|
 | 1 | **Il dataset è fatto di "fotografie"**: ogni prova è un difetto fermo a una severità, per 2 s. Non c'è nessuna storia in cui lo stesso cuscinetto peggiora, quindi non c'è niente da cui imparare "quanto manca" | `recap_progetto.md` §6.1; `spiegazioni_da_zero.md` §L |
-| 2 | **Manca la legge di crescita del difetto.** Il modello sa come vibra un difetto di una certa larghezza (verificato sul CWRU), ma dentro non c'è nessuna fisica dell'usura: non sa quanto in fretta il difetto si allarga. Le due leggi dello script (lineare e quadratica) sono dichiarate "imposte, non calibrate" | `ricerca_dataset_reali.md` §5.1; intestazione di `script/costruisci_sequenze.m` |
+| 2 | **Manca la legge di crescita del difetto.** Il modello sa come vibra un difetto di una certa larghezza (verificato sul CWRU), ma dentro non c'è nessuna fisica dell'usura: non sa quanto in fretta il difetto si allarga. Le due leggi dello script (lineare e quadratica) sono dichiarate "imposte, non calibrate" | `ricerca_dataset_reali.md` §5.1; intestazione di `script/storico/costruisci_sequenze.m` |
 | 3 | **La fine vita non è definita.** Nello script è s = 0,80, senza fonte. A 150 N il carico è sotto il limite di fatica (P_u = 0,335 kN) e L10 ≈ 1000 anni: per il catalogo SKF la fatica "non è un fattore", quindi una vita per fatica a quel carico non ha senso | `ricerca_dataset_reali.md` §5.3, §6.7; `limiti_del_modello.md` §L11 |
 | 4 | **La nostra scala sta nella parte "ferma" della vita reale.** Nei dati UNSW (stesso cuscinetto, sfaldamento misurato) il difetto resta quasi fermo per gran parte della vita e cresce in fretta solo sopra ~1 mm; la nostra scala finisce a 0,53 mm e il modello del colpo non vale per s > 1 | `ricerca_dataset_reali.md` §6.8bis |
 | 5 | **Con una legge uguale per tutte le traiettorie il RUL è solo una funzione della severità**: l'LSTM non avrebbe niente da imparare oltre a quello che fa già la ridge | `recap_progetto.md` §6.1 punto 2; verificato qui sotto (§5.2) |
@@ -247,7 +247,7 @@ Il blocco **non è nel codice**: è nelle scelte (legge, fine vita, dati) e nel 
 
 Nei documenti **non c'è**: una data di consegna, e una risposta del professore sull'obbligo del RUL.
 
-### 5.2 Prova di `script/costruisci_sequenze.m` (11/11/2026)
+### 5.2 Prova di `script/storico/costruisci_sequenze.m` (11/11/2026)
 
 Lo script del collega (commit d2add71) non era mai stato eseguito. Provato su una **copia** che scrive fuori dal progetto (in `dati/` non è stato creato nulla); codice identico.
 
@@ -320,15 +320,15 @@ La strada (b) resterebbe facoltativa, come verifica esterna su UNSW (stesso cusc
 
 | Cosa | Prima | Dopo |
 |---|---|---|
-| Griglia del dataset (livelli, velocità, run, carico, cartelle) | riscritta a mano in `genera_dataset.m`, `costruisci_tabella_feature.m`, `esporta_ml_ready.m` | solo in `script/griglia_dataset.m` |
-| Calcoli della ridge di riferimento | copiati identici in `verifica_notebook_ridge.m` e `valuta_test_carico.m` | solo in `script/ridge_riferimento.m` |
+| Griglia del dataset (livelli, velocità, run, carico, cartelle) | riscritta a mano in `genera_dataset.m`, `costruisci_tabella_feature.m`, `esporta_ml_ready.m` | solo in `script/storico/griglia_dataset.m` |
+| Calcoli della ridge di riferimento | copiati identici in `verifica_notebook_ridge.m` e `valuta_test_carico.m` | solo in `script/storico/ridge_riferimento.m` |
 | Colonne delle feature | per posizione (`T{:,6:end}`) | per nome (tutto ciò che non è etichetta) |
 | Soglia lieve/grave in `esporta_ml_ready.m` | 0,5 scritto a mano | `soglia_lieve_grave` di `params_guasto.m` |
 | `genera_dataset.m` | — | "prova a secco" (4° argomento: restituisce l'elenco dei lavori senza simulare), controllo degli argomenti, conteggio degli errori nel log |
 | `costruisci_tabella_feature.m` | log aperto senza controllo | controllo sul numero di prove attese, log chiuso anche in caso di errore |
 | `verifica_albero_rigido.m` | due file con lo stesso codice (breve e commentato) | resta solo la versione commentata |
 | `rigidezza_hertz_6205.m`, `verifica_feature.m` | 150 N, 0,539 kg, 0,652, 0,01, 20000, 40000 scritti a mano | letti dai file dei parametri |
-| Prova di non regressione | — | `script/verifica_regressione_feature.m` |
+| Prova di non regressione | — | `script/verifiche/verifica_regressione_feature.m` |
 
 **Verifica dopo le modifiche.** Elenco dei lavori identico (924 righe, `isequal`); uscita di `verifica_notebook_ridge.m` identica carattere per carattere; `valuta_test_carico.m` identica tranne la riga corretta (`NaN` → "livelli non presenti"); feature ricalcolate identiche; tabelle rigenerate con gli script nuovi uguali (`isequal` su `T` e `PF`) e **tutti i CSV identici byte per byte** (md5). I file `.mat` e i log rigenerati differivano solo per la data: sono stati rimessi gli originali, quindi `dati/` è invariata. `rigidezza_hertz_6205.m` e `verifica_feature.m` rieseguiti senza errori (figure e log originali rimessi al loro posto): stessi numeri di prima; nel log di `verifica_feature.m` cambia solo la riga 1B, perché il rumore di prova ora usa `sigma_rumore` (0,651) invece di 0,652 scritto a mano (rms in banda 0,4395 contro atteso 0,4370, errore 0,6 % come prima). Non rieseguiti: `verifica_albero_rigido.m` (codice identico alla versione breve, confrontato togliendo i commenti) e `prova_pilota_guasto.m` (cambiata una riga del grafico; richiede ~5 min di simulazioni e riscrive la figura della pilota). Analisi statica (`checkcode`) su tutti i file toccati: nessun avviso nuovo.
 
@@ -346,7 +346,7 @@ Random Forest e MLP e riporta accuracy, balanced accuracy, MAE/RMSE e matrici
 di confusione. I gruppi di test simulati non vengono usati per selezionare
 iperparametri.
 
-Nuovo `script/costruisci_feature_cwru.m`: applica la stessa `estrai_feature`
+Nuovo `script/storico/costruisci_feature_cwru.m`: applica la stessa `estrai_feature`
 alle finestre non sovrapposte di 2 s dei file CWRU locali, convertendo
 l'accelerazione da g a m/s². Etichette di severita' fissate dalle dimensioni
 note del difetto: 130 -> 0,33; 197 -> 0,67; 234 -> 1; 97-100 sani -> 0.
@@ -393,7 +393,7 @@ Punti minori: quattro "?" nel testo del notebook al posto di "—", "è", "à" (
 
 ### 8.2 Errore 1: tutte le feature CWRU erano calcolate con Fs = 20 kHz
 
-In `script/costruisci_feature_cwru.m` la riga `Fs = 12000` stava **prima** della chiamata a `params_feature`. `params_feature` richiama `params_guasto` e quindi `params_modello_sano`, che crea `Fs = 20000` (la frequenza del dataset simulato): la variabile dello script veniva sovrascritta. Le finestre erano tagliate a 24 000 campioni (2·12 000, calcolato prima), ma `estrai_feature` riceveva Fs = 20 000. Effetto: tutte le frequenze sbagliate di un fattore 12/20 per i guasti (sul segnale vero la catena misurava l'inviluppo a 64 Hz invece che alla BPFO di 107,5 Hz, e la banda 1–5,5 kHz diventava in realtà 0,6–3,3 kHz) e di 48/20 per i sani.
+In `script/storico/costruisci_feature_cwru.m` la riga `Fs = 12000` stava **prima** della chiamata a `params_feature`. `params_feature` richiama `params_guasto` e quindi `params_modello_sano`, che crea `Fs = 20000` (la frequenza del dataset simulato): la variabile dello script veniva sovrascritta. Le finestre erano tagliate a 24 000 campioni (2·12 000, calcolato prima), ma `estrai_feature` riceveva Fs = 20 000. Effetto: tutte le frequenze sbagliate di un fattore 12/20 per i guasti (sul segnale vero la catena misurava l'inviluppo a 64 Hz invece che alla BPFO di 107,5 Hz, e la banda 1–5,5 kHz diventava in realtà 0,6–3,3 kHz) e di 48/20 per i sani.
 
 **Verifica**: lanciando lo script originale (dal commit fd8ad69) si ottengono esattamente le predizioni salvate nel notebook del 10/11 (130: s = −0,003, probabilità sano/lieve 0,508/0,492; 234: probabilità lieve 0,884). Lo stesso script con Fs = 12 000 forzato dà invece 130 → s = 0,42.
 
@@ -406,7 +406,7 @@ Il sito CWRU dà la frequenza solo per i dati di guasto (12 kHz, più una serie 
 - con 48 kHz la durata è ~10 s (5 s per il 97), come tutti gli altri record CWRU; con 12 kHz sarebbe 20–40 s;
 - nel 130 (guasto) la riga a 1× compare invece a 29,9 Hz con 12 kHz.
 
-Lo stesso errore c'era nella verifica della Fase 3 (`script/verifica_feature.m` §6 e note tecniche Fase 3 §4.3, riga del 97): corretto, vedi la nota in quel paragrafo.
+Lo stesso errore c'era nella verifica della Fase 3 (`script/verifiche/verifica_feature.m` §6 e note tecniche Fase 3 §4.3, riga del 97): corretto, vedi la nota in quel paragrafo.
 
 **Correzione**: frequenza di campionamento per file (`Fs_file`, 48 kHz per 97–100, 12 kHz per 130/197/234), finestre di 2 s = 2·Fs campioni, colonna `Fs` aggiunta alla tabella. Le finestre diventano 32 (97: 2; gli altri: 5) invece di 85: le 85 di prima erano in parte spezzoni da 0,5 s dei sani.
 
@@ -477,8 +477,8 @@ Scartati: difetti a ore 3 e 12 (fuori dalla zona di carico, fisica diversa dal m
 
 ### 8.9 File toccati e verifiche
 
-- `script/costruisci_feature_cwru.m`: errori 1–3. `script/verifica_feature.m` §6: il 97 ora a 48 kHz (log rigenerato: cambiano solo la riga del 97 e la riga 1B, già spiegata in §6). `script/estrai_feature.m`: solo il commento su Fs.
-- `ML/classification.ipynb`: quattro "?" corretti, rieseguito con `py -m nbconvert --execute`; confrontati tutti gli output prima/dopo: cambiano solo il percorso dei dati e la parte CWRU.
+- `script/storico/costruisci_feature_cwru.m`: errori 1–3. `script/verifiche/verifica_feature.m` §6: il 97 ora a 48 kHz (log rigenerato: cambiano solo la riga del 97 e la riga 1B, già spiegata in §6). `script/storico/estrai_feature.m`: solo il commento su Fs.
+- `ML/storico/classification.ipynb`: quattro "?" corretti, rieseguito con `py -m nbconvert --execute`; confrontati tutti gli output prima/dopo: cambiano solo il percorso dei dati e la parte CWRU.
 - Nessun file in `dati/dataset*` toccato. La prova di non regressione delle feature non serve: in `estrai_feature.m` è cambiato solo un commento.
 
 ## 9. Variante B: MLP senza feature di ampiezza assoluta, sul CWRU a 0 hp (D60, 17/11/2026)
@@ -562,7 +562,7 @@ Il CWRU vibra come il nostro carico **più basso**. Aggiungere carichi alti inse
 
 ### 10.2 La regola
 
-- Distanza di Mahalanobis di ogni finestra dalla distribuzione delle 19 feature del train (`df_finale`), feature standardizzate con le statistiche del train, covarianza + 10⁻³·I (stessa ricetta di `script/valuta_test_carico.m`, §4.3).
+- Distanza di Mahalanobis di ogni finestra dalla distribuzione delle 19 feature del train (`df_finale`), feature standardizzate con le statistiche del train, covarianza + 10⁻³·I (stessa ricetta di `script/verifiche/valuta_test_carico.m`, §4.3).
 - **Soglia = 37,1**: la distanza massima nella validazione per velocità (280 prove, mediana 4,8). La §4.3 riportava 37,2 con MATLAB: la differenza è nell'arrotondamento.
 - Record reale: mediana delle distanze delle sue finestre; sopra soglia l'uscita è `non classificabile` al posto della classe.
 - Nome dell'uscita scelto dall'utente fra "non so", "fuori dominio", "non classificabile", "stima non affidabile", "da verificare", "segnale non riconosciuto".
@@ -673,8 +673,8 @@ Le frazioni di banda fanno due cose: rendono i sani reali "lontani" (perché il 
 
 ### 12.2 Cosa si è fatto
 
-- `script/fondo_reale.m` (nuovo): carica i tre sani HUST, toglie la media, ricampiona a 20 kHz (`resample(x,25,64)`), toglie 0,1 s a ogni estremo, normalizza a rms 1. Per ogni prova sceglie file e tratto con `info.seed_rumore`.
-- `script/costruisci_tabella_feature.m`: nuovo argomento `fondo` (`'bianco'` di default, `'hust'`). Con `'hust'` il segnale è `acc_y + sigma_rumore·fondo_reale(...)` e le tabelle vanno in `dati/dataset_features_fondo_hust/<gruppo>/`. Verifiche: con il default il CSV di `test_severita` è identico byte per byte (originali rimessi); `verifica_regressione_feature` "identiche" su tutti i gruppi; nessun avviso nuovo di `checkcode` (l'unico, su `PF`, c'era già).
+- `script/storico/fondo_reale.m` (nuovo): carica i tre sani HUST, toglie la media, ricampiona a 20 kHz (`resample(x,25,64)`), toglie 0,1 s a ogni estremo, normalizza a rms 1. Per ogni prova sceglie file e tratto con `info.seed_rumore`.
+- `script/storico/costruisci_tabella_feature.m`: nuovo argomento `fondo` (`'bianco'` di default, `'hust'`). Con `'hust'` il segnale è `acc_y + sigma_rumore·fondo_reale(...)` e le tabelle vanno in `dati/dataset_features_fondo_hust/<gruppo>/`. Verifiche: con il default il CSV di `test_severita` è identico byte per byte (originali rimessi); `verifica_regressione_feature` "identiche" su tutti i gruppi; nessun avviso nuovo di `checkcode` (l'unico, su `PF`, c'era già).
 - Tabelle con il fondo reale per tutti i 5 gruppi (280 + 40 + 160 + 320 + 320 prove), nessuna simulazione.
 - Notebook §3f: MLP variante A e controllo D61 (19 feature, soglia = massimo della validazione) riallenati sulle tabelle nuove.
 
