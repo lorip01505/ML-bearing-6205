@@ -73,4 +73,27 @@ matlab -batch "setup_progetto; addpath('strumenti'); test_setup_progetto"
 ## Come lavoriamo
 
 - Su `main` si conserva il riferimento. Per una variante usare una copia o un worktree con uscite separate. Annotare input, parametri, criterio deciso prima della prova, risultato e limiti. **NOVIC+ rimane riservato al modello finale** (D101).
-- Registrare i cambiamenti nel diario e le scelte tecniche nel registro. Prima di un commit, `python strumenti/controlla_indice.py` controlla solo i file preparati per Git. Segnala percorsi locali, nomi sensibili, dati, archivi e file oltre 5 MB. Il controllo è facoltativo e non esamina il contenuto alla ricerca di segreti.
+- Registrare i cambiamenti nel diario e le scelte tecniche nel registro.
+
+## Controlli Git locali
+
+Il [pre-commit](strumenti/controlli_locali.py) controlla la versione preparata per Git nella cartella di lavoro principale. Se trova un errore, ferma il commit e indica cosa correggere. Ripreparare i file corretti e riprovare. Le modifiche lasciate fuori dal commit restano escluse.
+
+| Modifica | Verifiche |
+|---|---|
+| Ogni commit con modifiche | Nomi riservati, soglia di 5 MB, possibili credenziali, percorsi personali nel codice, sintassi Python e JSON, link locali interessati, coerenza scientifica della v3.2 |
+| Codice Python | Test applicabili presenti nell'indice. Per la pipeline ufficiale e i risultati anche replica con gli otto CSV locali |
+| MATLAB e Simulink | Controllo della sintassi MATLAB e dei percorsi. Secondo i file modificati, confronto su 14 MAT v3 o regressione sulle 1.120 prove v2. Per SLX si verifica l'integrità dell'archivio |
+| Verifiche separate e generazione del pacchetto | Creazione del pacchetto in copia per controllare la disponibilità dei file |
+
+La verifica accetta un obiettivo mancato riportato correttamente. Riconosce solo alcune formulazioni dei riepiloghi. I link verso dati locali e archivi sono esclusi. Non rileva ogni segreto, non simula il modello e non sostituisce il controllo indipendente.
+
+**Installazione per una nuova copia fidata** · Dalla radice usare Python 3.13 con Mistune 3 (`python -m pip install "mistune>=3,<4"` se assente). Eseguire una volta `python strumenti/installa_controlli.py`. L'installazione usa l'interprete scelto, lascia intatti gli hook diversi già presenti e non attiva altri worktree o PC.
+
+| Comando | Uso |
+|---|---|
+| `git hook run pre-commit` | Prova il controllo installato senza creare un commit |
+| `python strumenti/controlli_locali.py --completo` | Tutte le prove tecniche sull'indice, anche senza modifiche preparate |
+| `python -B -m unittest discover -s strumenti -p "test_*.py"` | Test degli strumenti, inclusi gli hook in repository temporanei |
+
+Le prove tecniche eseguono codice locale in copie temporanee. Usare solo codice fidato. Per il controllo completo servono le [dipendenze ML](ML/v3/verifica/requirements.txt), MATLAB R2025b, i dati v2, i campioni v3 e i CSV del pacchetto di revisione. Se manca un requisito della prova richiesta, il controllo si ferma. [Limiti e casi verificati](report/note_tecniche/fase6_note_tecniche.md#95-controlli-git-locali).

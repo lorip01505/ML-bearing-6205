@@ -797,6 +797,14 @@ Il 22/12/2026 è stata preparata una copia separata dei file interessati prima d
 
 Le verifiche riguardano i percorsi e la ripetibilità. Non comprendono nuove simulazioni, una nuova stima della precisione o la riesecuzione di ogni esperimento storico.
 
+### 9.5 Controlli Git locali
+
+Il 23/12/2026 è stato introdotto un [controllo locale](../../README.md#controlli-git-locali) prima del commit. Il controllo legge gli oggetti dell'indice Git. Una modifica esclusa dal commit non può correggere in apparenza una misura errata che si sta salvando. Per le prove numeriche si copiano i file necessari in una cartella temporanea. Gli strumenti usano dati di riferimento già noti e non eseguono simulazioni di produzione.
+
+- [x] Provati in repository temporanei il caso valido, la rimozione di una destinazione, un collegamento interrotto, una modifica parziale e un valore errato nel README. L'installatore conserva un pre-commit preesistente diverso. Nessun commit di prova.
+- [x] Il [controllo scientifico](../../strumenti/scienza_indice.py) ricostruisce dalle 326 registrazioni le mediane causali, gli abbinamenti con le 36 misure UNSW entro 15.000 giri, gli errori per gruppo e le medie ponderate delle sei fasce del simulato. L'esito D87.3 resta negativo e coerente con i dati. Il revisore ha confermato 1,398638 mm su 23 misure e 31/36 per D100. I test includono denominatori errati e la distinzione tra allarme sopra 3,5 mm e a 3,5 mm esatti.
+- [x] Replica in copia dei sette CSV/JSON, confronto di quattro estratti ottenuti da 14 MAT, 1.120 prove v2 con differenza massima zero e generazione del pacchetto. Le verifiche sul testo riconoscono i riepiloghi previsti, senza valutare automaticamente la qualità delle fonti o ogni affermazione scientifica.
+
 ## 10. Limiti del modello v3 (anche in `report/limiti_del_modello.md` §L13)
 
 - **Sfera senza massa propria**: la forza persa è istantanea. Manca la dinamica d'urto della sfera sul bordo di uscita, quindi l'evento di uscita è più netto del vero.

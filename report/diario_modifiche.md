@@ -6,6 +6,14 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 23/12/2026 — Controlli automatici locali prima del commit
+
+**Cosa** — Verifica dei file preparati per Git, dei rimandi e dei risultati, con prove più lunghe solo per le modifiche pertinenti. Installazione locale nella cartella principale.
+
+**Perché** — Intercettare file privati e incoerenze anche nei commit parziali. Conservare la possibilità di documentare correttamente un obiettivo scientifico mancato.
+
+**File** — [Guida](../README.md#controlli-git-locali), [note di Fase 6](note_tecniche/fase6_note_tecniche.md#95-controlli-git-locali), [piano](../planning/2026-12-22-controlli-locali.md), stato, strumenti e relativi test. Nessuna modifica al modello, ai dati o ai risultati di riferimento.
+
 ## 22/12/2026 (4) — Riordino di script, report e verifiche ML
 
 **Cosa** — Separati script attuali, funzioni condivise, verifiche, esperimenti e storico. I cinque documenti principali restano in `report/`. Il notebook precedente è in `ML/storico/`. Le analisi Python sono divise per argomento.
