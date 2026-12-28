@@ -22,7 +22,7 @@ Fonte: pagina ufficiale CWRU *Bearing information*, salvata in `report/documenta
 
 ## 3. Frequenze caratteristiche
 
-Le formule e i valori a 1500 / 1800 / 2000 / 3000 rpm sono nel report (§3). Lo script `script/bearing_params.m` le calcola e salva `dati/bearing_fault_freqs.mat` (tabella `results` più la geometria).
+Le formule e i valori a 1500 / 1800 / 2000 / 3000 rpm sono nel report (§3). Lo script `script/storico/bearing_params.m` le calcola e salva `dati/bearing_fault_freqs.mat` (tabella `results` più la geometria).
 
 In rapporto alla frequenza di rotazione, per il 6205 (coincidenti con i valori ufficiali CWRU):
 - BPFO = 3,5848·f_r

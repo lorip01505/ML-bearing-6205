@@ -16,13 +16,13 @@ Oggi l'ampiezza del colpo è s·Q_max (D31): proporzionale alla larghezza del di
 ## Come si farebbe
 
 1. Cercare in letteratura modelli dinamici del difetto localizzato che legano la forza del colpo alla geometria (larghezza, profondità, raggio della sfera), per esempio attraverso la profondità a cui la sfera "cade" nel difetto. Per un difetto più stretto della sfera, la geometria dà una profondità di caduta h = r − √(r² − (w/2)²) ≈ w²/(8r) (freccia dell'arco), che cresce con il quadrato della larghezza e si ferma alla profondità del difetto: va verificato su una fonte come questa grandezza entri nella forza.
-2. Sostituire D31 in `modello/params_guasto.m` e `script/genera_impulsi_guasto.m`, registrando la nuova decisione con fonte.
+2. Sostituire D31 in `modello/params_guasto.m` e `script/storico/genera_impulsi_guasto.m`, registrando la nuova decisione con fonte.
 3. Rigenerare i dataset e rifare la catena (`verifica_regressione_feature` non basta, perché i dati cambiano).
 
 ## Come si verifica
 
 - Sul simulato: stesso protocollo della Fase 4.
-- Sul reale: test cieco CWRU a 1–3 hp (A09), confrontando la sottostima dei difetti grandi prima e dopo. Meglio ancora un dataset con la dimensione del difetto misurata e più livelli (`report/ricerca_dataset_reali.md`).
+- Sul reale: test cieco CWRU a 1–3 hp (A09), confrontando la sottostima dei difetti grandi prima e dopo. Meglio ancora un dataset con la dimensione del difetto misurata e più livelli (`report/storico/ricerca_dataset_reali.md`).
 
 ## Costi e rischi
 

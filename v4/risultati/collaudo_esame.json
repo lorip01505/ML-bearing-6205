@@ -1,0 +1,42 @@
+{
+  "codice": "28373cfcd0080254",
+  "registrazioni_con_voto": 17,
+  "registrazioni_attese": 17,
+  "campione_completo": true,
+  "errore_medio_mm": 0.283,
+  "passato": false,
+  "tutte": {
+    "misure_da_2_mm": 17,
+    "errore_medio_mm": 0.283,
+    "errore_mediano_mm": 0.241,
+    "errore_massimo_mm": 0.814,
+    "scostamento_fisso_mm": -0.142,
+    "errore_per_cuscinetto_mm": {
+      "1": 0.135,
+      "2": 0.416,
+      "3": 0.295
+    },
+    "errore_sotto_2_mm": null,
+    "allarmi_visti": "11/11",
+    "falsi_allarmi": "1/6",
+    "dentro_il_margine": "13/17"
+  },
+  "per_velocita": {
+    "6": {
+      "misure_da_2_mm": 17,
+      "errore_medio_mm": 0.283,
+      "errore_mediano_mm": 0.241,
+      "errore_massimo_mm": 0.814,
+      "scostamento_fisso_mm": -0.142,
+      "errore_per_cuscinetto_mm": {
+        "1": 0.135,
+        "2": 0.416,
+        "3": 0.295
+      },
+      "errore_sotto_2_mm": null,
+      "allarmi_visti": "11/11",
+      "falsi_allarmi": "1/6",
+      "dentro_il_margine": "13/17"
+    }
+  }
+}

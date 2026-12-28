@@ -1,7 +1,8 @@
 {
   "record_che_contano": 15,
   "giusti": 15,
-  "sani_giusti": "3/3",
-  "difetti_giusti": "12/12",
-  "0.014_pollici_visti_come_difetto": "0/6"
+  "sani_giusti_non_ciechi": "3/3",
+  "difetti_1_3hp_giusti": "12/12",
+  "0.014_pollici_visti_come_difetto": "1/6",
+  "totale_21_record": "16/21"
 }

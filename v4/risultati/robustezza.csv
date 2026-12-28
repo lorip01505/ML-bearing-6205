@@ -1,0 +1,19 @@
+scenario,errore_medio_mm,errore_massimo_mm,scostamento_fisso_mm,errore_sotto_2_mm,cuscinetto_1,cuscinetto_2,cuscinetto_3,allarmi_visti,falsi_allarmi,dentro_il_margine
+ipotesi di partenza,0.253,0.684,-0.127,0.265,0.152,0.271,0.302,17/17,1/18,21/24
+altri numeri a caso,0.246,0.663,-0.115,0.259,0.14,0.263,0.299,17/17,2/18,20/24
+fondo sempre piatto,0.233,0.636,-0.121,0.268,0.136,0.244,0.286,17/17,1/18,21/24
+fondo basso da un lato solo,0.247,0.636,-0.119,0.267,0.164,0.255,0.293,17/17,1/18,21/24
+fondo basso uguale dai due lati,0.248,0.671,-0.116,0.266,0.17,0.252,0.296,17/17,1/18,21/24
+nessun bordo consumato,0.307,0.649,0.225,0.224,0.508,0.188,0.291,17/17,2/18,12/24
+"bordo al massimo delle foto, 0,43 mm",0.634,1.145,-0.634,0.445,0.368,0.781,0.666,16/17,0/18,3/24
+estremita' anche tonde,0.25,0.631,-0.028,0.246,0.25,0.2,0.299,17/17,2/18,22/24
+difetto sempre largo quanto la gola,0.299,1.251,-0.159,0.505,0.185,0.339,0.336,17/17,1/18,21/24
+difetto piu' stretto che lungo,0.209,0.552,0.104,0.294,0.296,0.126,0.236,17/17,2/18,21/24
+"fondo poco profondo, 30-50 um",0.253,0.737,-0.184,0.271,0.082,0.277,0.344,17/17,1/18,20/24
+biella di carico rigida il doppio,0.221,0.569,-0.023,0.245,0.259,0.136,0.281,17/17,1/18,21/24
+biella di carico rigida la meta',0.269,0.817,-0.22,0.3,0.031,0.348,0.349,17/17,0/18,19/24
+sostegni e montaggio rigidi il triplo,0.276,0.781,-0.229,0.293,0.03,0.375,0.341,17/17,0/18,19/24
+carico creduto piu' basso del 20 %,0.231,0.638,-0.106,0.259,0.155,0.237,0.275,17/17,1/18,21/24
+carico creduto piu' alto del 20 %,0.243,0.682,-0.122,0.263,0.135,0.257,0.301,17/17,1/18,21/24
+rumore di un altro cuscinetto,0.242,0.648,-0.117,0.271,0.159,0.256,0.284,17/17,1/18,21/24
+rumore doppio,0.246,0.692,-0.128,0.28,0.144,0.264,0.297,17/17,1/18,21/24

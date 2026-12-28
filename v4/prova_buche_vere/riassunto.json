@@ -1,0 +1,19 @@
+{
+  "prova_interna_errore_medio_mm": 0.377,
+  "unsw_6hz_gia_visti": {
+    "misure_da_2_mm": 24,
+    "errore_medio_mm": 0.296,
+    "errore_mediano_mm": 0.244,
+    "errore_massimo_mm": 1.008,
+    "scostamento_fisso_mm": -0.254,
+    "errore_per_cuscinetto_mm": {
+      "1": 0.085,
+      "2": 0.405,
+      "3": 0.328
+    },
+    "errore_sotto_2_mm": 0.306,
+    "allarmi_visti": "17/17",
+    "falsi_allarmi": "0/18",
+    "dentro_il_margine": "20/24"
+  }
+}

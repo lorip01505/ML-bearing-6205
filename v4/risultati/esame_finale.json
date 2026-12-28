@@ -1,0 +1,80 @@
+{
+  "aperto_il": "2026-12-28T05:46:47",
+  "codice": "28373cfcd0080254",
+  "tentativo_guasto": {
+    "aperto_il": "2026-12-28T05:21:06",
+    "codice": "ab41649a9c6b899a",
+    "guasto_prima_del_voto": "ValueError(\"vib_000273556_15.mat: segnale rotto, o gira a 0.88 volte la velocita' scritta nel nome\")"
+  },
+  "registrazioni_con_voto": 51,
+  "registrazioni_attese": 51,
+  "campione_completo": true,
+  "errore_medio_mm": 0.259,
+  "passato": false,
+  "tutte": {
+    "misure_da_2_mm": 51,
+    "errore_medio_mm": 0.259,
+    "errore_mediano_mm": 0.205,
+    "errore_massimo_mm": 0.713,
+    "scostamento_fisso_mm": -0.09,
+    "errore_per_cuscinetto_mm": {
+      "1": 0.174,
+      "2": 0.39,
+      "3": 0.227
+    },
+    "errore_sotto_2_mm": null,
+    "allarmi_visti": "33/33",
+    "falsi_allarmi": "2/18",
+    "dentro_il_margine": "42/51"
+  },
+  "per_velocita": {
+    "12": {
+      "misure_da_2_mm": 17,
+      "errore_medio_mm": 0.265,
+      "errore_mediano_mm": 0.224,
+      "errore_massimo_mm": 0.694,
+      "scostamento_fisso_mm": -0.014,
+      "errore_per_cuscinetto_mm": {
+        "1": 0.251,
+        "2": 0.372,
+        "3": 0.199
+      },
+      "errore_sotto_2_mm": null,
+      "allarmi_visti": "11/11",
+      "falsi_allarmi": "2/6",
+      "dentro_il_margine": "15/17"
+    },
+    "15": {
+      "misure_da_2_mm": 17,
+      "errore_medio_mm": 0.247,
+      "errore_mediano_mm": 0.235,
+      "errore_massimo_mm": 0.713,
+      "scostamento_fisso_mm": -0.101,
+      "errore_per_cuscinetto_mm": {
+        "1": 0.169,
+        "2": 0.384,
+        "3": 0.206
+      },
+      "errore_sotto_2_mm": null,
+      "allarmi_visti": "11/11",
+      "falsi_allarmi": "0/6",
+      "dentro_il_margine": "14/17"
+    },
+    "20": {
+      "misure_da_2_mm": 17,
+      "errore_medio_mm": 0.265,
+      "errore_mediano_mm": 0.192,
+      "errore_massimo_mm": 0.682,
+      "scostamento_fisso_mm": -0.153,
+      "errore_per_cuscinetto_mm": {
+        "1": 0.102,
+        "2": 0.414,
+        "3": 0.276
+      },
+      "errore_sotto_2_mm": null,
+      "allarmi_visti": "11/11",
+      "falsi_allarmi": "0/6",
+      "dentro_il_margine": "13/17"
+    }
+  }
+}

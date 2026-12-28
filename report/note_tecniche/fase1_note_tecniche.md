@@ -68,7 +68,7 @@ Massa dell'albero m = ρ·π·(D/2)²·L = 7850·π·0,0125²·0,14 = **0,539 kg
 - f_θ = √(k_θ/J_x)/2π = **2774 Hz**
 - Non viene eccitato dallo sbilanciamento, che è al centro (sbilanciamento statico).
 
-**Verifica dell'albero rigido** (`script/verifica_albero_rigido.m`, trave FE di Eulero-Bernoulli con 100 elementi sulle stesse molle)
+**Verifica dell'albero rigido** (`script/verifiche/verifica_albero_rigido.m`, trave FE di Eulero-Bernoulli con 100 elementi sulle stesse molle)
 - Albero flessibile: primo modo 2169 Hz, secondo 2824 Hz. Albero rigido: 2269 e 2774 Hz.
 - Errore del modello rigido: **4,4 %** sul primo modo e **1,8 %** sul secondo, sotto la soglia del 5 % → l'ipotesi è verificata.
 - Con la geometria iniziale (250/200 mm) l'errore era del **37 %** (1071 Hz reali contro 1698 Hz del rigido).
@@ -106,7 +106,7 @@ Massa dell'albero m = ρ·π·(D/2)²·L = 7850·π·0,0125²·0,14 = **0,539 kg
 - **Il livello sul supporto è circa 9 volte più basso** di quello sul perno (8,2·10⁻⁵ m/s²), perché il supporto è più rigido del cuscinetto (k_p ≈ 9·k_rad). Il vantaggio dei supporti con massa non è il livello del segnale sano, ma la **posizione realistica del sensore** e il **percorso guasto → sensore** attraverso il supporto, importante in Fase 2.
 - **Albero rigido**: la verifica FE (§4) è stata fatta con supporti rigidi. Con i supporti con massa l'appoggio dell'albero è più cedevole e i modi scendono, mentre la flessione dell'albero resta dov'è: la verifica resta quindi dalla parte della sicurezza.
 
-**Baseline alle quattro velocità** (`script/run_baseline_tutte_velocita.m`, figura `report/figure/baseline_riepilogo_velocita.png`)
+**Baseline alle quattro velocità** (`script/storico/run_baseline_tutte_velocita.m`, figura `report/figure/baseline_riepilogo_velocita.png`)
 
 | rpm | f_r [Hz] | BPFO [Hz] | 1× teorico [m/s²] | 1× simulato [m/s²] | Errore |
 |---|---|---|---|---|---|
@@ -159,17 +159,17 @@ La pendenza di log(1×) in funzione di log(rpm) è **4,001**, contro 4 attesa (a
 **Manca**
 - [ ] **Capire e verificare il modello di persona**: aprirlo, leggere i blocchi, guardare l'animazione in Mechanics Explorer (si apre in automatico durante la simulazione). Sostituisce il "tutorial base" della checklist.
 - [x] **Baseline alle altre velocità** (1500, 1800, 2000, 3000 rpm): pendenza 4,001 (attesa 4), errori < 0,1 %.
-- [x] **Giustificare k_rad e c_rad**: calcolo di Hertz (`script/rigidezza_hertz_6205.m`) e regola di Friswell per c. Vedi `report/documentazione/cuscinetto_SKF6205.md`.
+- [x] **Giustificare k_rad e c_rad**: calcolo di Hertz (`script/esperimenti/rigidezza_hertz_6205.m`) e regola di Friswell per c. Vedi `report/documentazione/cuscinetto_SKF6205.md`.
 - [x] **Fonti SKF per il carico verificate** (catalogo 17000, pp. 106, 142, 148, 254, 272–273; scheda del 6205). Vedi `report/documentazione/cuscinetto_SKF6205.md` §2.4.
 - [x] **Carico di esercizio deciso e inserito nel modello**: 150 N per cuscinetto (≈ 0,01·C) → k_rad = 5,48·10⁷ N/m; verificato l'abbassamento statico (−2,737 µm).
 - [x] **Albero veramente rigido**: geometria 140/100 mm, verifica FE (errore 4,4 %). Albero flessibile rimandato a `report/upgrade_futuri/`.
 - [x] **Geometria del cuscinetto allineata al CWRU** (d_m = 39,04 mm, BPFO = 3,5848·f_r), il 27/09.
 - [x] **Supporti con massa** e sensore sul supporto A (D16–D19), verificati (statica, modi, 1×).
-- [x] **Formato dei dati definito** (D21–D27, §9) e applicato alle baseline (2 s, etichette in `info`, `script/salva_prova.m`).
+- [x] **Formato dei dati definito** (D21–D27, §9) e applicato alle baseline (2 s, etichette in `info`, `script/storico/salva_prova.m`).
 
 ## 9. Formato dei dati (decisioni D21–D27)
 
-Ogni prova si salva con `f = salva_prova(cartella, t, acc_x, acc_y, Fs, info)` (`script/salva_prova.m`). La funzione controlla le etichette obbligatorie e scrive sempre lo stesso formato.
+Ogni prova si salva con `f = salva_prova(cartella, t, acc_x, acc_y, Fs, info)` (`script/storico/salva_prova.m`). La funzione controlla le etichette obbligatorie e scrive sempre lo stesso formato.
 
 **Contenuto del file `.mat`**
 

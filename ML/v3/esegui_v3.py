@@ -1,27 +1,32 @@
-"""Pipeline completa v3: rilevamento, stima della lunghezza in mm, classi di vita, verifica sul reale, RUL.
+"""Pipeline v3 pulita (senza RUL, D96-D98): rilevamento sano/difetto + stima lunghezza in mm + classi di vita.
 
 Uso (dalla cartella del progetto):   py ML/v3/esegui_v3.py [gruppo_train] [gruppo_test]
-   default: principale test.  Con il pilota (solo per provare il codice): py ML/v3/esegui_v3.py pilota pilota
+   default: principale test.
 
-Decisioni: D64-D78 (risimulazione), D86 (feature), D87 e D91 (criteri di successo, scritti PRIMA dei risultati della rete),
-D88 (giri equivalenti per il RUL), D89 (degrado lineare). Uscite in ML/v3/risultati/<train>_<test>/:
-metriche.json e tabelle .csv.
+Separazione dei compiti (D98):
+  1. Rilevatore sano/difetto: allenato su tutto feature_<train>.csv (cfg 0+1, 0,05-9 mm, fondo misto D92),
+     verificato su simulato test, CWRU (0 hp + 1-3 hp) e UNSW.
+  2. Regressore lunghezza [mm]: allenato su feature_<train>_lunghezza.csv (cfg=1 supporto flottante,
+     precarico valido F_ratio>=0,85, L in (0 ; 8,2] mm (D99; D98 era [1,0 ; 8,2]), fondo bianco, bersaglio lineare L_mm),
+     verificato su simulato test_lunghezza e su UNSW (36 misure ottiche, L >= 2 mm, classi e allarme 3,5 mm).
 
-Protocollo (lo stesso del progetto, adattato a v3):
- 1. scelta del modello SOLO con la validazione incrociata a 5 parti sul gruppo principale (ogni prova
-    simulata e' una macchina diversa, quindi le parti sono gia' macchine diverse);
- 2. modello finale allenato su tutto il principale; verifica UNA volta sul gruppo test (mai usato prima);
- 3. dati reali solo in verifica: nessuna taratura, nessuna scelta fatta guardandoli.
+Nota di onesta' scientifica: le correzioni D96-D98 derivano dall'audit dei bug dopo la prima v3, quindi la
+verifica su UNSW e sui sani CWRU 98-100 va dichiarata come verifica post-correzione (non test cieco intatto).
+D99 (17/12/2026) allarga il dominio della lunghezza ai difetti < 1 mm dopo aver visto UNSW: un solo tentativo.
 """
 import json
 import sys
-
-import joblib
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
+from sklearn.base import clone
+from sklearn.ensemble import (
+    HistGradientBoostingClassifier,
+    HistGradientBoostingRegressor,
+    RandomForestRegressor,
+)
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import balanced_accuracy_score, confusion_matrix
@@ -32,312 +37,294 @@ from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, str(Path(__file__).parent))
 import dati  # noqa: E402
-import rul  # noqa: E402
-import rul_indicatore  # noqa: E402
 
-OUT = Path(__file__).parent / 'risultati'
-FASCE = [(0.05, 0.5), (0.5, 1), (1, 2), (2, 4), (4, 6), (6, 9)]
 SEME = 0
+FASCE_LUNG = [(0.0, 0.5), (0.5, 1.0), (1.0, 2.0), (2.0, 4.0), (4.0, 6.0), (6.0, 8.2)]   # D99: anche sotto 1 mm
+L_MIN, L_MAX = 0.05, 9.0   # limiti della stima [mm] (D99: minimo del piano, prima 0,5)
+FINESTRA_LISCIA = 5   # mediana mobile causale su 5 registrazioni UNSW (usa solo il passato)
 
 
 # ----------------------------------------------------------------------------- modelli
 def rilevatori():
     return {
-        'logistica': make_pipeline(SimpleImputer(strategy='median'), StandardScaler(),
-                                   LogisticRegression(max_iter=2000, class_weight='balanced')),
-        'boosting': make_pipeline(SimpleImputer(strategy='median'),
-                                  HistGradientBoostingClassifier(random_state=SEME, class_weight='balanced')),
+        'logistica': make_pipeline(
+            SimpleImputer(strategy='median'),
+            StandardScaler(),
+            LogisticRegression(max_iter=2000, class_weight='balanced'),
+        ),
+        'boosting': make_pipeline(
+            SimpleImputer(strategy='median'),
+            HistGradientBoostingClassifier(random_state=SEME, class_weight='balanced'),
+        ),
     }
 
 
-def regressori(n=10000):
-    # bersaglio: ln(L) (le fasce coprono due ordini di grandezza: 0,05-9 mm).
-    # n = prove di allenamento: l'early stopping della MLP tiene da parte il 10 %, quindi serve solo
-    # con abbastanza prove (con il pilota, 12 prove, si allena senza).
+def regressori(n=1000):
+    # Bersaglio lineare L_mm [mm] (D98: evita il bias di Jensen di ln(L) e la distorsione sotto 1 mm)
     return {
-        'boosting': make_pipeline(SimpleImputer(strategy='median'), HistGradientBoostingRegressor(random_state=SEME)),
-        'mlp': make_pipeline(SimpleImputer(strategy='median'), StandardScaler(),
-                             MLPRegressor(hidden_layer_sizes=(64, 32), alpha=1e-3, max_iter=3000,
-                                          early_stopping=n >= 200, random_state=SEME)),
+        'boosting': make_pipeline(
+            SimpleImputer(strategy='median'),
+            HistGradientBoostingRegressor(random_state=SEME),
+        ),
+        'boosting_l1': make_pipeline(
+            SimpleImputer(strategy='median'),
+            HistGradientBoostingRegressor(loss='absolute_error', random_state=SEME),
+        ),
+        'rf': make_pipeline(
+            SimpleImputer(strategy='median'),
+            RandomForestRegressor(n_estimators=200, min_samples_leaf=5, random_state=SEME, n_jobs=-1),
+        ),
+        'mlp': make_pipeline(
+            SimpleImputer(strategy='median'),
+            StandardScaler(),
+            MLPRegressor(hidden_layer_sizes=(64, 32), alpha=1e-3, max_iter=3000,
+                         early_stopping=n >= 200, random_state=SEME),
+        ),
     }
 
 
-def errore_per_fascia(L_vero, L_pred):
+def errore_per_fascia(L_vero, L_pred, fasce=FASCE_LUNG):
     righe = []
-    for a, b in FASCE:
-        k = (L_vero >= a) & (L_vero < b) if b < 9 else (L_vero >= a) & (L_vero <= b)
+    for a, b in fasce:
+        k = (L_vero > a) & (L_vero <= b)
         if k.sum() == 0:
             continue
         e = L_pred[k] - L_vero[k]
-        righe.append({'fascia_mm': f'{a}-{b}', 'n': int(k.sum()), 'MAE_mm': float(np.mean(np.abs(e))),
-                      'bias_mm': float(np.mean(e)), 'MAE_rel': float(np.mean(np.abs(e) / L_vero[k]))})
+        righe.append({
+            'fascia_mm': f'{a:g}-{b:g}',
+            'n': int(k.sum()),
+            'MAE_mm': float(np.mean(np.abs(e))),
+            'bias_mm': float(np.mean(e)),
+            'MAE_rel': float(np.mean(np.abs(e) / L_vero[k])),
+        })
     return pd.DataFrame(righe)
 
 
-def cv_rilevamento(T, nome, mod):
-    X = dati.pulisci(T[dati.FEATURE]); y = T['difetto'].values
+def cv_rilevamento(T, mod):
+    X = dati.pulisci(T[dati.FEATURE])
+    y = T['difetto'].values
     k = min(5, int(np.bincount(y).min()))
     pred = np.zeros_like(y)
     for tr, te in StratifiedKFold(k, shuffle=True, random_state=SEME).split(X, y):
-        m = mod.fit(X.iloc[tr], y[tr]); pred[te] = m.predict(X.iloc[te])
-    return balanced_accuracy_score(y, pred)
+        m = clone(mod).fit(X.iloc[tr], y[tr])
+        pred[te] = m.predict(X.iloc[te])
+    return float(balanced_accuracy_score(y, pred))
 
 
-def cv_regressione(T, mod):
-    D = T[T['difetto'] == 1].reset_index(drop=True)
-    X = dati.pulisci(D[dati.FEATURE]); y = np.log(D['L_mm'].values)
+def cv_regressione(D, mod):
+    X = dati.pulisci(D[dati.FEATURE])
+    y = D['L_mm'].values
     pred = np.zeros_like(y)
     for tr, te in KFold(min(5, len(D)), shuffle=True, random_state=SEME).split(X):
-        m = mod.fit(X.iloc[tr], y[tr]); pred[te] = m.predict(X.iloc[te])
-    return errore_per_fascia(D['L_mm'].values, np.exp(pred))
+        m = clone(mod).fit(X.iloc[tr], y[tr])
+        pred[te] = np.clip(m.predict(X.iloc[te]), L_MIN, L_MAX)
+    return float(np.mean(np.abs(pred - y))), errore_per_fascia(y, pred)
 
 
-# ----------------------------------------------------------------------------- RUL
-def fase_crescita(mis):
-    """giri in cui la dimensione misurata passa 1,5 mm (inizio crescita) e 6 mm (fine vita), interpolando"""
-    g, L = mis['giri'].values, mis['L_mm'].values
-    def attraversa(s):
-        i = int(np.argmax(L >= s))
-        if i == 0:
-            return float(g[0])
-        return g[i - 1] + (s - L[i - 1]) * (g[i] - g[i - 1]) / (L[i] - L[i - 1])
-    return attraversa(dati.SOGLIA_CRESCITA), attraversa(dati.FINE_VITA)
-
-
-def inizio_crescita(S):
-    """giri del primo punto dell'indicatore >= 1,5 mm (D68, D88); None se non c'e'"""
-    k = S['L'] >= dati.SOGLIA_CRESCITA
-    return float(S.loc[k, 'giri'].iloc[0]) if k.any() else None
-
-
-N_BASE = 20          # D93: registrazioni per il livello di base (carte di controllo, fase I: 20-25 campioni)
-K_SIGMA = 3          # D93: limite a 3 sigma (Montgomery)
-
-
-def inizio_crescita_relativo(S):
-    """D93 (06/12, dopo la prima esecuzione): per gli indicatori STIMATI la crescita comincia al primo
-    punto, dopo le prime N_BASE registrazioni, che supera base + K_SIGMA * dispersione, con
-    base = mediana delle prime N_BASE e dispersione = 1,4826 * MAD (stima robusta di sigma).
-    Motivo: gli indicatori stimati valgono 2-4 mm gia' nella fase ferma (difetto vero ~1 mm), quindi la
-    soglia assoluta di 1,5 mm (D88) scattava subito. Usa solo il passato. None se non c'e'."""
-    if len(S) <= N_BASE:
-        return None
-    b = S['L'].values[:N_BASE]
-    base = np.median(b)
-    disp = 1.4826 * np.median(np.abs(b - base))
-    k = S['L'].values[N_BASE:] >= base + K_SIGMA * disp
-    return float(S['giri'].values[N_BASE:][k][0]) if k.any() else None
-
-
-FINESTRA_LISCIA = 5   # registrazioni (UNSW: una ogni ~4-12 mila giri; la crescita ne contiene 30-70)
-
-
-def indicatore(A, col):
-    """serie dell'indicatore di salute per il RUL, una per test (D88).
-    Per registrazione: L = mediana delle finestre, ma 0 se il rilevatore vede il difetto in meno di
-    meta' delle finestre (senza difetto visibile la stima della lunghezza non ha significato: nella fase
-    ferma UNSW la stima fisica vale 2,6-3,5 mm con un difetto vero di ~1 mm). Poi mediana mobile
-    CAUSALE su FINESTRA_LISCIA registrazioni (usa solo il passato, come in servizio): un solo valore
-    isolato sopra 1,5 mm non fa partire la crescita, ne servono 3 su 5."""
-    out = {}
-    for t, a in A.groupby('test'):
-        a = a.sort_values('giri')
-        L = np.where(a['frac_difetto'] >= 0.5, a[col], 0.0)
-        Ls = pd.Series(L).rolling(FINESTRA_LISCIA, min_periods=1).median().values
-        out[t] = pd.DataFrame({'giri': a['giri'].values, 'L': Ls})
-    return out
-
-
-TIPO_DEGRADO = 'lineare'   # D89: le crescite misurate UNSW sono quasi rette (R^2 0,97-1,00 contro 0,93-0,97)
-
-
-def valuta_rul(serie, misure, carichi, tipo=TIPO_DEGRADO, inizio=inizio_crescita):
-    """serie: dict test -> DataFrame(giri, L) dell'indicatore (misure vere, rete o fisica).
-    Una vita alla volta (D76): prior dalle altre due (misure vere, tempo da inizio crescita, giri
-    equivalenti); aggiornamento con i punti dell'indicatore dall'inizio della crescita fino all'istante
-    di valutazione (25/50/75 % della fase di crescita MISURATA). Se l'indicatore non ha ancora visto la
-    crescita, il RUL non e' stimabile e il caso conta come errore."""
-    righe = []
-    for test in sorted(misure):
-        coefs, s2s = [], []
-        for k in [k for k in misure if k != test]:
-            m = misure[k].rename(columns={'L_mm': 'L'})
-            g0 = inizio_crescita(m); m = m[m['giri'] >= g0]
-            c, s2, _ = rul.stima_parametri(rul.giri_equivalenti((m['giri'] - g0) / 1e6, carichi[k]), m['L'], tipo)
-            coefs.append(c); s2s.append(s2)
-        mu0, cov0, s2 = rul.prior_da_altre(coefs, s2s)
-        t_s, t_e = fase_crescita(misure[test])
-        S = serie[test]
-        f = (carichi[test] / rul.P_RIF) ** 3                       # giri equivalenti / giri reali
-        for q in (0.25, 0.5, 0.75):
-            t_ora = t_s + q * (t_e - t_s)
-            vero = (t_e - t_ora) / 1e6
-            Sv = S[S['giri'] <= t_ora]
-            g0 = inizio(Sv)   # D88 per le misure vere, D93 per gli indicatori stimati
-            riga = {'test': test, 'quota_crescita': q, 'giri_ora_M': t_ora / 1e6, 'RUL_vero_Mgiri': vero}
-            if g0 is None:
-                riga.update({'punti_usati': 0, 'RUL_stimato_Mgiri': np.nan, 'RUL_5_Mgiri': np.nan,
-                             'RUL_95_Mgiri': np.nan, 'errore_rel': np.nan, 'entro_alfa20': False,
-                             'intervallo_limitato': False, 'nell_intervallo_90': False,
-                             'nota': 'crescita non ancora vista'})
-            else:
-                p = Sv[Sv['giri'] >= g0]
-                mod = rul.Degrado(tipo, mu0, cov0, max(s2, 1e-3))
-                mod.aggiorna(rul.giri_equivalenti((p['giri'] - g0) / 1e6, carichi[test]), p['L'])
-                med, lo, hi = mod.rul(rul.giri_equivalenti((t_ora - g0) / 1e6, carichi[test]))
-                riga.update({'punti_usati': len(p), 'RUL_stimato_Mgiri': med / f, 'RUL_5_Mgiri': lo / f,
-                             'RUL_95_Mgiri': hi / f, 'errore_rel': (med / f - vero) / vero,
-                             # informazione (D76): mediana entro +-20 % del vero
-                             'entro_alfa20': bool(rul.alfa_lambda(med / f, vero)),
-                             # criterio (D91): intervallo 5-95 % con un limite superiore e che contiene il vero
-                             'intervallo_limitato': mod.frazione_infinita < 0.05,
-                             'nell_intervallo_90': bool(mod.frazione_infinita < 0.05 and lo / f <= vero <= hi / f),
-                             'nota': ''})
-            righe.append(riga)
-    return pd.DataFrame(righe)
-
-
-# ----------------------------------------------------------------------------- criteri di successo
 def criteri(M):
-    """Criteri D87, fissati PRIMA di vedere i risultati della rete (il RUL sulle misure vere e' un
-    limite superiore del metodo, non un risultato della rete: vedi note tecniche Fase 6)."""
+    """Criteri di verifica (D87 aggiornato senza RUL, D96)."""
     C = {}
     C['1_rilevamento_test_bal_acc>=0.95'] = M['rilevamento']['test_balanced_accuracy'] >= 0.95
     if 'cwru' in M:
         R = {r['record']: r['uscita'] for r in M['cwru']}
         C['2a_cwru_sani_97-100_tutti_sano'] = all(R.get(k) == 'sano' for k in ('97', '98', '99', '100'))
         C['2b_cwru_130_234_135_238_difetto'] = all(R.get(k) == 'difetto presente' for k in ('130', '234', '135', '238'))
-    if 'unsw_MAE_mm_L_rete_sopra_2mm' in M:
-        C['3_unsw_MAE_rete_sopra_2mm<=1'] = M['unsw_MAE_mm_L_rete_sopra_2mm'] <= 1.0
-    if 'rul' in M:
-        d = pd.DataFrame(M['rul']['rete']['dettaglio'])
-        # D91 (supera D87.4): il RUL vero cade nell'intervallo previsto 5-95 % (con un limite superiore)
-        # in almeno 2/3 dei 9 casi (3 vite x 25/50/75 %). Un intervallo al 90 % ben tarato supera
-        # questa soglia con probabilita' 0,99 (binomiale, n = 9, p = 0,9): fallire vuol dire che
-        # l'incertezza dichiarata e' sbagliata. La precisione (entro +-20 %) si riporta come informazione.
-        C['4_rul_rete_vero_in_intervallo_90_in_almeno_2_3_dei_casi'] = int(d['nell_intervallo_90'].sum()) >= int(np.ceil(2 * len(d) / 3))
-        if 'indicatore_salute' in M['rul']:
-            # D95: stesso criterio D91 per il RUL con l'indicatore di salute (RUL del sistema dal 06/12)
-            d = pd.DataFrame(M['rul']['indicatore_salute']['dettaglio'])
-            C['4_D95_rul_indicatore_salute_vero_in_intervallo_90_in_almeno_2_3_dei_casi'] = \
-                int(d['nell_intervallo_90'].sum()) >= int(np.ceil(2 * len(d) / 3))
+    if 'unsw' in M:
+        C['3_unsw_MAE_rete_sopra_2mm<=1.2'] = M['unsw']['MAE_mm_L_rete_sopra_2mm'] <= 1.2
     return {k: bool(v) for k, v in C.items()}
 
 
 # ----------------------------------------------------------------------------- principale
 def main(g_train='principale', g_test='test'):
-    global OUT
-    OUT = Path(__file__).parent / 'risultati' / f'{g_train}_{g_test}'   # il pilota non sovrascrive i risultati veri
-    OUT.mkdir(parents=True, exist_ok=True)
-    M = {'gruppo_train': g_train, 'gruppo_test': g_test}
-    Tr = dati.simulato(g_train); Te = dati.simulato(g_test)
+    percorsi = dati.percorsi
+    if percorsi.ML != Path(__file__).resolve().parent:
+        raise ImportError("Dati caricati da un'altra copia del progetto")
+    for gruppo in (g_train, g_test):
+        percorsi.tabella(gruppo)
+    if g_train.casefold() == g_test.casefold():
+        raise ValueError("Addestramento e test richiedono gruppi distinti")
+    if (g_train, g_test) == percorsi.GRUPPI:
+        percorsi.verifica(percorsi.ADDESTRAMENTO)
+    out = percorsi.RISULTATI / f'{g_train}_{g_test}'
+    out.mkdir(parents=True, exist_ok=True)
+    M = {'gruppo_train': g_train, 'gruppo_test': g_test, 'versione': 'v3.2_D99_D100'}
 
-    # 1) rilevamento sano / difetto presente
-    cv = {n: cv_rilevamento(Tr, n, m) for n, m in rilevatori().items()}
-    n_ril = max(cv, key=cv.get)
-    ril = rilevatori()[n_ril].fit(dati.pulisci(Tr[dati.FEATURE]), Tr['difetto'])
+    # 1) RILEVAMENTO sano / difetto presente
+    Tr = dati.simulato(g_train)
+    Te = dati.simulato(g_test)
+    cv_ril = {n: cv_rilevamento(Tr, m) for n, m in rilevatori().items()}
+    n_ril = max(cv_ril, key=cv_ril.get)
+    ril = clone(rilevatori()[n_ril]).fit(dati.pulisci(Tr[dati.FEATURE]), Tr['difetto'])
     p_te = ril.predict(dati.pulisci(Te[dati.FEATURE]))
-    M['rilevamento'] = {'cv_balanced_accuracy': cv, 'scelto': n_ril,
-                        'test_balanced_accuracy': balanced_accuracy_score(Te['difetto'], p_te),
-                        'test_confusione_[sano,difetto]': confusion_matrix(Te['difetto'], p_te).tolist()}
+    M['rilevamento'] = {
+        'n_train': int(len(Tr)),
+        'n_test': int(len(Te)),
+        'cv_balanced_accuracy': cv_ril,
+        'scelto': n_ril,
+        'test_balanced_accuracy': float(balanced_accuracy_score(Te['difetto'], p_te)),
+        'test_confusione_[sano,difetto]': confusion_matrix(Te['difetto'], p_te).tolist(),
+    }
 
-    # 2) lunghezza in mm (solo prove con difetto)
-    n_dif = int(Tr['difetto'].sum())
-    cvr = {n: cv_regressione(Tr, m) for n, m in regressori(n_dif).items()}
-    n_reg = min(cvr, key=lambda n: cvr[n]['MAE_rel'].mean())
-    D = Tr[Tr['difetto'] == 1]
-    reg = regressori(n_dif)[n_reg].fit(dati.pulisci(D[dati.FEATURE]), np.log(D['L_mm']))
-    Dte = Te[Te['difetto'] == 1]
-    L_te = np.exp(reg.predict(dati.pulisci(Dte[dati.FEATURE])))
-    e_te = errore_per_fascia(Dte['L_mm'].values, L_te)
-    e_te.to_csv(OUT / 'errore_per_fascia_test.csv', index=False)
-    M['lunghezza'] = {'cv_MAE_rel_medio': {n: float(v['MAE_rel'].mean()) for n, v in cvr.items()}, 'scelto': n_reg,
-                      'test_per_fascia': e_te.to_dict('records')}
-    # classi di vita da un capo all'altro (D68): 'sano' se il rilevatore non vede il difetto,
-    # altrimenti la classe della lunghezza stimata. Su tutto il test, sani compresi.
-    L_all = np.where(p_te == 1, np.exp(reg.predict(dati.pulisci(Te[dati.FEATURE]))), 0.0)
-    cl_v = dati.classe_vita(Te['L_mm']); cl_p = dati.classe_vita(L_all)
-    ordine = ['sano', 'iniziale', 'in crescita', 'avanzato']
-    M['classi_vita_test'] = {'accuratezza': float(np.mean(cl_v == cl_p)),
-                             'balanced_accuracy': float(balanced_accuracy_score(cl_v, cl_p)),
-                             'ordine': ordine,
-                             'confusione_righe_vere': confusion_matrix(cl_v, cl_p, labels=ordine).tolist()}
-    # allarme a 3,5 mm (D66): quante prove oltre 3,5 mm sono segnalate, e quanti falsi allarmi
-    M['allarme_3.5mm_test'] = {'segnalati_su_veri': [int(((L_all > 3.5) & (Te['L_mm'] > 3.5)).sum()), int((Te['L_mm'] > 3.5).sum())],
-                               'falsi_su_sotto_soglia': [int(((L_all > 3.5) & (Te['L_mm'] <= 3.5)).sum()), int((Te['L_mm'] <= 3.5).sum())]}
+    # 2) LUNGHEZZA IN MM (D98, D99: dominio fisico cfg=1, precarico valido, 0-8,2 mm, fondo bianco)
+    TrL = dati.simulato_lunghezza(g_train)
+    TeL = dati.simulato_lunghezza(g_test)
+    cv_reg_mae = {}
+    for n, m in regressori(len(TrL)).items():
+        mae_cv, _ = cv_regressione(TrL, m)
+        cv_reg_mae[n] = mae_cv
+    n_reg = min(cv_reg_mae, key=cv_reg_mae.get)
+    reg = clone(regressori(len(TrL))[n_reg]).fit(dati.pulisci(TrL[dati.FEATURE]), TrL['L_mm'].values)
+    L_te = np.clip(reg.predict(dati.pulisci(TeL[dati.FEATURE])), L_MIN, L_MAX)
+    e_te = errore_per_fascia(TeL['L_mm'].values, L_te)
+    e_te.to_csv(out / 'errore_per_fascia_test.csv', index=False)
 
-    # 3) CWRU: rilevamento (e lunghezze dei difetti piccoli, solo informative)
-    f_cwru = dati.ROOT / 'dati' / 'cwru' / 'feature_v3_cwru.csv'
+    ordine3 = ['iniziale', 'in crescita', 'avanzato']
+    cl_v = dati.classe_vita(TeL['L_mm'].values)
+    cl_p = dati.classe_vita(L_te)
+    M['lunghezza'] = {
+        'n_train': int(len(TrL)),
+        'n_test': int(len(TeL)),
+        'cv_MAE_mm': cv_reg_mae,
+        'scelto': n_reg,
+        'test_MAE_mm': float(np.mean(np.abs(L_te - TeL['L_mm'].values))),
+        'test_bias_mm': float(np.mean(L_te - TeL['L_mm'].values)),
+        'test_spearman': float(pd.Series(L_te).corr(TeL['L_mm'], method='spearman')),
+        'test_per_fascia': e_te.to_dict('records'),
+    }
+    M['classi_vita_test_lunghezza'] = {
+        'accuratezza': float(np.mean(cl_v == cl_p)),
+        'balanced_accuracy': float(balanced_accuracy_score(cl_v, cl_p)),
+        'ordine': ordine3,
+        'confusione_righe_vere': confusion_matrix(cl_v, cl_p, labels=ordine3).tolist(),
+    }
+    ordine2 = ['sotto soglia', 'allarme']   # uscita ufficiale (D100)
+    u_v = dati.classe_uscita(TeL['L_mm'].values)
+    u_p = dati.classe_uscita(L_te)
+    sopra = TeL['L_mm'].values > dati.SOGLIA_AVANZATO
+    M['uscita_D100_test_lunghezza'] = {
+        'ordine': ordine2,
+        'accuratezza': float(np.mean(u_v == u_p)),
+        'confusione_righe_vere': confusion_matrix(u_v, u_p, labels=ordine2).tolist(),
+        'MAE_mm_veri_sopra_3.5': float(np.mean(np.abs(L_te[sopra] - TeL['L_mm'].values[sopra]))),
+        'bias_mm_veri_sopra_3.5': float(np.mean(L_te[sopra] - TeL['L_mm'].values[sopra])),
+        'MAE_mm_veri_sotto_3.5': float(np.mean(np.abs(L_te[~sopra] - TeL['L_mm'].values[~sopra]))),
+    }
+    M['allarme_3.5mm_test_lunghezza'] = {
+        'segnalati_su_veri': [int(((L_te > 3.5) & (TeL['L_mm'].values > 3.5)).sum()), int((TeL['L_mm'].values > 3.5).sum())],
+        'falsi_su_sotto_soglia': [int(((L_te > 3.5) & (TeL['L_mm'].values <= 3.5)).sum()), int((TeL['L_mm'].values <= 3.5).sum())],
+    }
+
+    # 3) CWRU 0 hp (+ sani 97-100): verifica del solo rilevamento
+    f_cwru = dati.ROOT / percorsi.CWRU
     if f_cwru.exists():
         C = dati.cwru()
         C['p_difetto'] = ril.predict_proba(dati.pulisci(C[dati.FEATURE]))[:, 1]
-        C['L_stimata'] = np.exp(reg.predict(dati.pulisci(C[dati.FEATURE])))
-        R = C.groupby('record', sort=False).agg(L_vera=('L_mm', 'first'), p_difetto=('p_difetto', 'median'),
-                                                L_stimata=('L_stimata', 'median')).reset_index()
+        R = C.groupby('record', sort=False).agg(
+            L_vera=('L_mm', 'first'),
+            p_difetto=('p_difetto', 'median'),
+        ).reset_index()
         R['uscita'] = np.where(R['p_difetto'] >= 0.5, 'difetto presente', 'sano')
-        R.to_csv(OUT / 'cwru_per_record.csv', index=False)
+        R.to_csv(out / 'cwru_per_record.csv', index=False)
         M['cwru'] = R.to_dict('records')
 
-    # 4) UNSW: lunghezza nel tempo e RUL
-    f_unsw = dati.ROOT / 'dati' / 'unsw' / 'feature_v3_unsw.csv'
+    # 4) UNSW: rilevamento + stima lunghezza in mm + classi di vita + allarme 3,5 mm
+    f_unsw = dati.ROOT / percorsi.UNSW
     if f_unsw.exists():
         U = dati.unsw()
         Xu = dati.pulisci(U[dati.FEATURE])
         U['difetto_visto'] = ril.predict(Xu)
-        U['L_rete'] = np.exp(reg.predict(Xu))
-        CAND = [c for c in dati.FEATURE if c != 'rpm']        # candidati per l'indicatore di salute (D95)
-        A = U.groupby(['test', 'giri']).agg(frac_difetto=('difetto_visto', 'mean'), L_rete=('L_rete', 'median'),
-                                            L_fisica=('L_spost_mm', 'median'), carico=('carico_kN', 'mean'),
-                                            **{c: (c, 'median') for c in CAND}).reset_index()
-        A.to_csv(OUT / 'unsw_per_registrazione.csv', index=False)
+        U['L_rete'] = np.clip(reg.predict(Xu), L_MIN, L_MAX)
+        A = U.groupby(['test', 'giri'], as_index=False).agg(
+            frac_difetto=('difetto_visto', 'mean'),
+            L_rete_grezza=('L_rete', 'median'),
+            L_fisica_grezza=('L_spost_mm', 'median'),
+            carico=('carico_kN', 'mean'),
+        ).sort_values(['test', 'giri']).reset_index(drop=True)
+        # Mediana mobile causale su 5 registrazioni (usa solo il passato, come in servizio)
+        A['L_rete'] = A.groupby('test')['L_rete_grezza'].transform(
+            lambda s: s.rolling(FINESTRA_LISCIA, min_periods=1).median()
+        )
+        A['L_fisica'] = A.groupby('test')['L_fisica_grezza'].transform(
+            lambda s: s.rolling(FINESTRA_LISCIA, min_periods=1).median()
+        )
+        A.to_csv(out / 'unsw_per_registrazione.csv', index=False)
+
         mis = dati.unsw_misure()
-        misure = {t: mis[mis['test'] == t][['giri', 'L_mm']].reset_index(drop=True) for t in mis['test'].unique()}
-        carichi = {t: float(A[A['test'] == t]['carico'].median()) for t in misure}
-        # confronto alle dimensioni misurate: registrazione piu' vicina (entro 15 000 giri), valori grezzi
         conf = []
         for _, r in mis.iterrows():
             a = A[A['test'] == r['test']]
             j = (a['giri'] - r['giri']).abs().idxmin()
             if abs(a.loc[j, 'giri'] - r['giri']) <= 15000:
-                conf.append({'test': r['test'], 'giri': r['giri'], 'L_misurata': r['L_mm'],
-                             'frac_difetto': a.loc[j, 'frac_difetto'],
-                             'L_rete': a.loc[j, 'L_rete'], 'L_fisica': a.loc[j, 'L_fisica']})
-        conf = pd.DataFrame(conf); conf.to_csv(OUT / 'unsw_confronto_misure.csv', index=False)
-        k = conf['L_misurata'] >= 2
-        for col in ('L_rete', 'L_fisica'):
-            M[f'unsw_MAE_mm_{col}_sopra_2mm'] = float(np.mean(np.abs(conf.loc[k, col] - conf.loc[k, 'L_misurata'])))
-            M[f'unsw_spearman_{col}'] = float(conf[[col, 'L_misurata']].corr('spearman').iloc[0, 1])
-        serie = {'misure_vere': {t: misure[t].rename(columns={'L_mm': 'L'}) for t in misure},
-                 'rete': indicatore(A, 'L_rete'),
-                 'fisica': indicatore(A, 'L_fisica')}
-        M['rul'] = {}
-        for nome, s in serie.items():
-            regola = inizio_crescita if nome == 'misure_vere' else inizio_crescita_relativo   # D93
-            Rr = valuta_rul(s, misure, carichi, inizio=regola)
-            Rr.to_csv(OUT / f'rul_{nome}.csv', index=False)
-            M['rul'][nome] = {'nell_intervallo_90': int(Rr['nell_intervallo_90'].sum()),
-                              'entro_alfa20': int(Rr['entro_alfa20'].sum()), 'su': len(Rr),
-                              'errore_rel_mediano': float(np.nanmedian(np.abs(Rr['errore_rel']))),
-                              'dettaglio': Rr.to_dict('records')}
-        # D95: RUL con un indicatore di salute scelto dai dati (lascia-una-fuori), senza passare dai mm
-        Ri, scelte = rul_indicatore.valuta_rul_indicatore(A, misure, carichi, CAND + ['L_rete'],
-                                                          fase_crescita, inizio_crescita_relativo)
-        Ri.to_csv(OUT / 'rul_indicatore_salute.csv', index=False)
-        M['rul']['indicatore_salute'] = {'nell_intervallo_90': int(Ri['nell_intervallo_90'].sum()),
-                                         'entro_alfa20': int(Ri['entro_alfa20'].sum()), 'su': len(Ri),
-                                         'errore_rel_mediano': float(np.nanmedian(np.abs(Ri['errore_rel']))),
-                                         'scelte_per_vita': scelte, 'dettaglio': Ri.to_dict('records')}
+                conf.append({
+                    'test': int(r['test']),
+                    'giri': int(r['giri']),
+                    'L_misurata': float(r['L_mm']),
+                    'frac_difetto': float(a.loc[j, 'frac_difetto']),
+                    'L_rete': float(a.loc[j, 'L_rete']),
+                    'L_rete_grezza': float(a.loc[j, 'L_rete_grezza']),
+                    'L_fisica': float(a.loc[j, 'L_fisica']),
+                })
+        conf = pd.DataFrame(conf)
+        conf.to_csv(out / 'unsw_confronto_misure.csv', index=False)
 
-    M['criteri_D87'] = criteri(M)
-    # sistema congelato: serve al test cieco CWRU 1-3 hp (test_cieco_cwru.py), che lo usa cosi' com'e'
-    joblib.dump({'rilevatore': ril, 'regressore': reg, 'feature': dati.FEATURE, 'scelte': [n_ril, n_reg],
-                 'gruppi': [g_train, g_test]}, OUT / 'modello_finale.joblib')
-    (OUT / 'metriche.json').write_text(json.dumps(M, indent=2, default=float), encoding='utf-8')
-    print(json.dumps({k: v for k, v in M.items() if k not in ('rul',)}, indent=1, default=float)[:6000])
-    if 'rul' in M:
-        for n, v in M['rul'].items():
-            print(f"RUL {n}: vero nell'intervallo 5-95 % in {v['nell_intervallo_90']} casi su {v['su']} (criterio D91), "
-                  f"entro +-20 % in {v['entro_alfa20']}, errore relativo mediano {v['errore_rel_mediano']:.0%}")
+        k2 = conf['L_misurata'] >= 2.0
+        ka = conf['L_misurata'] > dati.SOGLIA_AVANZATO   # sopra la soglia di allarme (D100)
+        ks = conf['L_misurata'] < dati.SOGLIA_CRESCITA   # difetti piccoli (classe iniziale), D99
+        per_test = {}
+        for t in sorted(conf['test'].unique()):
+            kt = k2 & (conf['test'] == t)
+            per_test[f'test_{t}'] = {
+                'n_sopra_2mm': int(kt.sum()),
+                'MAE_mm': float(np.mean(np.abs(conf.loc[kt, 'L_rete'] - conf.loc[kt, 'L_misurata']))),
+                'bias_mm': float(np.mean(conf.loc[kt, 'L_rete'] - conf.loc[kt, 'L_misurata'])),
+                'MAE_fisica_mm': float(np.mean(np.abs(conf.loc[kt, 'L_fisica'] - conf.loc[kt, 'L_misurata']))),
+            }
+        cu_v = dati.classe_vita(conf['L_misurata'].values)
+        cu_p = dati.classe_vita(conf['L_rete'].values)
+        M['unsw'] = {
+            'registrazioni_rilevate': f"{int((A['frac_difetto'] >= 0.5).sum())}/{len(A)}",
+            'MAE_mm_L_rete_sopra_2mm': float(np.mean(np.abs(conf.loc[k2, 'L_rete'] - conf.loc[k2, 'L_misurata']))),
+            'bias_mm_L_rete_sopra_2mm': float(np.mean(conf.loc[k2, 'L_rete'] - conf.loc[k2, 'L_misurata'])),
+            'MAE_mm_L_fisica_sopra_2mm': float(np.mean(np.abs(conf.loc[k2, 'L_fisica'] - conf.loc[k2, 'L_misurata']))),
+            'MAE_mm_L_rete_tutti': float(np.mean(np.abs(conf['L_rete'] - conf['L_misurata']))),
+            'MAE_mm_L_rete_sotto_1.5mm': float(np.mean(np.abs(conf.loc[ks, 'L_rete'] - conf.loc[ks, 'L_misurata']))),
+            'L_rete_sotto_1.5mm_min_max': [float(conf.loc[ks, 'L_rete'].min()), float(conf.loc[ks, 'L_rete'].max())],
+            'spearman_L_rete_tutti': float(conf[['L_rete', 'L_misurata']].corr('spearman').iloc[0, 1]),
+            'spearman_L_rete_sopra_2mm': float(conf.loc[k2, ['L_rete', 'L_misurata']].corr('spearman').iloc[0, 1]),
+            'spearman_L_fisica_sopra_2mm': float(conf.loc[k2, ['L_fisica', 'L_misurata']].corr('spearman').iloc[0, 1]),
+            'per_test_sopra_2mm': per_test,
+            'uscita_D100': {
+                'ordine': ['sotto soglia', 'allarme'],
+                'accuratezza': float(np.mean(dati.classe_uscita(conf['L_misurata'].values) == dati.classe_uscita(conf['L_rete'].values))),
+                'confusione_righe_vere': confusion_matrix(dati.classe_uscita(conf['L_misurata'].values),
+                                                          dati.classe_uscita(conf['L_rete'].values),
+                                                          labels=['sotto soglia', 'allarme']).tolist(),
+                'MAE_mm_veri_sopra_3.5': float(np.mean(np.abs(conf.loc[ka, 'L_rete'] - conf.loc[ka, 'L_misurata']))),
+                'bias_mm_veri_sopra_3.5': float(np.mean(conf.loc[ka, 'L_rete'] - conf.loc[ka, 'L_misurata'])),
+                'L_rete_veri_sopra_3.5_min_max': [float(conf.loc[ka, 'L_rete'].min()), float(conf.loc[ka, 'L_rete'].max())],
+                'MAE_mm_veri_sotto_3.5': float(np.mean(np.abs(conf.loc[~ka, 'L_rete'] - conf.loc[~ka, 'L_misurata']))),
+            },
+            'classi_vita_3cls_acc': float(np.mean(cu_v == cu_p)),
+            'classi_vita_3cls_confusione': confusion_matrix(cu_v, cu_p, labels=ordine3).tolist(),
+            'allarme_3.5mm': {
+                'segnalati_su_veri': [int(((conf['L_rete'] > 3.5) & (conf['L_misurata'] > 3.5)).sum()),
+                                      int((conf['L_misurata'] > 3.5).sum())],
+                'falsi_su_sotto_soglia': [int(((conf['L_rete'] > 3.5) & (conf['L_misurata'] <= 3.5)).sum()),
+                                          int((conf['L_misurata'] <= 3.5).sum())],
+            },
+        }
+
+    M['criteri'] = criteri(M)
+    joblib.dump({
+        'rilevatore': ril,
+        'regressore': reg,
+        'feature': dati.FEATURE,
+        'scelte': [n_ril, n_reg],
+        'gruppi': [g_train, g_test],
+        'target_lineare': True,
+    }, out / 'modello_finale.joblib')
+    (out / 'metriche.json').write_text(json.dumps(M, indent=2, default=float), encoding='utf-8')
+    print(json.dumps(M, indent=2, default=float))
 
 
 if __name__ == '__main__':

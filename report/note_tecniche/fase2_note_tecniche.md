@@ -125,7 +125,7 @@ Il passo massimo non conta: è il controllo dell'errore a comandare. **Scelto od
 
 **Problema pratico.** Una simulazione intera (2,2 s) dura 50–70 s la prima volta in un processo (compilazione compresa) e 25–30 s le successive: la prima supera il limite di 60 s delle chiamate a MATLAB da Claude. Una chiamata oltre il limite viene interrotta e **la sessione MATLAB riparte** (si perdono path e variabili). Soluzione: simulazioni lunghe sempre in processi separati (`matlab -batch`), leggendo i risultati da file.
 
-**Prova pilota** (`script/prova_pilota_guasto.m`, 27/09, risultati in `dati/pilota/`):
+**Prova pilota** (`script/storico/prova_pilota_guasto.m`, 27/09, risultati in `dati/pilota/`):
 
 | Prova | Tempo | Errore impulso | Intervallo medio vs 1/BPFO | rms pulito / con rumore [m/s²] | SNR | Kurtosis (con rumore) | Inviluppo: BPFO / 2×BPFO sul fondo |
 |---|---|---|---|---|---|---|---|

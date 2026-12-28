@@ -1,6 +1,6 @@
 # U12 — Nuovi livelli di severità nel dataset
 
-*Valutato il 13–14/10/2026 durante la discussione sullo sbilanciamento delle severità (A04, chiusa con D47) — rimandato. **Se farlo è la decisione aperta A05**, da prendere fra utente e collega prima dei risultati finali della Fase 4 (spiegazione: `report/guida_preparazione_dati_ml.md` §12).*
+*Valutato il 13–14/10/2026 durante la discussione sullo sbilanciamento delle severità (A04, chiusa con D47) — rimandato. **Se farlo è la decisione aperta A05**, da prendere fra utente e collega prima dei risultati finali della Fase 4 (spiegazione: `report/guide/guida_preparazione_dati_ml.md` §12).*
 
 > **FATTO il 20/10/2026 (D50, chiude A05).** Livelli di allenamento come proposto (0,1 · 0,4 · 0,6 · 0,75 · 0,9, 100 simulazioni); livelli di verifica **0,27 e 0,79** (non 0,85: troppo vicino a 0,83 e con il seme del rumore uguale a quello dei colpi di 0,9), 40 simulazioni in `dati/dataset_test_severita/`. Fatto insieme alle velocità di verifica 2500 e 4000 rpm (D51). Risultati e verifiche: note tecniche Fase 3 §11. Il resto della scheda è la proposta originale.
 
@@ -22,7 +22,7 @@ Scelta dell'utente del 14/10/2026: per ora lo sbilanciamento si corregge con i p
 
 ## Come si farebbe
 
-1. `script/genera_dataset.m` con la nuova griglia di severità (stesso schema di seed: seed = 100000·round(100·s) + rpm + run, senza sovrapposizioni con i livelli esistenti).
+1. `script/storico/genera_dataset.m` con la nuova griglia di severità (stesso schema di seed: seed = 100000·round(100·s) + rpm + run, senza sovrapposizioni con i livelli esistenti).
 2. `costruisci_tabella_feature` ed `esporta_ml_ready` (per le prove di verifica: una cartella separata).
 3. Riallenare con il protocollo della guida.
 

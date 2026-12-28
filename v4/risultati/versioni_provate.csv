@@ -1,0 +1,10 @@
+versione,errore_medio_mm,errore_massimo_mm,scostamento_fisso_mm,errore_sotto_2_mm,fissata_prima_del_lancio
+mattina: misura a meta' altezza,0.247,0.887,,0.551,no
+"inseguimento, larghezza al 20 %, bordo 0-0,25",0.246,0.549,0.045,0.215,no
+come sopra + limite sul calo basso,0.246,0.549,0.045,0.173,no
+"foto: fondo 30-100, bordo -0,03-0,34, basso da un lato",0.244,0.64,-0.007,0.199,no
+"fondo 50-100, bordo -0,05-0,30, basso da due lati",0.28,0.589,0.115,0.181,no
+"intervalli solo dalla forma misurata, prima della revisione",0.245,0.728,-0.13,0.265,si
+"DEFINITIVA: come sopra, con gli errori della revisione corretti",0.24,0.745,-0.125,0.294,si
+"buche copiate dalle foto di Zhuang (prova_buche_vere), non adottata",0.301,0.975,-0.247,0.285,si
+"buche copiate dalle foto, con le stesse correzioni, non adottata",0.296,1.008,-0.254,0.306,si

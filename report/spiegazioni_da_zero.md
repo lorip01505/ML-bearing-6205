@@ -1,5 +1,7 @@
 # Il progetto spiegato da zero
 
+> Per il rilevatore sano/difetto v3.2 leggere il §V e [l’analisi v3.2](analisi_v32/analisi_v3_2_17-12-2026.md). Per la stima della lunghezza e l’allarme sul supporto flottante leggere il §W. Le parti precedenti, incluso il §U sul RUL, raccontano lo sviluppo del progetto.
+
 *Documento di studio per chi non conosce l'argomento: ogni concetto spiegato con parole semplici e ogni numero con il calcolo che lo produce. Il report (`report_progetto_meccatronica.md`) è la versione pulita da consegnare; qui c'è tutto il "perché" e il "come". Aggiornato al 29/09/2026 (fine Fase 2).*
 
 **Come leggerlo.** Le parti A–C danno il quadro generale e i concetti di base. Le parti D–K spiegano ogni pezzo del progetto con i calcoli. La parte L raccoglie i limiti e le domande aperte, la M è un glossario. Dove serve, è indicato il file del progetto da cui viene il numero.
@@ -26,6 +28,11 @@
 - P. Le feature (Fase 3): da 40 000 numeri a 19
 - Q. Il dataset ampliato (`dati-v2`, 20/10/2026)
 - R. Perché il RUL è fermo, e come si può sbloccare (11/11/2026)
+- S. La prova sul cuscinetto vero (CWRU)
+- T. La risimulazione (modello v3)
+- U. I risultati finali del modello v3
+- V. Che cosa possiamo sostenere all’esame con la v3.2
+- [W. Lunghezza e allarme con la v4](#w-lunghezza-e-allarme-con-la-v4)
 
 ---
 
@@ -778,7 +785,7 @@ L'rms cresce con la severità, con un'eccezione: **a 1500 rpm il difetto più gr
 | SKF, catalogo *Rolling bearings* (17000) | C, carico minimo 0,01·C (p. 106), classi di carico (p. 148), dati 6205 (p. 272) | `report/documentazione/SKF_rolling_bearings_catalogue.pdf` |
 | SKF, scheda 6205 | C = 14,8 kN, dimensioni | `report/documentazione/SKF_6205_scheda.pdf` |
 | CWRU Bearing Data Center | geometria interna, frequenze ufficiali, dati sani e con guasto | `report/documentazione/CWRU_bearing_information.html`; dati in `dati/cwru/` |
-| Harris & Kotzalas, *Rolling Bearing Analysis*; Hamrock & Brewe (contatto ellittico) | teoria di Hertz, distribuzione del carico (J_r, Q_max) | libri (non scaricabili); formule in `script/rigidezza_hertz_6205.m` |
+| Harris & Kotzalas, *Rolling Bearing Analysis*; Hamrock & Brewe (contatto ellittico) | teoria di Hertz, distribuzione del carico (J_r, Q_max) | libri (non scaricabili); formule in `script/esperimenti/rigidezza_hertz_6205.m` |
 | Friswell et al., *Dynamics of Rotating Machines*, Cambridge UP 2010, pp. 182–185 | smorzamento dei cuscinetti c = (0,25–2,5)·10⁻⁵·k | libro; la regola è riportata nella documentazione di ROSS: `report/documentazione/ROSS_BallBearingElement_Friswell_damping.html` |
 | T. Irvine, *The damping characteristics of bolted and welded joints*, 2010 | ζ = 3 % dei giunti bullonati (US NRC RG 1.61; AS/NZS 1170.2; prove) | `report/documentazione/Irvine_2010_damping_bolted_welded_joints.pdf` |
 | ISO 21940-11 | grado di equilibratura G2.5 | norma (a pagamento) |
@@ -1074,3 +1081,61 @@ La prima ha funzionato: i sani veri sono passati da 1 su 4 a 4 su 4. Le altre ha
 
 **Come dirlo all'esame.**
 > "Il modello fisico basta per riconoscere un difetto su cuscinetti veri, anche in un test cieco a carichi mai visti: 15 su 15. Non basta per misurarne la lunghezza con precisione, e quindi per prevedere la vita residua dalla sola vibrazione. Il metodo di previsione funziona con le dimensioni misurate (6 su 9). Il limite è nella misura del difetto sotto circa 4 mm: la stima dalla vibrazione fa una U, prima scende e poi sale. Le correzioni fatte dopo aver visto i dati veri le abbiamo dichiarate e provate una volta sola. Per andare oltre servirebbero una misura della lunghezza valida sui difetti piccoli e più vite reali complete."
+
+## V. Che cosa possiamo sostenere all’esame con la v3.2 (17/12/2026)
+
+**Perché due difetti lunghi un millimetro possono dare vibrazioni diverse?** La sfera sotto carico poggia su una piccola area ovale. Un foro circolare può lasciarle due appoggi laterali. Un solco che attraversa tutta la fascia può toglierli. Nel [calcolo elastico separato](analisi_v32/contatto_sfera_17-12-2026.md), con la sfera al centro e la stessa distanza fra le piste, la perdita di carico della sfera è circa il 6% per un foro e il 51% per il solco. Questi valori dipendono dalla forma ipotizzata. Per conoscere la vibrazione occorre anche calcolare come reagiscono l’albero e il supporto.
+
+**Perché 3,5 mm possono sembrare 2,54 mm nel modello?** Mentre la sfera supera il bordo, il carico cambia gradualmente. Se misuriamo solo il tempo durante il quale la perdita supera metà del suo massimo, lasciamo fuori due tratti. Nella [prova meccanica](analisi_v32/passaggio_sfera_17-12-2026.md) l’intero passaggio dura 10,31 millisecondi, mentre la parte a metà prominenza della perdita di carico equivale a 2,54 mm. È un esempio su una macchina simulata. Non si può aggiungere un millimetro a ogni misura reale.
+
+**Perché la frequenza dei colpi non basta a misurare il difetto?** La BPFO dice quante sfere passano in un secondo davanti allo stesso punto. Per misurare il tratto danneggiato dobbiamo sapere per quanto tempo una sfera lo attraversa. A parità di velocità, se la durata raddoppia, raddoppia la distanza percorsa. Il filtro può allargare un evento breve e la struttura può continuare a vibrare dopo l’uscita. Nei [controlli sulla durata](analisi_v32/bande_lunghezza_17-12-2026.md) persino tre cali ideali larghi 0,18, 0,36 e 0,53 mm vengono letti tutti vicini a 0,8 mm dal metodo attuale di spostamento. Questo spiega perché tornare a CWRU richiederebbe una verifica specifica sui difetti piccoli.
+
+**Perché servivano otto nuove simulazioni sane?** Immaginiamo una macchina a 765 giri al minuto. Prima la simuliamo con il difetto, poi senza, e aggiungiamo a entrambe le registrazioni lo stesso tratto di vibrazione del banco. Il rilevatore risponde «sano» in entrambi i casi. Eppure la differenza tra le vibrazioni supera il fondo se misuriamo tutto il segnale. Quando guardiamo solo le frequenze scelte dal programma per cercare i colpi, la differenza diventa circa sei volte e mezzo più debole del fondo. La banda scelta merita quindi un controllo. Il confronto opposto è altrettanto importante. Senza fondo, tutti gli otto guasti vengono segnalati, ma succede lo stesso per gli otto sani. Le [otto coppie](<analisi_v32/coppie_rumore_v32_17-12-2026.md>) erano state scelte proprio perché difficili. Per valutare il sistema in generale servono altre macchine.
+
+**Come si distingue un miglioramento da uno spostamento degli errori?** Si conserva l’identificativo di ogni prova e si confrontano sia i guasti recuperati sia quelli persi per la prima volta. Nella [verifica separata](analisi_v32/valutazione_correzioni_v32_17-12-2026.md) l’aggiunta di sei misure del ritmo delle sfere porta da cinque a quattro i guasti gravi mancati sul principale HUST. Sembra un miglioramento. In realtà ne recupera quattro e ne perde tre nuovi. Inoltre, su due delle otto macchine approfondite, il modello iniziale risponde «guasto» persino se gli si dà solo il rumore. È per questo che le prove di confronto e il modello ufficiale restano separati.
+
+**Perché il rumore cambia il risultato?** Una registrazione contiene sia la vibrazione della macchina sia il fondo di misura. Due simulazioni diverse possono avere quasi lo stesso fondo se si tagliano due secondi dallo stesso file. Abbiamo confrontato i 71 sani simulati con fondo HUST prima e dopo aver escluso dall’allenamento il file di origine. I falsi positivi salgono da 4 a 34. È il motivo per cui oggi ci serve soprattutto una verifica su sani registrati altrove.
+
+**Che cosa significa 31 su 36?** Sono confronti con misure dello sfaldamento su tre cuscinetti già difettosi. In 14 dei 17 punti sopra 3,5 mm il modello dà l’allarme. In due dei 19 punti sotto soglia lo dà troppo presto. Nella terza prova manca anche un difetto da 5,1 mm. Per giudicare l’utilità dell’allarme bisogna guardare la sequenza, oltre a contare i punti corretti.
+
+**Come presentarlo.** «Partiamo dalla geometria del cuscinetto per sapere a quale frequenza passano le sfere sul difetto. Simuliamo i passaggi e usiamo le vibrazioni per riconoscere il guasto. Sul banco a supporto flottante stimiamo anche se supera 3,5 mm. La lunghezza resta indicativa. Il risultato dipende dal fondo di misura e la verifica su nuovi sani è ancora aperta. La versione attuale descrive lo stato presente del cuscinetto.»
+
+## W. Lunghezza e allarme con la v4
+
+### W.1 Che cosa fa ciascuna versione?
+
+Il rilevatore in [`ML/v3/`](../ML/v3/LEGGIMI.md) (v3.2) risponde **sano o difetto**. Sul 6205 a supporto flottante, con carico e giri noti, la v4 stima **quanto è lungo** un difetto dell’anello esterno. D100 stabilisce l’allarme per una stima **strettamente maggiore di 3,5 mm**. A 3,5 mm esatti si è sotto soglia. La vita residua resta fuori dagli obiettivi (D96). Vedi il [registro](registro_decisioni.md) e i [criteri v4](../v4/CRITERI.md).
+
+### W.2 Come si passa dalla vibrazione ai millimetri?
+
+Quando una sfera entra nella zona danneggiata, perde parte dell’appoggio. Il supporto flottante si sposta per un breve tratto mentre la sfera passa. Dall’accelerazione si ricava la forma di questo calo. Il tachimetro serve a seguire la rotazione effettiva. Riallineando e mediando i passaggi delle sfere, il calo si somma e le vibrazioni che seguono un altro ritmo si attenuano.
+
+Il metodo ricava due misure. La **larghezza del calo**, letta al 20% della sua altezza, è la distanza percorsa nel tratto corrispondente. In prima approssimazione è la velocità di passaggio per la durata del calo (`v × Δt`, mm/s × s = mm). La **profondità del calo**, in µm, dice quanto si sposta il supporto. A parità di lunghezza, una buca più larga nella direzione trasversale lascia meno appoggio alla sfera e può produrre un calo più profondo. La larghezza del calo e la larghezza trasversale della buca sono due grandezze diverse.
+
+I modelli di stima imparano il legame fra queste due misure e la lunghezza su difetti **simulati**. Il banco fornisce carico, giri e una registrazione di fondo da cui si toglie la firma del difetto. Le misure ottiche servono a calcolare l’errore. Alcune scelte, tra cui il livello del 20%, sono state fatte osservando i dati a 6 Hz. Per questo la verifica a 6 Hz è esplorativa. Vedi [metodo e controlli](../v4/LEGGIMI.md) e [scelte V3, V5 e V8–V13](../v4/SCELTE.md).
+
+### W.3 Perché è cambiato il riferimento del cuscinetto 3?
+
+Per misurare la buca al microscopio bisogna fermare il banco. Per il cuscinetto 3, i punti della serie B corrispondono ai fermi in **13 casi su 13**. La serie usata in precedenza coincideva in **4 casi su 11**. Per la verifica si abbina la misura ottica alla registrazione fatta subito prima dello smontaggio. La correzione migliora l’abbinamento e conserva l’incertezza della lettura dal grafico. Vedi il [confronto con i fermi](../v4/riferimento/prova_fermi.csv) e le [misure di riferimento](../v4/riferimento/dimensioni_corrette.csv).
+
+### W.4 Quali risultati posso citare?
+
+| Prova | Lunghezza | Allarme a 3,5 mm |
+|---|---|---|
+| Simulato di verifica | Errore medio assoluto 0,255 mm da 2 mm in su contro un obiettivo di 0,2 mm | — |
+| UNSW a 6 Hz, già visto | 0,240 mm in media, 0,745 mm al massimo su 24 misure da 2 mm in su. Obiettivi 0,2 e 0,5 mm, entrambi mancati | Su tutte le 35 misure, 17/17 sopra soglia segnalate e 1/18 falsi allarmi. Criterio raggiunto |
+| UNSW a 12, 15 e 20 Hz | **0,259 mm** in media, 0,713 mm al massimo su 51 registrazioni. Obiettivo ≤ 0,25 mm, **esame non passato** | 33/33 sopra soglia segnalate e 2/18 falsi allarmi |
+
+Il **MAE** è la media di `|stima − riferimento|`. Sommando gli errori assoluti del CSV dell’esame e dividendo per 51 si ottiene circa 0,2592 mm. La soglia era stata fissata prima. Le 51 righe corrispondono a **17 momenti misurati a tre velocità sugli stessi tre cuscinetti**. Gli errori delle tre registrazioni dello stesso momento possono quindi essere correlati. Vedi [risultati a 6 Hz](../v4/risultati/riassunto.json), [CSV dell’esame](../v4/risultati/esame_finale.csv) e [voto](../v4/risultati/esame_finale.json).
+
+### W.5 Perché la replica lascia lo stesso voto?
+
+Il primo avvio si è fermato prima di produrre stime perché il lettore del tachimetro perdeva impulsi (V22). È stato ripreso dopo la correzione prevista dal protocollo. Dopo il voto, V23 ha corretto la chiamata a Windows per la priorità del processo. La replica ha restituito le stesse 51 stime **alla precisione del CSV, quattro cifre significative**. Il voto si riferisce all’apertura originale, e le registrazioni sono ora già viste. Vedi [protocollo](../v4/CRITERI.md), [correzioni V22 e V23](../v4/SCELTE.md) e [riscontro della replica](../v4/risultati/replica_esame.json).
+
+### W.6 Dove sbaglia ancora e come lo spiego all’esame?
+
+Tra 2,4 e 3 mm, nei tre momenti osservati sui cuscinetti 2 e 3, le nove stime dell’esame sono più corte del riferimento di circa **0,40–0,71 mm**. Il foro iniziale o le ammaccature vicine potrebbero contribuire alla misura ottica e lasciare comunque appoggio alla sfera. È un’ipotesi da verificare.
+
+Anche il **bordo consumato** può cambiare il tratto lungo cui la sfera perde appoggio. Nel simulato, rendere noto quel bordo fa scendere il MAE da 0,247 a 0,063 mm. Il confronto dipende da come il bordo è modellato. Vedi [CSV dell’esame](../v4/risultati/esame_finale.csv), [analisi del bordo](../v4/risultati/limite.csv) e [limiti](limiti_del_modello.md).
+
+> «Uso il ritmo delle sfere per isolare il calo di spostamento del supporto. Dal calo ricavo una larghezza e una profondità, e da queste stimo la lunghezza. Nell’esame ho segnalato tutti i casi oltre 3,5 mm, con due falsi allarmi. L’errore medio è 0,259 mm e supera il limite fissato di 0,25 mm. Ho provato velocità nuove sullo stesso banco e sugli stessi tre cuscinetti.»
