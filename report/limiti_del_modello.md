@@ -360,15 +360,36 @@ L'analisi del 17/12 (note tecniche Fase 6 §8.11–§8.12) ha corretto alcune af
 
 **Come dirlo all'esame:** *"Il modello fisico basta per allenare, solo su dati simulati, un sistema che riconosce la presenza del guasto su cuscinetti reali mai visti (CWRU e UNSW) e che sul banco UNSW dice correttamente se il difetto ha superato la soglia di allarme di 3,5 mm in 31 casi su 36. La lunghezza in millimetri sul reale è solo indicativa: sotto circa 1,5 mm il segnale è troppo piccolo per misurarla, e sopra la soglia il modello, più impulsivo del reale, porta a sottostimarla. Migliorare il modello del colpo è il passo successivo."*
 
+## L14. Lunghezza e allarme con la v4
+
+La v4 stima la lunghezza del difetto sull’anello esterno di un **6205 a supporto flottante**, a bassa velocità e con carico e giri noti. L’allarme scatta per una stima **> 3,5 mm** (D100). Per rilevare sano/difetto si usa ancora [`ML/v3/`](../ML/v3/LEGGIMI.md), versione v3.2. Vedi [ambito e criteri v4](../v4/CRITERI.md).
+
+### Che cosa ha mostrato la prova
+
+- **A 6 Hz, su dati già visti**, il MAE è 0,240 mm su 24 misure da 2 mm in su, con massimo 0,745 mm. Entrambi superano gli obiettivi di precisione, 0,2 e 0,5 mm. Sulle 11 misure sotto 2 mm il MAE è 0,294 mm. Su tutte le 35 misure ci sono 17/17 allarmi corretti e 1/18 falsi allarmi. Vedi il [riepilogo](../v4/risultati/riassunto.json) e la [tabella delle misure](../v4/risultati/verifica_unsw.csv).
+- **A 12, 15 e 20 Hz l’esame non è passato.** Il MAE è 0,259 mm contro il limite prestabilito di 0,25 mm, con 33/33 allarmi corretti e 2/18 falsi allarmi. Il valore vero di uno dei due falsi allarmi è 3,5 mm esatti, quindi rientra tra i casi sotto soglia. Le 51 righe con voto sono 17 momenti × 3 velocità sui **medesimi tre cuscinetti**, con errori potenzialmente correlati. La prova verifica il cambio di velocità sullo stesso banco. Per verificare il trasferimento servono altri cuscinetti e altri banchi. Vedi il [CSV](../v4/risultati/esame_finale.csv) e il [voto](../v4/risultati/esame_finale.json).
+- **Il margine copre meno del 90% previsto.** Contiene il riferimento in 20/24 misure a 6 Hz e in 42/51 registrazioni d’esame. Sono frequenze osservate su questi campioni. Vedi i [risultati a 6 Hz](../v4/risultati/riassunto.json) e [all’esame](../v4/risultati/esame_finale.json).
+
+### Dove si concentra l’errore
+
+- **Difetti da circa 2 a 3 mm.** Nei tre momenti con riferimenti da 2,4 a 3 mm sui cuscinetti 2 e 3, le nove stime a 12, 15 e 20 Hz sottostimano la misura ottica di 0,40–0,71 mm. Lo scarto compare anche a 6 Hz. Il foro di partenza e le ammaccature potrebbero entrare nella misura ottica e togliere poco appoggio alla sfera. È un’ipotesi da verificare. Vedi le [stime d’esame](../v4/risultati/esame_finale.csv), le [stime a 6 Hz](../v4/risultati/verifica_unsw.csv) e la [scheda U19](upgrade_futuri/U19_difetti_piccoli.md).
+- **Bordo consumato.** Nel calcolo il bordo incerto allunga il tratto di perdita di appoggio. Nella stessa verifica simulata il MAE passa da 0,247 a 0,063 mm quando il bordo è noto. Il confronto quantifica l’effetto dell’ipotesi adottata nel simulatore. Per capire quanto vale sul banco occorre misurare il profilo dei bordi nelle stesse prove in cui si misura il calo. Vedi l’[analisi di sensibilità](../v4/risultati/limite.csv) e la [scheda U18](upgrade_futuri/U18_bordo_consumato.md).
+- **Riferimento ottico.** Le lunghezze vengono da letture digitalizzate. Sul cuscinetto 3 la serie B coincide con 13/13 fermi contro 4/11 per la serie usata prima. L’abbinamento corregge il riferimento temporale. Rimane l’incertezza su quali tratti contare nella zona danneggiata. Due tesi sulle stesse buche differiscono in media di 0,13 mm su 25 confronti, con un massimo di 0,80 mm su un’altra prova. Queste letture riguardano le stesse buche e possono avere la stessa origine. Vedi il [confronto con i fermi](../v4/riferimento/prova_fermi.csv), le [due tesi a confronto](../v4/riferimento/due_tesi.csv) e le [scelte V1, V2 e V15](../v4/SCELTE.md).
+
+Per un altro esame servono dati nuovi. La replica dopo V23 ha confermato le stesse stime alla precisione del CSV, quattro cifre significative. L’esito resta quello dell’esame originale. Vedi il [protocollo](../v4/CRITERI.md) e il [riepilogo della replica](../v4/risultati/replica_esame.json).
+
 ## Riepilogo: limite → upgrade
 
 | Limite | Upgrade che lo affronterebbe | Stato |
 |---|---|---|
 | L1 modello più pulito | D81, D90, D92, D94 (v3) | in parte compensato (feature senza ampiezze assolute D86 + attenuazione `g`) |
-| L2 classificatore non trasferibile | **v3 / v3.1 (D64–D98)** | **risolto** per il rilevamento (CWRU + UNSW) e per la soglia di allarme 3,5 mm su UNSW (31/36, D100); lunghezza in mm sul reale solo indicativa (L13quater); manca un test cieco con sani reali mai visti |
+| L2 e L13quater, trasferimento del rilevatore | v3.2 in `ML/v3/` | Rilevamento verificato su difetti CWRU e UNSW. Rimane aperta la verifica su sani reali mai visti |
 | L3 rumore bianco | D63, D72, **D92** (fondo misto HUST/bianco) | affrontato in v3 |
 | L4 niente modulazione a 1× | U03 | rimandato |
 | L5 albero rigido / velocità esatta | U01, U09 | rimandati |
 | L9 RUL | **D96** | **rimosso definitivamente dagli obiettivi** (non obbligatorio; archiviato) |
 | L11 un solo carico (v2) | **D80, D85** (`150–10.500 N` in v3) | superato in v3 |
-| L12/L13ter severità sub-mm (`< 2 mm`) e CWRU `0,014"` | limite fisico (12 kHz + montaggio `cfg = 0` + CWRU CC-7) | limite dichiarato (09/12/2026) |
+| L12/L13ter, stima storica su CWRU a supporto fisso | Limite fisico della v3.2 | La v4 si applica al supporto flottante a bassa velocità |
+| L14, stima e allarme sul supporto flottante | v4, regola D100 | Esame di precisione mancato (0,259 mm contro 0,25). Allarme su 33/33 oltre soglia, 2/18 falsi allarmi |
+| L14, appoggio della sfera sul bordo consumato | [U18](upgrade_futuri/U18_bordo_consumato.md) | Effetto mostrato nel simulato. Misure sui bordi del banco da acquisire |
+| L14, difetti da 2 a 3 mm sottostimati e margine poco coprente | [U19](upgrade_futuri/U19_difetti_piccoli.md) | Verificare la geometria dei difetti piccoli e rivalutare errore e copertura su dati nuovi |

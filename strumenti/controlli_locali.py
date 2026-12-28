@@ -17,6 +17,7 @@ STRUMENTI = Path(__file__).resolve().parent
 PROVE = {"python", "replica", "matlab", "v2", "sintassi", "pacchetto"}
 ESTENSIONI = {".md", ".py", ".m", ".ps1", ".sha256", ".txt"}
 RIF = "ML/v3/risultati/"
+RIF_V4 = "v4/risultati/"
 PRINCIPALI = {"ML/v3/" + n for n in ("dati.py", "esegui_v3.py", "percorsi_v32.py",
                                       "ingressi_v32.sha256", "test_cieco_cwru.py")}
 
@@ -49,7 +50,8 @@ def snapshot(file, copia):
     for nome, (modo, oid) in file.items():
         p = PurePosixPath(nome)
         if p.suffix.lower() not in ESTENSIONI and not (
-                nome.startswith(RIF) and p.suffix in {".csv", ".json"}):
+                (nome.startswith(RIF) and p.suffix in {".csv", ".json"})
+                or (nome.startswith(RIF_V4) and p.suffix == ".json")):
             continue
         if git.motivo(nome, oid, 0) or modo not in (b"100644", b"100755"):
             continue

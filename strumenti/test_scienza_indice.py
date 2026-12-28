@@ -12,6 +12,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 TEST = Path("ML/v3/risultati/principale_test")
 REPORT = Path("report/report_progetto_meccatronica.md")
+V4 = Path("v4/risultati")
 
 
 class ScienzaIndice(unittest.TestCase):
@@ -20,7 +21,7 @@ class ScienzaIndice(unittest.TestCase):
         self.script = Path("strumenti/scienza_indice.py")
         for nome in [self.script, Path("strumenti/verifica_v32.py"), Path("README.md"), REPORT,
                      *(f.relative_to(ROOT) for f in (ROOT / TEST).glob("*.csv")),
-                     TEST / "metriche.json"]:
+                     TEST / "metriche.json", V4 / "riassunto.json", V4 / "esame_finale.json"]:
             p = self.base / nome
             p.parent.mkdir(exist_ok=True, parents=True)
             shutil.copyfile(ROOT / nome, p)
@@ -99,8 +100,31 @@ class ScienzaIndice(unittest.TestCase):
         self.verifica("D100")
 
     def test_esattamente_tre_e_mezzo(self):
-        self.cambia("README.md", "esatti l’uscita è `sotto soglia`", "esatti l’uscita è `allarme`")
+        self.cambia("README.md", "esatti si resta sotto soglia", "esatti scatta l’allarme")
         self.verifica("D100")
+
+    def test_v4_errore_a_6_hz(self):
+        self.cambia("README.md", "errore medio 0,24 mm", "errore medio 0,23 mm")
+        self.verifica("v4: errore medio a 6 Hz")
+
+    def test_v4_esame_dichiarato_passato(self):
+        for nome, verdetto in [("README.md", "NON passato"), (REPORT, "non è passato")]:
+            with self.subTest(nome=nome):
+                self.cambia(nome, verdetto, "passato")
+                self.verifica("v4: il riepilogo deve indicare soglia ed esame non passato")
+                shutil.copyfile(ROOT / nome, self.base / nome)
+
+    def test_v4_json_dichiarato_passato(self):
+        self.cambia(V4 / "esame_finale.json", '"passato": false', '"passato": true')
+        self.verifica("v4: l'esame finale deve risultare non passato")
+
+    def test_v4_riga_velocita(self):
+        self.cambia(REPORT, "| 15 | 0,247 |", "| 15 | 0,248 |")
+        self.verifica("v4: 15, errore_medio_mm")
+
+    def test_v4_tabella_a_6_hz(self):
+        self.cambia(REPORT, "| 1,16 mm | **0,24 mm** |", "| 1,16 mm | **0,01 mm** |")
+        self.verifica("v4: tabella a 6 Hz incoerente")
 
     def test_copia_senza_strumenti(self):
         self.script = ROOT / self.script

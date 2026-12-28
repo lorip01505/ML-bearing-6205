@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from strumenti import controlla_indice as indice
 
@@ -101,6 +102,23 @@ class SceltaProve(unittest.TestCase):
     def test_risultati_e_modello(self):
         self.assertIn("replica", self.prove("ML/v3/risultati/principale_test/metriche.json"))
         self.assertIn("matlab", self.prove("modello/modello_v3.slx"))
+
+
+class Snapshot(unittest.TestCase):
+    def test_json_v4_letti_dall_indice(self):
+        from strumenti.controlli_locali import snapshot
+
+        with tempfile.TemporaryDirectory() as cartella:
+            copia = Path(cartella).resolve()
+            nomi = ["ML/v3/risultati/metriche.json", "v4/risultati/riassunto.json",
+                    "v4/risultati/esame_finale.json"]
+            file = dict.fromkeys([*nomi, "v4/risultati/esame_finale.csv"], (b"100644", b"oid"))
+            contenuti = {nome: b"{}" for nome in nomi}
+            with patch.object(indice, "leggi", return_value=contenuti) as leggi:
+                snapshot(file, copia)
+            leggi.assert_called_once_with(file, nomi)
+            for nome in nomi:
+                self.assertEqual((copia / nome).read_bytes(), contenuti[nome])
 
 
 if __name__ == "__main__":

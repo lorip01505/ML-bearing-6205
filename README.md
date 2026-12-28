@@ -1,13 +1,23 @@
 # Diagnostica predittiva di un cuscinetto a rotolamento SKF 6205
 
-**Riferimento v3.2 · 17 dicembre 2026** · [Report di consegna, §9](report/report_progetto_meccatronica.md) · [Spiegazione per l’esame, §V](report/spiegazioni_da_zero.md) · [Guida ML](ML/v3/LEGGIMI.md)
+**Versione definitiva · 28 dicembre 2026** · [Guida v4](v4/LEGGIMI.md) · [Report di consegna, §10](report/report_progetto_meccatronica.md#10-v4-lunghezza-e-allarme) · [Spiegazione per l’esame](report/spiegazioni_da_zero.md) · [Rilevatore v3.2](ML/v3/LEGGIMI.md)
 
-Il modello Simscape Multibody simula 8.050 prove con e senza sfaldamento sull’anello esterno. Il rilevatore usa 16 ingressi, compresi i giri/min. Su supporto flottante, un secondo modello stima la lunghezza e segnala **allarme per una stima superiore a 3,5 mm**. A 3,5 mm esatti l’uscita è `sotto soglia` (D100). La misura in mm è indicativa. La vita residua è fuori dagli obiettivi (D96).
+Il sistema mantiene il **rilevatore sano/difetto della v3.2** in `ML/v3/`. La **v4** in `v4/` diventa il riferimento per la lunghezza e l’allarme su supporto flottante, a bassa velocità e con carico e giri noti (D107–D110). Il sistema segnala allarme per una stima **superiore a 3,5 mm**. A 3,5 mm esatti si resta sotto soglia (D100). Il RUL resta fuori dagli obiettivi (D96). Questa adozione non equivale a una validazione completa del sistema su macchine nuove.
 
 - Modello fisico, dataset e feature MATLAB — Lorenzo
 - Pipeline ML e revisione — Sirio e Lorenzo
 
-## Risultati e limiti
+## Risultati e limiti della v4
+
+A 6 Hz, **difetti da 2 mm in su: errore medio 0,24 mm** su 24 misure; massimo 0,745 mm. Allarmi riconosciuti: 17/17; falsi allarmi: 1/18. La verifica a 6 Hz ha guidato alcune scelte e non è cieca.
+
+**Esame finale: errore medio 0,259 mm su 51 registrazioni, soglia 0,25 mm: NON passato.** Allarmi riconosciuti: 33/33; falsi allarmi: 2/18. Il margine copre 42/51 misure invece del 90 % previsto. Sono 17 momenti a tre velocità, sugli stessi tre cuscinetti: non 51 prove indipendenti.
+
+Fonti: [riassunto](v4/risultati/riassunto.json), [esame finale](v4/risultati/esame_finale.json), [criteri](v4/CRITERI.md). Il confronto con la v3.2 usa il righello corretto: errore medio 1,16 mm contro 0,24 mm. La distinzione dal dato storico è spiegata nelle [note di Fase 7](report/note_tecniche/fase7_note_tecniche.md).
+
+### Riferimento storico v3.2
+
+Il rilevatore resta attuale; le righe di lunghezza e allarme qui sotto conservano i risultati storici con il vecchio righello. Non sono il confronto diretto con la v4.
 
 | Compito | Test simulato | Verifica su banco reale |
 |---|---|---|
@@ -23,19 +33,23 @@ Le etichette di addestramento sono simulate. Il rilevatore usa anche rumore regi
 |---|---|
 | Capire il modello | [Parametri v3](modello/parametri_v3.m) → [costruzione](modello/build_modello_v3.m) → `modello/modello_v3.slx`. [Simulazione](script/v3/simula_prova_v3.m) e [profilo del difetto](script/comuni/profilo_difetto.m). |
 | Seguire il segnale | [Acquisizione](script/comuni/acquisizione.m) → [feature a 12 kHz](script/v3/estrai_feature_v3.m) → [tabelle simulate](script/v3/costruisci_tabella_v3.m). Le [tabelle reali](script/v3/costruisci_feature_reali_v3.m) servono alla verifica. |
-| Riprodurre il ML | [Otto CSV richiesti](ML/v3/LEGGIMI.md#ingressi) → [lettura](ML/v3/dati.py) → [addestramento](ML/v3/esegui_v3.py) → [metriche salvate](ML/v3/risultati/principale_test/metriche.json). |
+| Riprodurre il rilevatore e il riferimento storico v3.2 | [Otto CSV richiesti](ML/v3/LEGGIMI.md#ingressi) → [lettura](ML/v3/dati.py) → [addestramento](ML/v3/esegui_v3.py) → [metriche salvate](ML/v3/risultati/principale_test/metriche.json). |
+| Misurare lunghezza e allarme con la v4 | [Guida](v4/LEGGIMI.md), [criteri](v4/CRITERI.md), [scelte](v4/SCELTE.md), [note di Fase 7](report/note_tecniche/fase7_note_tecniche.md). |
 | Capire le prove separate | [Protocollo](ML/v3/verifica/PROTOCOLLO.md), `script/verifiche/verifica_v32/`, `script/esperimenti/prova_colpo/` e `ML/v3/verifica/`. I risultati esplorativi D101–D105 restano distinti dalla v3.2. [U16](report/upgrade_futuri/U16_tempi_difetto.md) · [U17](report/upgrade_futuri/U17_contatto_distribuito.md). |
 | Ricostruire una scelta | [Registro](report/registro_decisioni.md) per motivi e alternative, [note Fase 6](report/note_tecniche/fase6_note_tecniche.md) per metodi e verifiche, [diario](report/diario_modifiche.md) per cronologia. |
 | Consultare lo storico | `ML/storico/classification.ipynb`, `script/storico/estrai_feature.m` e `script/verifiche/verifica_regressione_feature.m` riguardano dati-v2. I [piani](planning/) documentano le fasi originali. |
 
 ### Dove lavorare
 
-- [Script v3](script/v3/) per la versione attuale, [funzioni comuni](script/comuni/) per acquisizione e calcoli condivisi. Il comando `setup_progetto` include anche [verifiche](script/verifiche/) e [storico](script/storico/). Il vecchio comando notturno inoltra gli argomenti allo script in `script/v3/`.
+- [v4](v4/LEGGIMI.md) per lunghezza e allarme; [script v3](script/v3/) per il rilevatore e il riferimento storico, [funzioni comuni](script/comuni/) per acquisizione e calcoli condivisi. Il comando `setup_progetto` include anche [verifiche](script/verifiche/) e [storico](script/storico/). Il vecchio comando notturno inoltra gli argomenti allo script in `script/v3/`.
 - Per le prove separate eseguire dalla radice `setup_progetto` e aggiungere solo la cartella necessaria con `addpath('script/esperimenti')`, `addpath('script/esperimenti/prova_colpo')` o `addpath('script/verifiche/verifica_v32')`. Eseguire le prove che scrivono file in una copia.
 - [Analisi v3.2](report/analisi_v32/), [guide](report/guide/) e [appunti storici](report/storico/) sono separati dai cinque documenti principali di `report/`. I piani originali e i commenti storici in `modello/` possono citare il vecchio percorso di uno script. Cercarlo per nome nelle sottocartelle di `script/`.
 - Le verifiche Python sono divise per [precarico](ML/v3/verifica/precarico/), [contatto](ML/v3/verifica/contatto/), [lunghezza](ML/v3/verifica/lunghezza/) e [rumore](ML/v3/verifica/rumore/). Per un pacchetto già estratto usare i comandi del suo `LEGGIMI.md`.
 
 ## Verificare senza sovrascrivere
+
+Per la v4: `python -B v4/ml/controlli.py`. Non ripetere `esame_finale.py --apri`. Il codice è congelato insieme a `v4/fisica/tabella_contatto.npz` e `v4/riferimento/dimensioni_corrette.csv`; la [replica salvata](v4/risultati/replica_esame.json) documenta l’identità delle tabelle alla precisione del CSV dopo V23. Conservare `_cache/v4/codice_dell_esame` fuori da Git. NOVIC+ e KAIST restano chiusi.
+
 
 Dalla radice, con Python 3.13 (`py` in alternativa a `python` su Windows). I primi due comandi usano solo la libreria standard.
 
@@ -81,7 +95,7 @@ Il [pre-commit](strumenti/controlli_locali.py) controlla la versione preparata p
 
 | Modifica | Verifiche |
 |---|---|
-| Ogni commit con modifiche | Nomi riservati, soglia di 5 MB, possibili credenziali, percorsi personali nel codice, sintassi Python e JSON, link locali interessati, coerenza scientifica della v3.2 |
+| Ogni commit con modifiche | Nomi riservati, soglia di 5 MB, possibili credenziali, percorsi personali nel codice, sintassi Python e JSON, link locali interessati, coerenza scientifica della v3.2 e confronto dei riepiloghi v4 con i JSON |
 | Codice Python | Test applicabili presenti nell'indice. Per la pipeline ufficiale e i risultati anche replica con gli otto CSV locali |
 | MATLAB e Simulink | Controllo della sintassi MATLAB e dei percorsi. Secondo i file modificati, confronto su 14 MAT v3 o regressione sulle 1.120 prove v2. Per SLX si verifica l'integrità dell'archivio |
 | Verifiche separate e generazione del pacchetto | Creazione del pacchetto in copia per controllare la disponibilità dei file |

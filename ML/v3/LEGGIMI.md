@@ -1,5 +1,7 @@
 # ML v3.2 — guida alla pipeline (senza RUL, D96–D100)
 
+**Aggiornamento 28/12/2026 — Il rilevatore sano/difetto resta il riferimento. La parte lunghezza e allarme di questa guida è storica, superata dalla [v4](../../v4/LEGGIMI.md) (D107). D100 e la soglia stretta di 3,5 mm restano. Codice e risultati v3.2 sono conservati per la riproducibilità.**
+
 Pipeline Python del dataset v3 dopo la pulizia del **09/12/2026** e l'aggiornamento del **17/12/2026** (decisioni D96–D100 in `report/registro_decisioni.md`; dettagli in `report/note_tecniche/fase6_note_tecniche.md` §8–§9). Il RUL è stato rimosso dagli obiettivi (D96, non obbligatorio) e archiviato in `_archivio/v3_pre_pulizia_20261209/`.
 
 ## Cosa fa

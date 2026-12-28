@@ -1,7 +1,7 @@
 # Diagnostica predittiva di un cuscinetto a rotolamento mediante modello Simscape e Machine Learning
 
 *Report di progetto — AI/controlli in meccatronica*
-*Ultimo aggiornamento: 17/12/2026 — stato: v3.2 (8.050 prove, senza RUL, bug corretti D96–D98, lunghezza allenata su 0–8,2 mm D99, uscita a soglia D100), verificata su CWRU (rilevamento) e UNSW (soglia di allarme e lunghezza indicativa, §9.5–§9.8). Fasi 1–4 su `dati-v2` completate come riferimento (§6–§8).*
+*Aggiornato il 28/12/2026. Versione definitiva per lunghezza e allarme: v4 (§10). Il rilevatore sano/difetto resta quello di `ML/v3/` v3.2 (§9).*
 
 > Documento di consegna, da mantenere "pulito". Tutte le scelte tecniche, con alternative e motivazioni, sono in `registro_decisioni.md`; lo storico delle modifiche è in `diario_modifiche.md`; i dettagli tecnici, i calcoli e i problemi incontrati sono in `note_tecniche/`; i miglioramenti valutati e rimandati sono in `upgrade_futuri/`.
 
@@ -9,28 +9,21 @@
 
 ## 1. Obiettivo del progetto
 
-Il progetto riguarda la diagnostica predittiva di un cuscinetto a rotolamento SKF 6205 con uno sfaldamento sull'anello esterno. Un modello fisico in Simscape Multibody simula il sistema rotante con un difetto di lunghezza controllata. Dal segnale di vibrazione si estraggono feature e modelli di Machine Learning, allenati **solo su dati simulati**:
+Il progetto rileva lo sfaldamento sull'anello esterno di un cuscinetto 6205, ne stima la lunghezza e segnala un allarme quando la stima **supera 3,5 mm**. Il classificatore sano/difetto è in `ML/v3/` v3.2. La **v4** stima lunghezza e allarme per il supporto flottante a bassa velocità, con carico e giri noti. Entrambi i modelli sono addestrati su esempi simulati. La vita residua (RUL) è fuori ambito (D96).
 
-- **rilevano la presenza del difetto** (`sano` / `difetto presente`) su macchine e carichi mai visti;
-- quando il difetto c'è, indicano se ha superato la **soglia di allarme a 3,5 mm** (`sotto soglia` / `allarme`, D100) e ne danno una **lunghezza in millimetri indicativa**.
+**Risultati principali**
 
-Il RUL (*Remaining Useful Life*) non è richiesto come obiettivo del progetto ed è stato rimosso definitivamente (D96; i tentativi esplorativi della prima v3 restano documentati in `note_tecniche/fase6_note_tecniche.md`). Ogni modello si verifica su cuscinetti reali **senza addestramento sul reale**: rilevamento sul dataset **CWRU** (`0–3 hp`), rilevamento e lunghezza sulle prove di vita **UNSW**, nelle quali la dimensione dello sfaldamento è stata misurata al microscopio (D73, D98).
-
-**Esito in sintesi (§9.5–§9.8).**
-- **Rilevamento `sano`/`difetto`:** `96,9 %` sul simulato (`1.050` macchine nuove), `4/4` sani e `4/4` guasti CWRU a `0 hp`, `15/15` sui record contabili CWRU `1–3 hp` (`12/12` difetti a carichi mai visti + `3/3` sani non ciechi, più `1/6` sul `0,014"`), e `326/326` su UNSW.
-- **Soglia di allarme `3,5 mm` (D100):** uscita corretta in **`31/36`** misure UNSW (`17/19` sotto soglia, `14/17` in allarme; `94 %` sul test simulato).
-- **Lunghezza in mm:** sul test simulato (`cfg = 1`, `0–8,2 mm`) errore medio **`0,44 mm`** (`ρ = 0,92`). Su **UNSW reale** la stima è solo indicativa: sopra `3,5 mm` resta fra `2,1` e `4,8 mm` (errore medio `1,71 mm`, sempre per difetto); sopra `2 mm` errore medio `1,40 mm` (`ρ = 0,84`).
-- **Limiti dichiarati:** sotto `~1,5 mm` la dimensione non si distingue sul reale (il difetto si rileva ma non si misura); su montaggi a carcassa fissa (`cfg = 0`) la lunghezza non si stima; il passaggio dal modello al reale introduce una sottostima sistematica dei difetti grandi (§9.7).
-
-Dal 03/12/2026 il progetto usa il modello fisico e il dataset v3 (§9), pulito in v3.1 il 09/12/2026 (D96–D98) e aggiornato in v3.2 il 17/12/2026 (D99–D100). La prima versione (`dati-v2`, §6–§8) stimava una severità relativa fino a `0,53 mm` su una sola macchina fissa (`RMSE = 0,027`) e resta come riferimento storico.
+- **Rilevamento v3.2.** Accuratezza bilanciata del **96,9 %** su 1.050 prove simulate. La verifica su CWRU comprende misure a 0–3 hp. Su UNSW il rilevatore ha identificato **326/326** registrazioni con difetto (§9.5–§9.6).
+- **Lunghezza e allarme v4 a 6 Hz, su dati già visti.** Per i **difetti da 2 mm in su: errore medio 0,24 mm**. Il metodo ha segnalato **17/17** casi oltre 3,5 mm, con **1/18** falsi allarmi. Gli obiettivi di precisione a 6 Hz restano mancati (§10.2).
+- **Esame v4 a 12, 15 e 20 Hz.** Errore medio **0,259 mm**, superiore alla soglia prestabilita di **0,25 mm**. L'esame **non è passato**. Sono state valutate 51 registrazioni di 17 momenti sugli stessi tre cuscinetti UNSW (§10.3).
 
 Il progetto unisce le competenze dei due membri del gruppo: la modellazione fisica e il controllo (meccanica) da una parte, la pipeline ML e la verifica (AI/robotica) dall'altra.
 
 ## 2. Decisioni di progetto
 
-Le scelte principali della versione attiva (**v3.2**, D64–D100) sono riassunte qui insieme ai riferimenti della prima versione (`dati-v2`); l'elenco completo con alternative e fonti è in `registro_decisioni.md`.
+La v4 è il riferimento per **lunghezza e allarme** (D107–D110, §10). La tabella riassume la base v3.2, che fornisce il rilevatore e costituisce il termine di confronto per la lunghezza. Le scelte complete sono nel [registro delle decisioni](registro_decisioni.md).
 
-| Decisione | Scelta attiva (v3.1) | Motivazione |
+| Decisione | Base v3.2 | Motivazione |
 |---|---|---|
 | Componente e guasto | SKF/Nachi 6205 (foro 25 mm), sfaldamento sull'anello esterno (BPFO) | Geometria identica ai dataset reali CWRU e UNSW; la zona di carico resta fissa sull'anello esterno |
 | Modellazione del cuscinetto | Bushing Joint (rigidezza di Hertz al carico + smorzamento Friswell) + perdita di carico di Hertz chiusa in anello (`modello_v3.slx`, D81) | Produce in modo fisico i due eventi (entrata/uscita) e il calo di spostamento; simulazioni veloci (`~30 s`) su migliaia di macchine |
@@ -274,7 +267,8 @@ Sani e guasti sono separati da più di un ordine di grandezza. Lieve e grave son
 | 2 | Guasto v1/v2 (impulsi a BPFO) e generazione dataset `dati-v2` | ✔ completata (280 + 200 prove + 640 test carico; riferimento storico) |
 | 3 | Estrazione delle 19 feature `dati-v2` | ✔ completata (D40–D45; riferimento storico) |
 | 4 | ML su `dati-v2` (ridge, RF, MLP, test carico, prima verifica CWRU) | ✔ completata come riferimento (`dati-v2`), superata dalla risimulazione v3 (D64) |
-| 5–6 | Risimulazione v3 e pulizia v3.1 (D64–D98): 8.050 macchine sorteggiate, bug corretti, pipeline senza RUL, verifica su CWRU e UNSW, figure e report (§9) | ✔ completata il 09/12/2026: rilevamento ✔ (simulato, CWRU, UNSW), lunghezza `≥ 2 mm` e allarme `3,5 mm` ✔ su UNSW |
+| 5–6 | Risimulazione v3 e pipeline v3.2 (D64–D100), con 8.050 prove e verifiche su CWRU e UNSW (§9) | Rilevatore attivo. Risultati di lunghezza e allarme conservati come riferimento storico |
+| 7 | v4 per la lunghezza e l'allarme su supporto flottante (D107–D110, §10) | Versione definitiva per la consegna. Criterio di allarme a 6 Hz rispettato. Criterio di precisione dell'esame mancato |
 
 **Primo modello di riferimento della Fase 4.** Una regressione ridge (α = 1, feature standardizzate) stima la severità dalle 19 feature, senza usare la velocità come ingresso; un classificatore ridge assegna la classe. Nell'addestramento i sani sono ridotti a 5 per velocità, come ogni livello di guasto (D52), e il classificatore pesa le classi in modo che contino allo stesso modo (D53). Validato escludendo a turno una velocità dall'addestramento, il modello stima la severità con un errore (radice dell'errore quadratico medio, RMSE) di 0,015–0,025 alle velocità interne (1800, 2000 rpm) e all'estremo inferiore (1500 rpm), e di 0,045 all'estremo superiore (3000 rpm); media 0,027. La classe è corretta in 270 prove su 280. Sui gruppi di verifica, mai usati in addestramento, l'errore vale 0,033 sulle velocità nuove (accuratezza 96,3 %) e 0,014 sulle severità nuove (accuratezza 100 %). Le stime delle severità mai viste (0,27 e 0,79) cadono in media a 0,262 e 0,783, quindi il modello interpola fra i livelli invece di riconoscere solo quelli di addestramento. Tutti gli errori di classificazione sono difetti gravi appena sopra la soglia (s = 0,6 e 0,67) attribuiti alla classe lieve, alle velocità estreme (3000 e 4000 rpm). Il sistema fornisce per ogni prova sia la severità stimata sia la classe del classificatore (D54): ricavare la classe dalla severità dà la stessa accuratezza, ma richiederebbe una soglia fra sano e guasto lieve priva di fonte. Vicino alla soglia lieve/grave la classe è incerta, perché la soglia è una convenzione e la stima ha un errore di qualche centesimo. Per questo, quando la severità stimata cade nella fascia 0,5 ± δ oppure le due uscite non concordano, la classe in uscita è "lieve/grave" (D55). La semiampiezza δ = 0,064 è il 95° percentile dell'errore misurato nella validazione. Con questa regola il 10 % circa delle prove risulta al limite (27 su 280 in validazione, 16 su 160 sulle velocità nuove, nessuna sulle severità nuove), e fra le prove con una classe netta non c'è alcun errore. Risultati replicati in modo indipendente in MATLAB (`script/verifiche/verifica_notebook_ridge.m`).
 
@@ -305,6 +299,8 @@ Sani e guasti sono separati da più di un ordine di grandezza. Lieve e grave son
 ### 9.3 Dimensioni misurate UNSW e rimozione del RUL (D77, D96)
 
 Le dimensioni dello sfaldamento nelle tre prove di vita UNSW (anello esterno) sono state digitalizzate dai grafici dell'articolo Zhang et al. (2022): **36 punti ottici** (errore di lettura `0,01–0,02 mm`). Nessuna misura supera `1,32 mm` nella fase iniziale ferma, confermando la soglia di `1,5 mm` tra `iniziale` e `in crescita`.
+
+Per il **cuscinetto 3** la v4 usa la serie B, confermata dai fermi del banco e dal confronto con la tesi di Zhuang (D108). I risultati storici v3.2 di questo capitolo usano il riferimento originale D77. Il confronto in §10.2 ricalcola la v3.2 con lo stesso riferimento corretto usato dalla v4. [Verifica dell'abbinamento](note_tecniche/fase7_note_tecniche.md#2-riferimento-ottico).
 
 Nella prima versione della v3 (06/12/2026) era stato esplorato anche il **RUL** bayesiano sulle 3 vite UNSW: con le misure ottiche vere l'intervallo al 90 % copriva 6 casi su 9, ma dalla sola vibrazione risultava 0/9 (andamento "a U" sotto ~4 mm). Poiché il RUL non è un requisito obbligatorio del corso, il 09/12/2026 è stato **rimosso definitivamente dagli obiettivi (D96)** e archiviato in `_archivio/v3_pre_pulizia_20261209/`, concentrando il sistema sui due compiti diagnostici verificabili: **rilevamento** e **stima della lunghezza / classe di severità**.
 
@@ -345,7 +341,7 @@ I modelli sono scelti **esclusivamente** tramite validazione incrociata a 5 part
 - **Soglia di allarme (D100):** uscita corretta in **`31/36`** misure: `17/19` sotto soglia (2 falsi allarmi: la prima registrazione del Test 1 e un punto da `1,32 mm` stimato `3,59 mm`) e **`14/17`** in allarme (mancati `3,92`, `4,20` e `5,10 mm`).
 - **Lunghezza in mm (mediana mobile causale su 5 registrazioni):**
   - Sopra `3,5 mm`: errore medio **`1,71 mm`**, sempre per difetto; le stime restano fra `2,1` e `4,8 mm` anche per difetti fino a `8,6 mm`.
-  - Sopra `2 mm`: errore medio **`1,40 mm`** (Test 1 `1,16`, Test 2 `0,81`, Test 3 `2,24 mm`), correlazione di rango `ρ = 0,84`; la sola misura fisica `L_spost_mm` dà `1,57 mm` (`ρ = 0,88`) e una stima costante pari alla mediana di allenamento (`3,85 mm`) dà `1,61 mm`.
+  - Da `2 mm` in su: errore medio storico **`1,399 mm`** su 23 misure (Test 1 `1,16`, Test 2 `0,81`, Test 3 `2,24 mm`), correlazione di rango `ρ = 0,84`. La sola misura fisica `L_spost_mm` dà `1,57 mm` (`ρ = 0,88`) e una stima costante pari alla mediana di allenamento (`3,85 mm`) dà `1,61 mm`.
   - Sotto `1,5 mm` (11 misure) le stime vanno da `1,9` a `7,3 mm`: la dimensione non si distingue.
 
 ![Andamento delle stime nelle tre vite UNSW](figure/v3_unsw_indicatore_U.png)
@@ -370,11 +366,58 @@ I limiti residui (dettagliati in `limiti_del_modello.md` §L13ter) sono:
 | **Lunghezza in mm** | **MAE `0,44 mm`** (`ρ = 0,92`) | UNSW: sopra `3,5 mm` MAE `1,71 mm` (stime `2,1–4,8 mm`), sopra `2 mm` `1,40 mm` (`ρ = 0,84`); sotto `1,5 mm` non distinguibile | ⚠ Solo indicativa |
 | **RUL** | — | Archiviato (non obbligatorio, D96) | — Escluso |
 
-## 10. Prossimi passi
+## 10. V4: lunghezza e allarme
+
+### 10.1 Metodo
+
+La sfera che attraversa lo sfaldamento scarica parzialmente il contatto. Nel supporto flottante questo produce un calo periodico nello spostamento. Il tachimetro permette di allineare molti passaggi alla frequenza di passaggio delle sfere sull'anello esterno (BPFO). La media riduce le vibrazioni del motore che seguono un altro ritmo.
+
+Il modello di contatto tiene conto della **larghezza trasversale** del difetto, oltre alla lunghezza lungo la pista, e della geometria del bordo. Il modello rapido calcola il calo in equilibrio quasi statico e si confronta con Simscape. La regressione usa due misure del calo, **larghezza a un livello del 20 % della profondità** e **profondità**, per stimare la lunghezza e il suo margine. Le simulazioni usano giri, carico e fondo estratto dalla prima registrazione di ciascun cuscinetto a ogni velocità. Gli esempi di addestramento e le loro lunghezze sono simulati. [Metodo e controlli](note_tecniche/fase7_note_tecniche.md#1-metodo-e-controlli).
+
+### 10.2 Confronto a 6 Hz
+
+Il confronto usa lo stesso riferimento ottico corretto e gli stessi abbinamenti per entrambe le versioni. Il MAE è la media del valore assoluto della differenza fra stima e misura di riferimento.
+
+| Indicatore | v3.2 con riferimento corretto | v4 |
+|---|---:|---:|
+| Errore medio, difetti da 2 mm in su (24 misure) | 1,16 mm | **0,24 mm** |
+| Errore massimo, difetti da 2 mm in su | 4,13 mm | 0,745 mm |
+| Allarmi corretti (lunghezza vera > 3,5 mm) | 16/17 | **17/17** |
+| Falsi allarmi (lunghezza vera ≤ 3,5 mm) | 1/18 | **1/18** |
+
+Il criterio d'allarme a 6 Hz è rispettato. I limiti di precisione di **0,20 mm** in media e di **0,50 mm** al massimo sono entrambi mancati. Il criterio interno sul simulato è anch'esso mancato, con **0,255 mm** di errore medio contro 0,20 mm. Le misure a 6 Hz hanno orientato alcune scelte del metodo. [Risultati v4](../v4/risultati/riassunto.json) · [Origine dei numeri](note_tecniche/fase7_note_tecniche.md#3-risultati-a-6-hz).
+
+![Stime e allarmi della v4 sulle prove UNSW a 6 Hz](figure/v4_figura_v4.png)
+
+### 10.3 Esame a 12, 15 e 20 Hz
+
+Il criterio fissato prima dell'apertura richiedeva 51 stime e un errore medio **≤ 0,25 mm**. Sono state valutate le registrazioni con difetto di almeno 2 mm entro 5.500 giri da un fermo. Le **51 registrazioni** corrispondono a **17 momenti a tre velocità** sugli stessi tre cuscinetti. Il campione era completo. Con **0,259 mm** di errore medio l'esame **non è passato**.
+
+| Velocità (Hz) | MAE (mm) | Errore massimo (mm) | Allarmi corretti | Falsi allarmi | Entro il margine |
+|---:|---:|---:|---:|---:|---:|
+| 12 | 0,265 | 0,694 | 11/11 | 2/6 | 15/17 |
+| 15 | 0,247 | 0,713 | 11/11 | 0/6 | 14/17 |
+| 20 | 0,265 | 0,682 | 11/11 | 0/6 | 13/17 |
+| **Tutte** | **0,259** | **0,713** | **33/33** | **2/18** | **42/51** |
+
+Il primo tentativo si è fermato prima di produrre stime per un errore di lettura del tachimetro (V22). L'esame è ripreso dopo la correzione, secondo il protocollo. La correzione successiva V23 riguarda la priorità del processo su Windows e lascia intatto il calcolo. La replica ha confermato le stime alla precisione del CSV. [Criteri](../v4/CRITERI.md) · [Risultati](../v4/risultati/esame_finale.json) · [Replica e impronte](note_tecniche/fase7_note_tecniche.md#4-esame-e-replica).
+
+![Esame finale della v4 a 12, 15 e 20 Hz](figure/v4_esame_finale.png)
+
+### 10.4 Limiti di utilizzo
+
+- **Dominio provato.** SKF 6205 su supporto flottante, a bassa velocità, con carico e giri noti. L'esame estende la verifica in velocità sullo stesso banco e sugli stessi tre cuscinetti. I dati UNSW a 6, 12, 15 e 20 Hz impiegati qui sono ormai tutti visti.
+- **Margine.** L'intervallo con copertura nominale del 90 % contiene **20/24** misure a 6 Hz e **42/51** nell'esame, circa l'82–83 %. I falsi allarmi v4 si concentrano vicino alla soglia (lunghezze vere 3,4–3,5 mm).
+- **Difetti piccoli.** Fra 2 mm e meno di 3,5 mm la stima è mediamente più corta di 0,34 mm a 6 Hz e 0,37 mm nell'esame. Una possibile causa è il contributo del foro iniziale e delle ammaccature alla misura ottica, a fronte di una risposta più debole nel calo. È un'ipotesi da verificare.
+- **Bordo consumato.** Nello studio di sensibilità simulato, conoscere il bordo riduce l'errore medio da 0,247 a 0,063 mm. Il confronto dipende dalla rappresentazione del bordo nel simulatore. [Dati e ipotesi](note_tecniche/fase7_note_tecniche.md#5-incertezza-del-bordo).
+
+![Effetto delle ipotesi sul bordo e degli altri parametri nel simulato](figure/v4_limite.png)
+
+## 11. Prossimi passi
 
 1. Revisione finale della pipeline pulita `ML/v3/` da parte del collega (`ML/v3/LEGGIMI.md`).
-2. Rimozione di `report/documentazione/Articolo Zhang 108466.pdf` dalla storia git (già inserito in `.gitignore`) prima di eventuale pubblicazione del repository.
-3. Facoltativo: aggiunta di un piccolo test cieco di solo rilevamento su cuscinetti sani reali mai visti (es. dataset NOVIC+ 6205) per verificare la specificità in modo completamente indipendente.
+2. Per una verifica futura della lunghezza, acquisire misure su altri cuscinetti e tenere un campione separato per l'esame. Per approfondire la sottostima fra 2 e 3,5 mm, documentare la forma del bordo e l'estensione del foro iniziale.
+3. Rimozione di `report/documentazione/Articolo Zhang 108466.pdf` dal tracciamento e dalla storia Git prima di un'eventuale pubblicazione.
 
 ---
 
@@ -385,9 +428,10 @@ I limiti residui (dettagliati in `limiti_del_modello.md` §L13ter) sono:
 | `setup_progetto.m` | Da lanciare all'inizio di ogni sessione MATLAB (imposta il path e la cache) |
 | `modello/` | v3 attiva: `parametri_v3.m`, `build_modello_v3.m` → `modello_v3.slx`; riferimento v1/v2: `modello_sano.slx`, `modello_guasto.slx`, `params_*.m`, `build_modello_*.m` |
 | `script/` | v3 attiva: `profilo_difetto.m`, `simula_prova_v3.m`, `salva_prova_v3.m`, `piano_dataset_v3.m`, `crea_piani_v3.m`, `genera_dataset_v3.m`, `lancia_notte_v3.m`, `stato_dataset_v3.m`, `acquisizione.m`, `fondo_reale_v3.m`, `estrai_feature_v3.m`, `lunghezza_da_spostamento.m`, `costruisci_tabella_v3.m`, `costruisci_feature_reali_v3.m`, `costruisci_feature_cwru_cieco_v3.m`, `figure_v3.py`, analisi UNSW (`analisi_unsw.m`, `rigidezza_carico_unsw.m`, `confronto_unsw_modello.m`, `risonanze_banchi_reali.m`, `digitalizza_unsw.py`); più script di riferimento v1/v2 |
-| `ML/` | `v3/`: pipeline attiva v3.1 senza RUL (`dati.py`, `esegui_v3.py`, `test_cieco_cwru.py`, `LEGGIMI.md`, `risultati/`); `classification.ipynb`: riferimento storico Fase 4 (`dati-v2`) |
+| `ML/` | `v3/`: rilevatore v3.2 e confronto storico della lunghezza. `classification.ipynb`: riferimento storico Fase 4 (`dati-v2`) |
+| `v4/` | Modello fisico, estrazione delle due misure, stima di lunghezza e allarme, risultati e riferimenti ottici |
 | `dati/` | File generati (fuori da git, distribuiti via GitHub Releases): `dataset_v3/` (8.050 prove + tabelle `feature_*.csv` e `feature_*_lunghezza.csv`), `cwru/`, `cwru_esteso/` (CWRU 1–3 hp), `unsw/` (Test 1–3 + `dimensioni_misurate.csv`), `fondo_reale_hust/`, più `dataset/` v2 |
-| `report/` | Questo report, `registro_decisioni.md` (D01–D98), `diario_modifiche.md`, `limiti_del_modello.md`, `spiegazioni_da_zero.md`, `guida_modello_sano.md`, `note_tecniche/` (`fase0`–`fase6`), `documentazione/`, `upgrade_futuri/`, `figure/` |
+| `report/` | Questo report, `registro_decisioni.md`, `diario_modifiche.md`, `limiti_del_modello.md`, `spiegazioni_da_zero.md`, `guida_modello_sano.md`, `note_tecniche/`, `documentazione/`, `upgrade_futuri/`, `figure/` |
 | `planning/` | Piani operativi delle fasi 0–5 e `piano_risimulazione.md` |
 | `_archivio/` | Versioni archiviate (mai cancellate), inclusi `v3_pre_pulizia_20261209/` (RUL, vecchi risultati, bozza `handoff_proposta_CWRU.md`) |
 | `_cache/` | File temporanei di Simulink (ignorati da git) |

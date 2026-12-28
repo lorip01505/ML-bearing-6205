@@ -1,0 +1,9 @@
+che_cosa,mm,nota
+"simulato, tutto incerto, come nella v4",0.247,errore medio da 2 mm in su
+"simulato, macchina nota",0.242,errore medio da 2 mm in su
+"simulato, forma della buca nota",0.235,errore medio da 2 mm in su
+"simulato, bordo consumato noto",0.063,errore medio da 2 mm in su
+banco a 6 Hz: la stima da una registrazione all'altra,0.047,"mediana dello scarto da una retta in 28 finestre di 5 registrazioni, 90 % sotto 0.13"
+due tesi che misurano le stesse buche,0.13,"25 misure, massimo 0.80"
+banco a 6 Hz: larghezza del calo con la correzione fissa migliore,0.212,"scelta guardando le risposte: non si puo' usare, e un altro metodo potrebbe fare meglio"
+banco a 6 Hz: la v4,0.24,massimo 0.74

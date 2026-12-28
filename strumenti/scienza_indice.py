@@ -1,4 +1,4 @@
-"""Verifiche di coerenza della v3.2 sulla cartella corrente, senza dati locali."""
+"""Verifiche di coerenza della v3.2 e della v4, senza dati locali."""
 import csv
 import json
 import math
@@ -8,6 +8,9 @@ from statistics import mean, median
 import sys
 
 import verifica_v32 as v
+
+RISULTATI_V4 = Path("v4/risultati")
+SOGLIA_ESAME_V4 = 0.25
 
 
 def righe(nome):
@@ -142,6 +145,94 @@ def controlla_documento(p, mae):
                     f"{p} D87, MAE UNSW atteso {mae:.3f} mm")
 
 
+def controlla_v4(documenti):
+    testi = {
+        p: re.sub(r"(?<=\d),(?=\d)", ".", re.sub(r"[*_`]", "", v.testo(p).casefold()))
+        for p in documenti
+    }
+    if not RISULTATI_V4.exists() and not any(
+        "difetti da 2 mm in su: errore medio" in testo for testo in testi.values()
+    ):
+        return  # Compatibilità con gli indici precedenti all'introduzione della v4.
+
+    banco = json.loads(v.testo(RISULTATI_V4 / "riassunto.json"))["unsw_6hz_gia_visti"]
+    esame = json.loads(v.testo(RISULTATI_V4 / "esame_finale.json"))
+    finale = esame["tutte"]
+    errore = esame["errore_medio_mm"]
+    v.controlla(esame["passato"] is False and errore > SOGLIA_ESAME_V4,
+                "v4: l'esame finale deve risultare non passato")
+    confronta(finale["errore_medio_mm"], errore, "v4: riepilogo esame")
+    v.controlla(finale["misure_da_2_mm"] == esame["registrazioni_con_voto"],
+                "v4: numero di registrazioni d'esame incoerente")
+
+    numero = r"(\d+(?:\.\d+)?)"
+    verdetto = r"non (?:è )?passato"
+    for p, testo in testi.items():
+        riepilogo = re.search(
+            rf"difetti da 2 mm in su: errore medio\s+{numero}\s*mm([^\n]*)", testo
+        )
+        v.controlla(riepilogo, f"{p} v4: riepilogo a 6 Hz mancante")
+        confronta(riepilogo[1], banco["errore_medio_mm"], f"{p} v4: errore medio a 6 Hz")
+        esami = re.findall(r"^(?:- )?esame (?:finale|v4)\b[^\n]*errore medio[^\n]*",
+                           testo, re.MULTILINE)
+        v.controlla(esami, f"{p} v4: riepilogo esame mancante")
+        for riga in esami:
+            valore = re.search(rf"errore medio\s+{numero}\s*mm", riga)
+            soglia = re.search(rf"soglia(?: prestabilita di| di)?\s+{numero}\s*mm", riga)
+            v.controlla(valore and soglia and re.search(verdetto, riga),
+                        f"{p} v4: il riepilogo deve indicare soglia ed esame non passato")
+            confronta(valore[1], errore, f"{p} v4: errore medio d'esame")
+            confronta(soglia[1], SOGLIA_ESAME_V4, f"{p} v4: soglia d'esame")
+            n = re.search(r"(\d+) registrazioni", riga)
+            v.controlla(n and int(n[1]) == esame["registrazioni_con_voto"],
+                        f"{p} v4: registrazioni d'esame incoerenti")
+        controlla_riepiloghi_v4(p, testo, riepilogo[2], esami[0], banco, finale, esame["per_velocita"])
+
+
+def controlla_riepiloghi_v4(p, testo, banco_riga, esame_riga, banco, finale, velocita):
+    def rapporti(testo_riga):
+        return re.findall(r"\b\d+/\d+\b", testo_riga)
+
+    def allarmi(dati):
+        return [dati["allarmi_visti"], dati["falsi_allarmi"]]
+
+    if p.name == "README.md":
+        for riga, dati in [(banco_riga, banco), (esame_riga, finale)]:
+            attesi = allarmi(dati)
+            if dati is finale:
+                attesi.append(dati["dentro_il_margine"])
+            v.controlla(rapporti(riga) == attesi, f"{p} v4: allarmi o copertura incoerenti")
+        misure = re.search(r"\bsu (\d+) misure; massimo (\d+(?:\.\d+)?) mm", banco_riga)
+        v.controlla(misure and int(misure[1]) == banco["misure_da_2_mm"],
+                    f"{p} v4: misure a 6 Hz incoerenti")
+        confronta(misure[2], banco["errore_massimo_mm"], f"{p} v4: massimo a 6 Hz")
+        return
+
+    v.controlla(rapporti(banco_riga) == allarmi(banco),
+                f"{p} v4: allarmi a 6 Hz incoerenti")
+    for etichetta, atteso in (
+        (rf"errore medio, difetti da 2 mm in su \({banco['misure_da_2_mm']} misure\)",
+         f"{banco['errore_medio_mm']:g} mm"),
+        (r"errore massimo, difetti da 2 mm in su", f"{banco['errore_massimo_mm']:g} mm"),
+        (r"allarmi corretti \(lunghezza vera > 3\.5 mm\)", banco["allarmi_visti"]),
+        (r"falsi allarmi \(lunghezza vera ≤ 3\.5 mm\)", banco["falsi_allarmi"]),
+    ):
+        valori = re.findall(rf"^\|\s*{etichetta}\s*\|[^|\n]+\|\s*([^|\n]+)\|",
+                            testo, re.MULTILINE)
+        v.controlla([valore.strip() for valore in valori] == [atteso],
+                    f"{p} v4: tabella a 6 Hz incoerente, atteso {atteso}")
+
+    for nome, dati in {**velocita, "tutte": finale}.items():
+        righe = re.findall(rf"^\|\s*{re.escape(nome)}\s*\|(.+)\|\s*$", testo, re.MULTILINE)
+        v.controlla(len(righe) == 1, f"{p} v4: riga d'esame {nome} mancante o duplicata")
+        campi = [campo.strip() for campo in righe[0].split("|")]
+        v.controlla(len(campi) == 5, f"{p} v4: riga d'esame {nome} incompleta")
+        for valore, chiave in zip(campi[:2], ("errore_medio_mm", "errore_massimo_mm")):
+            confronta(valore, dati[chiave], f"{p} v4: {nome}, {chiave}")
+        v.controlla(campi[2:] == [*allarmi(dati), dati["dentro_il_margine"]],
+                    f"{p} v4: {nome}, allarmi o copertura incoerenti")
+
+
 def main():
     # L'installazione del controllo può trovarsi fuori dalla copia dell'indice.
     v.ROOT = Path.cwd()
@@ -149,9 +240,13 @@ def main():
     m = json.loads(v.testo(v.TEST / "metriche.json"))
     mae = controlla_unsw(m["unsw"])
     controlla_simulato(m)
-    for p in (Path("README.md"), Path("report/report_progetto_meccatronica.md")):
+    documenti = (Path("README.md"), Path("report/report_progetto_meccatronica.md"))
+    for p in documenti:
         controlla_documento(p, mae)
     print("v3.2: mediane, abbinamenti, gruppi UNSW, fasce e riepiloghi coerenti.")
+    controlla_v4(documenti)
+    if RISULTATI_V4.exists():
+        print("v4: riepiloghi coerenti con i JSON. Esame finale non passato.")
 
 
 if __name__ == "__main__":

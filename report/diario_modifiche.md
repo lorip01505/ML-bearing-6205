@@ -6,6 +6,20 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 28/12/2026 — V4 definitiva: Git e documentazione
+
+**Cosa** — Sul ramo `v4-definitiva`, la v4 diventa il riferimento per lunghezza e allarme; il rilevatore sano/difetto resta v3.2. Registrate D107–D110 (D106 riservata a `codex/u17`). Esame finale riportato senza cambiare criterio: 0,259 mm, soglia 0,25 mm, non passato.
+
+**Perché** — Riunire le conclusioni già verificate e conservare sia il riferimento storico sia la prova di replica dopo V23. Il passo 1 protegge i fine riga della v4 con `.gitattributes`; la tabella MAT ricostruibile resta esclusa da Git.
+
+**File** — README, guida ML/v3, registro, report, spiegazioni, limiti, [note Fase 7](note_tecniche/fase7_note_tecniche.md), copie delle tre figure v4, U16–U19 e stato. Nessuna modifica al codice v4, alle tabelle protette o ai risultati.
+
+**Verifiche** — Passo 1: pre-commit superato (58 test Python e controlli MATLAB); impronta della replica valida. Passo 2: verifica documentale e controllo indipendente; dettagli nelle note Fase 7.
+
+**Passo 3** — Applicato l’aggiornamento approvato a REGOLE_PROGETTO.md. Estesi il controllo dei riepiloghi a 6 Hz e dell’esame v4 e la copia dei JSON dall’indice Git. Superati 39 test mirati, inclusi casi con numeri o verdetto alterati. La revisione indipendente ha individuato una lacuna nella tabella a 6 Hz del report, ora coperta da un test.
+
+**Aperti** — Verifiche finali del passo 4. Nessun commit o invio.
+
 ## 23/12/2026 — Controlli automatici locali prima del commit
 
 **Cosa** — Verifica dei file preparati per Git, dei rimandi e dei risultati, con prove più lunghe solo per le modifiche pertinenti. Installazione locale nella cartella principale.

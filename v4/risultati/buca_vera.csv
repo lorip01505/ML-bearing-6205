@@ -1,0 +1,9 @@
+caso,larghezza_20_mm,larghezza_30_mm,larghezza_50_mm,profondita_um
+accelerometro,6.74,6.4,5.73,16.2
+cella di carico,6.91,6.46,5.6,
+"calcolo, autori, larga 4.5 mm",6.63,6.36,4.94,13.5
+"calcolo, autori, larga 5.5 mm",6.5,6.19,4.78,16.9
+"calcolo, autori, larga 6.5 mm",6.23,5.05,3.42,17.9
+"calcolo, raggio_vero, larga 4.5 mm",6.85,6.62,6.21,13.8
+"calcolo, raggio_vero, larga 5.5 mm",6.7,6.45,6,18.3
+"calcolo, raggio_vero, larga 6.5 mm",6.57,6.28,5.72,22.3
