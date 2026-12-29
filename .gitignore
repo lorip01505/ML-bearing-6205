@@ -16,3 +16,9 @@ graphify-out/
 /report/storico/handoff_per_claude_v3.1.md
 v4/fisica/tabella_contatto.mat
 !/.gitattributes
+
+# Sito: librerie, build e risultati dei test (si rigenerano)
+sito/node_modules/
+sito/dist/
+sito/test-results/
+sito/playwright-report/

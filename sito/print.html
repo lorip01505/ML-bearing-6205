@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title data-i18n="print.title">Measuring a spall from vibration</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/styles/site.css" />
+    <link rel="stylesheet" href="./src/styles/charts.css" />
+    <link rel="stylesheet" href="./src/styles/sections.css" />
+    <link rel="stylesheet" href="./src/styles/rig.css" />
+    <link rel="stylesheet" href="./src/styles/print.css" />
+    <script type="module" src="./src/print.ts"></script>
+  </head>
+  <body class="pdf">
+    <!-- 1. Cover -->
+    <section class="page cover">
+      <p class="cover__kicker" data-i18n="print.kicker"></p>
+      <h1 class="cover__title wide" data-i18n="print.title"></h1>
+      <p class="cover__subtitle" data-i18n="print.subtitle"></p>
+      <img class="cover__render" id="cover-render" alt="" />
+      <div class="cover__foot">
+        <p class="cover__name wide">6205</p>
+        <div>
+          <p data-i18n="print.authors"></p>
+          <p data-i18n="print.edition"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. In numbers -->
+    <section class="page">
+      <header class="page__head"><span class="eyebrow" data-i18n="print.summaryTitle"></span></header>
+      <h2 class="wide page__title" data-i18n="results.title"></h2>
+      <p class="page__lede" data-i18n="results.lede"></p>
+      <div class="stats" id="results-stats"></div>
+      <h3 class="wide page__subtitle" data-i18n="print.howTitle"></h3>
+      <ol class="steps steps--print">
+        <li><span class="steps__n">01</span><h3 data-i18n="method.s1Title"></h3><p data-i18n="method.s1"></p></li>
+        <li><span class="steps__n">02</span><h3 data-i18n="method.s2Title"></h3><p data-i18n="method.s2"></p></li>
+        <li><span class="steps__n">03</span><h3 data-i18n="method.s3Title"></h3><p data-i18n="method.s3"></p></li>
+        <li><span class="steps__n">04</span><h3 data-i18n="method.s4Title"></h3><p data-i18n="method.s4"></p></li>
+        <li><span class="steps__n">05</span><h3 data-i18n="method.s5Title"></h3><p data-i18n="method.s5"></p></li>
+      </ol>
+      <footer class="page__foot"><span data-i18n="print.title"></span><i></i><span class="page__n">2</span></footer>
+    </section>
+
+    <!-- 3. The rig -->
+    <section class="page">
+      <header class="page__head"><span class="eyebrow" data-i18n="rig.c0.eyebrow"></span></header>
+      <h2 class="wide page__title" data-i18n="rig.c0.title"></h2>
+      <p class="page__lede" data-i18n="rig.c0.body"></p>
+      <img class="print-rig" id="rig-render" alt="" />
+      <table class="twin twin--print">
+        <thead>
+          <tr>
+            <th scope="col" data-i18n="rig.twin.colRig"></th>
+            <th scope="col" data-i18n="rig.twin.colModel"></th>
+            <th scope="col" data-i18n="rig.twin.colFile"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><span class="twin__n">09</span> <span data-i18n="rig.twin.r1a"></span></th>
+            <td data-i18n="rig.twin.r1b"></td>
+            <td class="twin__files"><code>v4/fisica/cuscinetto.py</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="twin__n">06</span> <span data-i18n="rig.twin.r2a"></span></th>
+            <td data-i18n="rig.twin.r2b"></td>
+            <td class="twin__files"><code>v4/fisica/cuscinetto.py</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="twin__n">13</span> <span data-i18n="rig.twin.r3a"></span></th>
+            <td data-i18n="rig.twin.r3b"></td>
+            <td class="twin__files"><code>v4/fisica/tabella_contatto.py</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="twin__n">11</span> <span data-i18n="rig.twin.r4a"></span></th>
+            <td data-i18n="rig.twin.r4b"></td>
+            <td class="twin__files"><code>v4/fisica/modello_rapido.py</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="twin__n">12</span> <span data-i18n="rig.twin.r5a"></span></th>
+            <td data-i18n="rig.twin.r5b"></td>
+            <td class="twin__files"><code>v4/ml/misure_banco.py</code><code>v4/misure/calo.py</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="twin__n">10</span> <span data-i18n="rig.twin.r10a"></span></th>
+            <td data-i18n="rig.twin.r10b"></td>
+            <td class="twin__files"><code>v4/fisica/controllo_buca_vera.py</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="twin__n">08</span> <span data-i18n="rig.twin.r6a"></span></th>
+            <td data-i18n="rig.twin.r6b"></td>
+            <td class="twin__files"><code>v4/misure/calo.py</code><code>v4/misure/inseguimento.py</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="twin__n">14</span> <span data-i18n="rig.twin.r7a"></span></th>
+            <td data-i18n="rig.twin.r7b"></td>
+            <td class="twin__files"><code>v4/ml/prove_simulate.py</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="twin__n">3D</span> <span data-i18n="rig.twin.r8a"></span></th>
+            <td data-i18n="rig.twin.r8b"></td>
+            <td class="twin__files"><code>v4/simscape/modello_v4.slx</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="twin__n">13</span> <span data-i18n="rig.twin.r9a"></span></th>
+            <td data-i18n="rig.twin.r9b"></td>
+            <td class="twin__files"><code>v4/riferimento/dimensioni_corrette.csv</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="page__text small print-rig__note" data-i18n="rig.drawn"></p>
+      <footer class="page__foot"><span data-i18n="print.title"></span><i></i><span class="page__n">3</span></footer>
+    </section>
+
+    <!-- 4. The signal -->
+    <section class="page">
+      <header class="page__head"><span class="eyebrow" data-i18n="film.c3.label"></span></header>
+      <h2 class="wide page__title" data-i18n="film.c3.title"></h2>
+      <p class="page__lede" data-i18n="film.c3.body"></p>
+      <figure class="chart print-chart print-chart--tall"><svg id="print-rhythm"></svg></figure>
+      <h3 class="wide page__subtitle" data-i18n="film.c4.title"></h3>
+      <p class="page__text" data-i18n="film.c4.body"></p>
+      <figure class="chart print-chart"><svg id="print-two"></svg></figure>
+      <footer class="page__foot"><span data-i18n="print.title"></span><i></i><span class="page__n">4</span></footer>
+    </section>
+
+    <!-- 5. Results at 6 rev/s -->
+    <section class="page">
+      <header class="page__head"><span class="eyebrow" data-i18n="print.resultsTitle"></span></header>
+      <div class="print-split">
+        <div class="chart" id="results-chart">
+          <div class="chart-box print-chart print-chart--square"><svg></svg></div>
+          <p class="note" data-i18n="results.note"></p>
+        </div>
+        <div>
+          <h3 class="wide page__subtitle page__subtitle--first" data-i18n="results.bandsTitle"></h3>
+          <dl class="bands" id="results-bands"></dl>
+          <p class="note" data-i18n="results.caveat"></p>
+          <p class="note" data-i18n="results.v32"></p>
+        </div>
+      </div>
+      <h3 class="wide page__subtitle" data-i18n="lives.title"></h3>
+      <p class="page__text" data-i18n="lives.lede"></p>
+      <div class="lives lives--print" id="lives-grid"></div>
+      <footer class="page__foot"><span data-i18n="print.title"></span><i></i><span class="page__n">5</span></footer>
+    </section>
+
+    <!-- 6. Blind test -->
+    <section class="page">
+      <header class="page__head"><span class="eyebrow" data-i18n="print.examTitle"></span></header>
+      <h2 class="wide page__title" data-i18n="exam.title"></h2>
+      <p class="page__lede" data-i18n="exam.lede"></p>
+      <div class="chart print-chart print-chart--gauge" id="exam-gauge"><svg></svg></div>
+      <div class="print-split">
+        <ol class="timeline timeline--print" id="exam-timeline"></ol>
+        <div class="chart">
+          <div class="chart-box print-chart" id="exam-speeds"><svg></svg></div>
+          <p class="note" data-i18n="exam.bearings"></p>
+        </div>
+      </div>
+      <ul class="facts facts--print">
+        <li data-i18n-html="exam.f1"></li>
+        <li data-i18n-html="exam.f2"></li>
+        <li data-i18n-html="exam.f3"></li>
+        <li data-i18n-html="exam.f4"></li>
+      </ul>
+      <footer class="page__foot"><span data-i18n="print.title"></span><i></i><span class="page__n">6</span></footer>
+    </section>
+
+    <!-- 7. Where the error comes from -->
+    <section class="page">
+      <header class="page__head"><span class="eyebrow" data-i18n="print.errorTitle"></span></header>
+      <h2 class="wide page__title" data-i18n="error.title"></h2>
+      <p class="page__lede" data-i18n="error.lede"></p>
+      <figure class="chart edge-drawing print-chart" id="edge-drawing"><svg></svg></figure>
+      <h3 class="wide page__subtitle" data-i18n="error.barsTitle"></h3>
+      <div class="chart chart-box print-chart print-chart--bars" id="error-bars"><svg></svg></div>
+      <ul class="facts facts--print">
+        <li data-i18n-html="error.f1"></li>
+        <li data-i18n-html="error.f2"></li>
+        <li data-i18n-html="error.f3"></li>
+      </ul>
+      <p class="note" data-i18n="error.caveat"></p>
+      <footer class="page__foot"><span data-i18n="print.title"></span><i></i><span class="page__n">7</span></footer>
+    </section>
+
+    <!-- 8. Method -->
+    <section class="page">
+      <header class="page__head"><span class="eyebrow" data-i18n="print.methodTitle"></span></header>
+      <h3 class="wide page__subtitle page__subtitle--first" data-i18n="method.changesTitle"></h3>
+      <ul class="facts facts--print">
+        <li data-i18n-html="method.ch1"></li>
+        <li data-i18n-html="method.ch2"></li>
+        <li data-i18n-html="method.ch3"></li>
+        <li data-i18n-html="method.ch4"></li>
+      </ul>
+      <h3 class="wide page__subtitle" data-i18n="method.checksTitle"></h3>
+      <ul class="facts facts--print">
+        <li data-i18n-html="method.k1"></li>
+        <li data-i18n-html="method.k2"></li>
+        <li data-i18n-html="method.k3"></li>
+        <li data-i18n-html="method.k4"></li>
+        <li data-i18n-html="method.k5"></li>
+      </ul>
+      <h3 class="wide page__subtitle" data-i18n="method.logTitle"></h3>
+      <dl class="log__list log__list--print">
+        <div><dt>V17</dt><dd data-i18n="method.v17"></dd></div>
+        <div><dt>V18</dt><dd data-i18n="method.v18"></dd></div>
+        <div><dt>V19</dt><dd data-i18n="method.v19"></dd></div>
+        <div><dt>V21</dt><dd data-i18n="method.v21"></dd></div>
+        <div><dt>V22</dt><dd data-i18n="method.v22"></dd></div>
+        <div><dt>V23</dt><dd data-i18n="method.v23"></dd></div>
+      </dl>
+      <footer class="page__foot"><span data-i18n="print.title"></span><i></i><span class="page__n">8</span></footer>
+    </section>
+
+    <!-- 9. Limits, sources, credits -->
+    <section class="page">
+      <header class="page__head"><span class="eyebrow" data-i18n="print.sourcesTitle"></span></header>
+      <h3 class="wide page__subtitle page__subtitle--first" data-i18n="limits.title"></h3>
+      <ul class="facts facts--print facts--small">
+        <li data-i18n-html="limits.l1"></li>
+        <li data-i18n-html="limits.l2"></li>
+        <li data-i18n-html="limits.l3"></li>
+        <li data-i18n-html="limits.l4"></li>
+        <li data-i18n-html="limits.l5"></li>
+        <li data-i18n-html="limits.l6"></li>
+        <li data-i18n-html="limits.l7"></li>
+      </ul>
+      <div class="print-split">
+        <div>
+          <h3 class="wide page__subtitle" data-i18n="team.sourcesTitle"></h3>
+          <ol class="sources">
+            <li><span data-i18n-html="team.src1"></span> doi:10.1016/j.ymssp.2021.108466</li>
+            <li><span data-i18n-html="team.src2"></span> doi:10.26190/unsworks/1601</li>
+            <li><span data-i18n-html="team.src3"></span> doi:10.26190/unsworks/22557</li>
+            <li><span data-i18n-html="team.src4"></span> doi:10.1080/10402000903226325</li>
+            <li><span data-i18n-html="team.src5"></span> doi:10.2474/trol.14.254</li>
+          </ol>
+        </div>
+        <div>
+          <h3 class="wide page__subtitle" data-i18n="team.title"></h3>
+          <p class="page__text"><strong>Lorenzo Pirini</strong> · <strong>Sirio Trentin</strong></p>
+          <p class="page__text" data-i18n="team.together"></p>
+          <h3 class="wide page__subtitle" data-i18n="team.dataTitle"></h3>
+          <p class="page__text" data-i18n="team.data"></p>
+          <p class="page__text small">Mendeley Data · doi:10.17632/h4df4mgrfb.3</p>
+          <p class="page__text small"><span data-i18n="print.site"></span>: <span id="site-url"></span></p>
+          <p class="page__text small" data-i18n="footer.numbers"></p>
+        </div>
+      </div>
+      <footer class="page__foot"><span data-i18n="print.title"></span><i></i><span class="page__n">9</span></footer>
+    </section>
+  </body>
+</html>

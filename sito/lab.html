@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title data-i18n="meta.labTitle">Lab · 6205</title>
+    <meta name="description" data-i18n-attr="content:meta.labDescription" content="Every recording of three bearings run to failure: the dip, the estimate and the microscope." />
+    <meta name="theme-color" content="#ecebe5" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="%VITE_SITE_URL%/lab" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Lab · 6205" />
+    <meta property="og:description" content="Every recording of three bearings run to failure: the dip, the estimate and the microscope." />
+    <meta property="og:image" content="%VITE_SITE_URL%/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./src/styles/site.css" />
+    <link rel="stylesheet" href="./src/styles/charts.css" />
+    <link rel="stylesheet" href="./src/styles/sections.css" />
+    <link rel="stylesheet" href="./src/styles/lab.css" />
+    <script type="module" src="./src/lab.ts"></script>
+  </head>
+  <body data-page="lab">
+    <a class="skip-link" href="#life" data-i18n="nav.skipToContent">Skip to content</a>
+
+    <header class="nav" data-tone="sheet">
+      <a class="nav__mark" href="./" data-i18n-attr="aria-label:nav.home">6205</a>
+      <nav class="nav__subjects" data-i18n-attr="aria-label:nav.pages">
+        <a class="nav__subject" href="./" data-i18n="nav.story">Story</a>
+        <a class="nav__subject" href="./rig.html" data-i18n="nav.rig">Rig</a>
+        <a class="nav__subject" href="./lab.html" aria-current="page" data-i18n="nav.lab">Lab</a>
+      </nav>
+      <nav class="nav__sections" data-i18n-attr="aria-label:nav.sections">
+        <a class="nav__link" href="./#results" data-i18n="nav.results">Results</a>
+        <a class="nav__link" href="./#exam" data-i18n="nav.exam">Blind test</a>
+        <a class="nav__link" href="./#method" data-i18n="nav.method">Method</a>
+        <a class="nav__link" href="./#downloads" data-i18n="nav.downloads">Downloads</a>
+      </nav>
+      <div class="nav__language" role="group" data-i18n-attr="aria-label:nav.language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false">IT</button>
+      </div>
+    </header>
+
+    <main class="lab">
+      <section class="sheet lab__intro" data-nav="light">
+        <div class="sheet__head">
+          <p class="eyebrow" data-i18n="lab.eyebrow"></p>
+          <h1 class="wide title-xl" data-i18n="lab.title"></h1>
+          <p class="lede" data-i18n="lab.lede"></p>
+        </div>
+        <div class="lab__controls">
+          <div class="lab__control">
+            <span class="toggle__label" data-i18n="lab.bearing"></span>
+            <div class="toggle" role="group" id="lab-bearings" data-i18n-attr="aria-label:lab.bearing"></div>
+          </div>
+          <div class="lab__control">
+            <span class="toggle__label" data-i18n="lab.speeds"></span>
+            <div class="toggle" role="group" id="lab-speeds" data-i18n-attr="aria-label:lab.speeds">
+              <button type="button" data-speeds="six" aria-pressed="true" data-i18n="lab.speed6"></button>
+              <button type="button" data-speeds="exam" aria-pressed="true" data-i18n="lab.speedExam"></button>
+              <button type="button" data-speeds="v32" aria-pressed="false" data-i18n="lab.showV32"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet lab__life" id="life" data-nav="light">
+        <h2 class="wide title-m" id="lab-life-title"></h2>
+        <div class="chart chart-box lab__timeline" id="lab-timeline" tabindex="0" role="application" data-i18n-attr="aria-label:lab.hint"><svg></svg></div>
+        <p class="legend" id="lab-legend"></p>
+        <p class="note" data-i18n="lab.hint"></p>
+      </section>
+
+      <section class="sheet sheet--deep lab__dip" data-nav="light">
+        <div class="lab__dip-grid">
+          <div>
+            <h2 class="wide title-m" data-i18n="lab.dipTitle"></h2>
+            <div class="chart chart-box lab__dip-chart" id="lab-dip"><svg></svg></div>
+            <p class="legend" id="lab-dip-legend"></p>
+          </div>
+          <aside class="lab__panel">
+            <dl class="lab__readouts" id="lab-readouts"></dl>
+            <p class="note" id="lab-role"></p>
+            <h3 class="wide lab__cloud-title" data-i18n="lab.cloudTitle"></h3>
+            <p class="small" data-i18n="lab.cloudLede"></p>
+            <div class="chart chart-box lab__cloud" id="lab-cloud"><svg></svg></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="sheet lab__physics" data-nav="light">
+        <div class="sheet__head">
+          <p class="eyebrow" data-i18n="film.c5.label"></p>
+          <h2 class="wide title-l" data-i18n="lab.physicsTitle"></h2>
+          <p class="lede" data-i18n="lab.physicsLede"></p>
+        </div>
+        <div class="lab__physics-grid">
+          <div class="lab__physics-controls">
+            <label class="slider">
+              <span class="slider__head"><span data-i18n="lab.physicsLength"></span><output id="phys-length-out"></output></span>
+              <input type="range" id="phys-length" min="0" max="36" step="1" value="18" />
+            </label>
+            <div class="lab__control">
+              <span class="toggle__label" data-i18n="lab.physicsEdge"></span>
+              <div class="toggle" role="group" id="phys-edge">
+                <button type="button" data-edge="0" aria-pressed="false" data-i18n="lab.edgeLow"></button>
+                <button type="button" data-edge="1" aria-pressed="true" data-i18n="lab.edgeMid"></button>
+                <button type="button" data-edge="2" aria-pressed="false" data-i18n="lab.edgeHigh"></button>
+              </div>
+            </div>
+            <div class="lab__control">
+              <span class="toggle__label" data-i18n="lab.physicsLoad"></span>
+              <div class="toggle" role="group" id="phys-load">
+                <button type="button" data-load="10.5" aria-pressed="true">10.5 kN</button>
+                <button type="button" data-load="7" aria-pressed="false">7 kN</button>
+              </div>
+            </div>
+            <dl class="readout" id="phys-readout"></dl>
+          </div>
+          <div class="chart chart-box" id="phys-chart"><svg></svg></div>
+        </div>
+        <p class="legend" id="phys-legend"></p>
+      </section>
+    </main>
+
+    <footer class="footer" data-nav="dark">
+      <p class="footer__mark wide" aria-hidden="true">6205</p>
+      <div class="footer__grid">
+        <div>
+          <p data-i18n="footer.made"></p>
+          <p class="small" data-i18n="footer.numbers"></p>
+        </div>
+        <div>
+          <p class="small" data-i18n="footer.more"></p>
+          <p><a href="https://rc.lorenzopirini.com" rel="noopener">DATUM-1 · rc.lorenzopirini.com</a></p>
+        </div>
+        <div>
+          <p><a href="./" data-i18n="lab.back"></a></p>
+          <p><a href="./rig.html" data-i18n="nav.rig"></a></p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

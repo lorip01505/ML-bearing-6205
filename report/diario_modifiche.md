@@ -6,6 +6,20 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 29/12/2026 — Sito di conclusione del progetto
+
+**Cosa** — Nuova cartella `sito/`: racconto in inglese con bottone per l'italiano, film in 3D a capitoli, laboratorio con ogni registrazione, scheda tecnica PDF in due lingue, anteprima dei link, immagini e testo per LinkedIn. Stile del sito `rc.lorenzopirini.com`. Crediti: Lorenzo Pirini e Sirio Trentin.
+
+**Perché** — Concludere il progetto con un racconto pubblicabile sul sottodominio di Lorenzo.
+
+**File** — [Guida del sito](../sito/README.md), [piano](../planning/2026-12-28-sito.md), riga nel README, `.gitignore`. I numeri arrivano dalla v4 tramite `sito/scripts/esporta_dati.py`, in sola lettura. Nessuna modifica a `v4/`, `ML/`, ai dati o al report: l'impronta del codice v4 resta quella pubblicata.
+
+**Verifiche** — Test dei numeri contro i JSON della v4, con l'esame ricalcolato riga per riga dal CSV; test dei testi nelle due lingue; prove nel browser su PC e telefono, senza 3D e con la politica di sicurezza di Vercel; PDF di otto pagine controllati a vista.
+
+**Aperti** — Pubblicazione su Vercel, scelta del sottodominio, revisione dei testi con Sirio e commit: li fa Lorenzo. Prima di rendere pubblica la repo va tolto dalla storia Git l'articolo riservato.
+
+**Aggiunta: il banco prova** — Nuova pagina `sito/rig.html`: il banco UNSW in 3D, disegnato dalla sua descrizione pubblicata, con un film a 9 capitoli (motore, albero, giri, carico, cella di carico, sensori, cuscinetto), una finestra per girarlo, aprirlo e cliccare i 14 pezzi, la tabella "pezzo del banco → file della v4" e la struttura del progetto in 5 passi. Anteprima nella pagina principale, voce "Banco" nel menu, una pagina in più nel PDF (ora 9). Rigidezze, carichi e campionamento arrivano dalla v4 e da un file UNSW (`summary.rig`). Nuovi test: numeri del banco contro `v4/fisica/cuscinetto.py`, la pagina su PC e telefono, senza 3D e con la CSP, e l'esistenza di ogni file citato nella tabella. Nessuna modifica a `v4/`.
+
 ## 28/12/2026 — V4 definitiva: Git e documentazione
 
 **Cosa** — Sul ramo `v4-definitiva`, la v4 diventa il riferimento per lunghezza e allarme; il rilevatore sano/difetto resta v3.2. Registrate D107–D110 (D106 riservata a `codex/u17`). Esame finale riportato senza cambiare criterio: 0,259 mm, soglia 0,25 mm, non passato.

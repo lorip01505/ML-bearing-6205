@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title data-i18n="meta.rigTitle">The rig · 6205</title>
+    <meta name="description" data-i18n-attr="content:meta.rigDescription" content="The UNSW test rig where three 6205 bearings ran to failure, part by part, and where each part enters our work." />
+    <meta name="theme-color" content="#dcdbd5" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="%VITE_SITE_URL%/rig" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="The rig · 6205" />
+    <meta property="og:description" content="The UNSW test rig where three 6205 bearings ran to failure, part by part, and where each part enters our work." />
+    <meta property="og:image" content="%VITE_SITE_URL%/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./src/styles/site.css" />
+    <link rel="stylesheet" href="./src/styles/film.css" />
+    <link rel="stylesheet" href="./src/styles/sections.css" />
+    <link rel="stylesheet" href="./src/styles/rig.css" />
+    <script type="module" src="./src/rigpage.ts"></script>
+  </head>
+  <body data-page="rig">
+    <a class="skip-link" href="#twin" data-i18n="nav.skipToContent">Skip to content</a>
+
+    <header class="nav" data-tone="light">
+      <a class="nav__mark" href="./" data-i18n-attr="aria-label:nav.home">6205</a>
+      <nav class="nav__subjects" data-i18n-attr="aria-label:nav.pages">
+        <a class="nav__subject" href="./" data-i18n="nav.story">Story</a>
+        <a class="nav__subject" href="./rig.html" aria-current="page" data-i18n="nav.rig">Rig</a>
+        <a class="nav__subject" href="./lab.html" data-i18n="nav.lab">Lab</a>
+      </nav>
+      <nav class="nav__sections" data-i18n-attr="aria-label:nav.sections">
+        <a class="nav__link" href="#twin" data-i18n="rig.twin.eyebrow">Rig and model</a>
+        <a class="nav__link" href="#flow" data-i18n="rig.flow.eyebrow">Structure</a>
+        <button class="nav__link nav__button" type="button" data-action="explore" data-i18n="rig.explore">Explore in 3D</button>
+      </nav>
+      <div class="nav__language" role="group" data-i18n-attr="aria-label:nav.language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="it" aria-pressed="false">IT</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="film film--rig" id="film" data-i18n-attr="aria-label:rig.film.label">
+        <div class="film__stage" data-tone="light" data-chapter="0">
+          <canvas class="film__canvas" aria-hidden="true"></canvas>
+          <div class="film__fallback" hidden><p data-i18n="rig.noWebgl"></p></div>
+          <div class="rig-veil" aria-hidden="true"></div>
+          <div class="rig-tags" aria-hidden="true"></div>
+
+          <div class="captions">
+            <article class="caption rig-opening" data-chapter="0">
+              <p class="eyebrow" data-i18n="rig.c0.eyebrow"></p>
+              <h1 class="wide rig-opening__title" data-i18n="rig.c0.title"></h1>
+              <p class="caption__body" data-i18n="rig.c0.body"></p>
+              <dl class="readout">
+                <div><dt data-i18n="rig.c0.k1"></dt><dd data-i18n="rig.c0.v1"></dd></div>
+                <div><dt data-i18n="rig.c0.k2"></dt><dd data-i18n="rig.c0.v2"></dd></div>
+                <div><dt data-i18n="rig.c0.k3"></dt><dd data-i18n="rig.c0.v3"></dd></div>
+              </dl>
+              <div class="caption__actions">
+                <button class="button button--solid" type="button" data-action="watch" aria-pressed="false">
+                  <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor" /></svg><span data-i18n="film.watch">Watch the film</span>
+                </button>
+                <button class="button" type="button" data-action="explore"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l4.5 2.5v5L6 11 1.5 8.5v-5zM1.5 3.5L6 6l4.5-2.5M6 6v5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linejoin="round" /></svg><span data-i18n="rig.explore">Explore in 3D</span></button>
+                <span class="caption__hint" data-i18n="film.orScroll">or scroll</span>
+              </div>
+            </article>
+
+            <article class="caption rig-caption" data-chapter="1">
+              <p class="rig-caption__count">01 <span>/ 08</span></p>
+              <h2 class="caption__title wide" data-i18n="rig.c1.title"></h2>
+              <p class="caption__body" data-i18n="rig.c1.body"></p>
+              <div class="caption__note">
+                <p class="caption__note-label" data-i18n="rig.inProject"></p>
+                <p data-i18n="rig.c1.note"></p>
+              </div>
+              <dl class="readout">
+                <div><dt data-i18n="rig.c1.k1"></dt><dd data-i18n="rig.c1.v1"></dd></div>
+                <div><dt data-i18n="rig.c1.k2"></dt><dd data-i18n="rig.c1.v2"></dd></div>
+                <div><dt data-i18n="rig.c1.k3"></dt><dd data-i18n="rig.c1.v3"></dd></div>
+              </dl>
+            </article>
+
+            <article class="caption rig-caption" data-chapter="2">
+              <p class="rig-caption__count">02 <span>/ 08</span></p>
+              <h2 class="caption__title wide" data-i18n="rig.c2.title"></h2>
+              <p class="caption__body" data-i18n="rig.c2.body"></p>
+              <div class="caption__note">
+                <p class="caption__note-label" data-i18n="rig.inProject"></p>
+                <p data-i18n="rig.c2.note"></p>
+              </div>
+              <dl class="readout">
+                <div><dt data-i18n="rig.c2.k1"></dt><dd data-i18n="rig.c2.v1"></dd></div>
+                <div><dt data-i18n="rig.c2.k2"></dt><dd data-i18n="rig.c2.v2"></dd></div>
+                <div><dt data-i18n="rig.c2.k3"></dt><dd data-i18n="rig.c2.v3"></dd></div>
+              </dl>
+            </article>
+
+            <article class="caption rig-caption" data-chapter="3">
+              <p class="rig-caption__count">03 <span>/ 08</span></p>
+              <h2 class="caption__title wide" data-i18n="rig.c3.title"></h2>
+              <p class="caption__body" data-i18n="rig.c3.body"></p>
+              <div class="caption__note">
+                <p class="caption__note-label" data-i18n="rig.inProject"></p>
+                <p data-i18n="rig.c3.note"></p>
+              </div>
+              <dl class="readout">
+                <div><dt data-i18n="rig.c3.k1"></dt><dd data-i18n="rig.c3.v1"></dd></div>
+                <div><dt data-i18n="rig.c3.k2"></dt><dd data-i18n="rig.c3.v2"></dd></div>
+                <div><dt data-i18n="rig.c3.k3"></dt><dd data-i18n="rig.c3.v3"></dd></div>
+              </dl>
+            </article>
+
+            <article class="caption rig-caption" data-chapter="4">
+              <p class="rig-caption__count">04 <span>/ 08</span></p>
+              <h2 class="caption__title wide" data-i18n="rig.c4.title"></h2>
+              <p class="caption__body" data-i18n="rig.c4.body"></p>
+              <div class="caption__note">
+                <p class="caption__note-label" data-i18n="rig.inProject"></p>
+                <p data-i18n="rig.c4.note"></p>
+              </div>
+              <dl class="readout">
+                <div><dt data-i18n="rig.c4.k1"></dt><dd data-i18n="rig.c4.v1"></dd></div>
+                <div><dt data-i18n="rig.c4.k2"></dt><dd data-i18n="rig.c4.v2"></dd></div>
+                <div><dt data-i18n="rig.c4.k3"></dt><dd data-i18n="rig.c4.v3"></dd></div>
+              </dl>
+            </article>
+
+            <article class="caption rig-caption" data-chapter="5">
+              <p class="rig-caption__count">05 <span>/ 08</span></p>
+              <h2 class="caption__title wide" data-i18n="rig.c5.title"></h2>
+              <p class="caption__body" data-i18n="rig.c5.body"></p>
+              <div class="caption__note">
+                <p class="caption__note-label" data-i18n="rig.inProject"></p>
+                <p data-i18n="rig.c5.note"></p>
+              </div>
+              <dl class="readout">
+                <div><dt data-i18n="rig.c5.k1"></dt><dd data-i18n="rig.c5.v1"></dd></div>
+                <div><dt data-i18n="rig.c5.k2"></dt><dd data-i18n="rig.c5.v2"></dd></div>
+                <div><dt data-i18n="rig.c5.k3"></dt><dd data-i18n="rig.c5.v3"></dd></div>
+              </dl>
+            </article>
+
+            <article class="caption rig-caption" data-chapter="6">
+              <p class="rig-caption__count">06 <span>/ 08</span></p>
+              <h2 class="caption__title wide" data-i18n="rig.c6.title"></h2>
+              <p class="caption__body" data-i18n="rig.c6.body"></p>
+              <div class="caption__note">
+                <p class="caption__note-label" data-i18n="rig.inProject"></p>
+                <p data-i18n="rig.c6.note"></p>
+              </div>
+              <dl class="readout">
+                <div><dt data-i18n="rig.c6.k1"></dt><dd data-i18n="rig.c6.v1"></dd></div>
+                <div><dt data-i18n="rig.c6.k2"></dt><dd data-i18n="rig.c6.v2"></dd></div>
+                <div><dt data-i18n="rig.c6.k3"></dt><dd data-i18n="rig.c6.v3"></dd></div>
+              </dl>
+            </article>
+
+            <article class="caption rig-caption" data-chapter="7">
+              <p class="rig-caption__count">07 <span>/ 08</span></p>
+              <h2 class="caption__title wide" data-i18n="rig.c7.title"></h2>
+              <p class="caption__body" data-i18n="rig.c7.body"></p>
+              <div class="caption__note">
+                <p class="caption__note-label" data-i18n="rig.inProject"></p>
+                <p data-i18n="rig.c7.note"></p>
+              </div>
+              <dl class="readout">
+                <div><dt data-i18n="rig.c7.k1"></dt><dd data-i18n="rig.c7.v1"></dd></div>
+                <div><dt data-i18n="rig.c7.k2"></dt><dd data-i18n="rig.c7.v2"></dd></div>
+                <div><dt data-i18n="rig.c7.k3"></dt><dd data-i18n="rig.c7.v3"></dd></div>
+              </dl>
+            </article>
+
+            <article class="caption rig-caption" data-chapter="8">
+              <h2 class="caption__title wide" data-i18n="rig.c8.title"></h2>
+              <p class="caption__body" data-i18n="rig.c8.body"></p>
+              <div class="caption__actions">
+                <button class="button button--solid" type="button" data-action="explore"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l4.5 2.5v5L6 11 1.5 8.5v-5zM1.5 3.5L6 6l4.5-2.5M6 6v5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linejoin="round" /></svg><span data-i18n="rig.explore">Explore in 3D</span></button>
+              </div>
+            </article>
+          </div>
+
+          <div class="chapters">
+            <button class="chapters__play" type="button" data-action="watch" aria-pressed="false">
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor" /></svg><span data-i18n="film.watch">Watch the film</span>
+            </button>
+            <ol class="chapters__track"></ol>
+            <a class="chapters__skip" href="#twin"><span data-i18n="film.skip">Skip the film</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l7 5-7 5zM9 1h2v10H9z" fill="currentColor" /></svg></a>
+          </div>
+          <p class="film__loader" data-i18n="rig.loading">Loading the rig</p>
+        </div>
+      </section>
+
+      <section class="sheet" id="twin" data-nav="light">
+        <div class="sheet__head">
+          <p class="eyebrow" data-i18n="rig.twin.eyebrow"></p>
+          <h2 class="wide title-l" data-i18n="rig.twin.title"></h2>
+          <p class="lede" data-i18n="rig.twin.lede"></p>
+        </div>
+        <table class="twin">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="rig.twin.colRig"></th>
+              <th scope="col" data-i18n="rig.twin.colModel"></th>
+              <th scope="col" data-i18n="rig.twin.colFile"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><button class="twin__part" type="button" data-action="explore" data-part="hydraulic"><span class="twin__n">09</span><span data-i18n="rig.twin.r1a"></span></button></th>
+              <td data-i18n="rig.twin.r1b"></td>
+              <td class="twin__files"><code>v4/fisica/cuscinetto.py</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><button class="twin__part" type="button" data-action="explore" data-part="supports"><span class="twin__n">06</span><span data-i18n="rig.twin.r2a"></span></button></th>
+              <td data-i18n="rig.twin.r2b"></td>
+              <td class="twin__files"><code>v4/fisica/cuscinetto.py</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><button class="twin__part" type="button" data-action="explore" data-part="bearing"><span class="twin__n">13</span><span data-i18n="rig.twin.r3a"></span></button></th>
+              <td data-i18n="rig.twin.r3b"></td>
+              <td class="twin__files"><code>v4/fisica/tabella_contatto.py</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><button class="twin__part" type="button" data-action="explore" data-part="housing"><span class="twin__n">11</span><span data-i18n="rig.twin.r4a"></span></button></th>
+              <td data-i18n="rig.twin.r4b"></td>
+              <td class="twin__files"><code>v4/fisica/modello_rapido.py</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><button class="twin__part" type="button" data-action="explore" data-part="accel"><span class="twin__n">12</span><span data-i18n="rig.twin.r5a"></span></button></th>
+              <td data-i18n="rig.twin.r5b"></td>
+              <td class="twin__files"><code>v4/ml/misure_banco.py</code><code>v4/misure/calo.py</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><button class="twin__part" type="button" data-action="explore" data-part="loadcell"><span class="twin__n">10</span><span data-i18n="rig.twin.r10a"></span></button></th>
+              <td data-i18n="rig.twin.r10b"></td>
+              <td class="twin__files"><code>v4/fisica/controllo_buca_vera.py</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><button class="twin__part" type="button" data-action="explore" data-part="tacho"><span class="twin__n">08</span><span data-i18n="rig.twin.r6a"></span></button></th>
+              <td data-i18n="rig.twin.r6b"></td>
+              <td class="twin__files"><code>v4/misure/calo.py</code><code>v4/misure/inseguimento.py</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><button class="twin__part" type="button" data-action="explore" data-part="daq"><span class="twin__n">14</span><span data-i18n="rig.twin.r7a"></span></button></th>
+              <td data-i18n="rig.twin.r7b"></td>
+              <td class="twin__files"><code>v4/ml/prove_simulate.py</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><button class="twin__part" type="button" data-action="explore"><span class="twin__n">3D</span><span data-i18n="rig.twin.r8a"></span></button></th>
+              <td data-i18n="rig.twin.r8b"></td>
+              <td class="twin__files"><code>v4/simscape/modello_v4.slx</code></td>
+            </tr>
+            <tr>
+              <th scope="row"><button class="twin__part" type="button" data-action="explore" data-part="bearing"><span class="twin__n">13</span><span data-i18n="rig.twin.r9a"></span></button></th>
+              <td data-i18n="rig.twin.r9b"></td>
+              <td class="twin__files"><code>v4/riferimento/dimensioni_corrette.csv</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note twin__hint" data-i18n="rig.twin.hint"></p>
+        <p class="note" data-i18n="rig.drawn"></p>
+      </section>
+
+      <section class="sheet sheet--deep" id="flow" data-nav="light">
+        <div class="sheet__head">
+          <p class="eyebrow" data-i18n="rig.flow.eyebrow"></p>
+          <h2 class="wide title-l" data-i18n="rig.flow.title"></h2>
+          <p class="lede" data-i18n="rig.flow.lede"></p>
+        </div>
+        <ol class="flow">
+          <li class="flow__step">
+            <span class="flow__n">01</span>
+            <h3 data-i18n="rig.flow.s1t"></h3>
+            <p data-i18n="rig.flow.s1b"></p>
+            <code class="flow__folder" data-i18n="rig.flow.s1f"></code>
+          </li>
+          <li class="flow__step">
+            <span class="flow__n">02</span>
+            <h3 data-i18n="rig.flow.s2t"></h3>
+            <p data-i18n="rig.flow.s2b"></p>
+            <code class="flow__folder" data-i18n="rig.flow.s2f"></code>
+          </li>
+          <li class="flow__step">
+            <span class="flow__n">03</span>
+            <h3 data-i18n="rig.flow.s3t"></h3>
+            <p data-i18n="rig.flow.s3b"></p>
+            <code class="flow__folder" data-i18n="rig.flow.s3f"></code>
+          </li>
+          <li class="flow__step">
+            <span class="flow__n">04</span>
+            <h3 data-i18n="rig.flow.s4t"></h3>
+            <p data-i18n="rig.flow.s4b"></p>
+            <code class="flow__folder" data-i18n="rig.flow.s4f"></code>
+          </li>
+          <li class="flow__step">
+            <span class="flow__n">05</span>
+            <h3 data-i18n="rig.flow.s5t"></h3>
+            <p data-i18n="rig.flow.s5b"></p>
+            <code class="flow__folder" data-i18n="rig.flow.s5f"></code>
+          </li>
+        </ol>
+        <hr class="rule" />
+        <div class="flow__team">
+          <h3 class="title-m wide" data-i18n="team.title"></h3>
+          <div>
+            <div class="people people--compact">
+              <article class="person"><h3 class="wide">Lorenzo Pirini</h3></article>
+              <article class="person"><h3 class="wide">Sirio Trentin</h3></article>
+            </div>
+            <p class="note people__together" data-i18n="team.together"></p>
+          </div>
+          <div class="flow__links">
+            <a class="button" href="./"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M11 6H2M6 2L2 6l4 4" stroke="currentColor" stroke-width="1.5" fill="none" /></svg><span data-i18n="rig.flow.back"></span></a>
+            <a class="button" href="./lab.html"><span data-i18n="rig.flow.lab"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h9M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" fill="none" /></svg></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer" data-nav="dark">
+      <p class="footer__mark wide" aria-hidden="true">6205</p>
+      <div class="footer__grid">
+        <div>
+          <p data-i18n="footer.made"></p>
+          <p class="small" data-i18n="footer.numbers"></p>
+        </div>
+        <div>
+          <p class="small" data-i18n="footer.more"></p>
+          <p><a href="https://rc.lorenzopirini.com" rel="noopener">DATUM-1 · rc.lorenzopirini.com</a></p>
+        </div>
+        <div>
+          <p><a href="#film" data-i18n="footer.top"></a></p>
+          <p><a href="./" data-i18n="nav.story"></a></p>
+          <p><a href="./lab.html" data-i18n="nav.lab"></a></p>
+        </div>
+      </div>
+    </footer>
+
+    <div class="explorer" id="explorer" role="dialog" aria-modal="true" aria-labelledby="explorer-title" hidden>
+      <div class="explorer__stage">
+        <div class="explorer__markers"></div>
+      </div>
+      <div class="explorer__head">
+        <div>
+          <p class="explorer__title wide" id="explorer-title" data-i18n="rig.ex.title"></p>
+          <p class="explorer__hint"><span class="explorer__hint-fine" data-i18n="rig.ex.hint"></span><span class="explorer__hint-touch" data-i18n="rig.ex.hintTouch"></span></p>
+        </div>
+        <button class="explorer__close" type="button" data-close><span data-i18n="rig.ex.close"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" /></svg></button>
+      </div>
+      <nav class="explorer__side" data-i18n-attr="aria-label:rig.ex.parts">
+        <p class="explorer__label" data-i18n="rig.ex.parts"></p>
+        <ol class="explorer__list"></ol>
+      </nav>
+      <section class="explorer__card" aria-live="polite" data-empty>
+        <p class="explorer__number"></p>
+        <h2 class="explorer__name wide"></h2>
+        <dl>
+          <div class="explorer__row" hidden><dt data-i18n="rig.ex.spec"></dt><dd data-field="spec"></dd></div>
+          <div class="explorer__row" hidden><dt data-i18n="rig.ex.use"></dt><dd data-field="use"></dd></div>
+          <div class="explorer__row" hidden><dt data-i18n="rig.ex.data"></dt><dd data-field="data"></dd></div>
+        </dl>
+      </section>
+      <div class="explorer__tools">
+        <button class="explorer__tool" type="button" data-xray aria-pressed="false"><span class="explorer__switch" aria-hidden="true"></span><span data-i18n="rig.ex.xray"></span></button>
+        <label class="explorer__tool explorer__range"><span data-i18n="rig.ex.explode"></span><input type="range" min="0" max="100" step="1" value="0" data-explode /></label>
+        <button class="explorer__tool" type="button" data-reset><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5A4 4 0 1 1 2 7.5M2.5 1.5v3h3" stroke="currentColor" stroke-width="1.3" fill="none" /></svg><span data-i18n="rig.ex.reset"></span></button>
+      </div>
+    </div>
+  </body>
+</html>

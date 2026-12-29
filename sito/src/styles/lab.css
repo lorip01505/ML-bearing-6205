@@ -1,0 +1,140 @@
+/* Lab page */
+body[data-page="lab"] {
+  background: var(--paper);
+}
+
+.lab__intro {
+  padding-top: clamp(7rem, 12vw, 10rem);
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.lab__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.4rem;
+  align-items: center;
+}
+
+.lab__control {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.lab__life {
+  padding-top: clamp(2rem, 4vw, 3rem);
+}
+
+.lab__timeline {
+  height: clamp(20rem, 36vw, 32rem);
+  margin-top: 1.2rem;
+  outline: none;
+  touch-action: pan-y;
+}
+
+.lab__timeline:focus-visible {
+  outline: 2px solid var(--filament);
+  outline-offset: 6px;
+}
+
+.lab__dip-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+.lab__dip-chart {
+  height: clamp(20rem, 32vw, 28rem);
+  margin-top: 1.2rem;
+}
+
+.lab__readouts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--rule-light);
+}
+
+.lab__readouts > div {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+.lab__readouts dt {
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+
+.lab__readouts dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.35rem;
+  font-stretch: 118%;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab__readouts dd.accent {
+  color: var(--dim);
+}
+
+.lab__cloud-title {
+  margin-top: 2rem;
+  font-size: 1.3rem;
+}
+
+.lab__cloud {
+  height: clamp(14rem, 22vw, 18rem);
+  margin-top: 0.8rem;
+}
+
+.lab__physics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.lab__physics-controls {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.slider {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.slider__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+
+.slider output {
+  font-size: 1.6rem;
+  font-stretch: 118%;
+  font-weight: 560;
+  color: var(--on-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.slider input[type="range"] {
+  width: 100%;
+  height: 2rem;
+  margin: 0;
+  background: none;
+  accent-color: var(--filament);
+  cursor: pointer;
+}
+
+#phys-chart {
+  height: clamp(18rem, 30vw, 26rem);
+}
+
+@media (max-width: 960px) {
+  .lab__dip-grid,
+  .lab__physics-grid {
+    grid-template-columns: 1fr;
+  }
+}
