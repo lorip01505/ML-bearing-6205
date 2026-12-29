@@ -11,12 +11,12 @@ export const it: Record<keyof typeof en, string> = {
   "nav.skipToContent": "Vai al contenuto",
   "nav.pages": "Pagine",
   "nav.sections": "Sezioni",
-  "nav.story": "Racconto",
-  "nav.lab": "Laboratorio",
+  "nav.story": "Storia",
+  "nav.lab": "Lab",
   "nav.results": "Risultati",
   "nav.exam": "Esame cieco",
   "nav.method": "Metodo",
-  "nav.downloads": "Download",
+  "nav.downloads": "PDF e codice",
   "nav.language": "Lingua",
   "nav.home": "6205, inizio",
   "nav.code": "Codice su GitHub",
@@ -271,7 +271,7 @@ export const it: Record<keyof typeof en, string> = {
   "limits.l6": "<strong>Il codice l'hanno controllato due AI</strong>, non ancora una persona.",
   "limits.l7": "<strong>La vita residua resta fuori.</strong> Il modello misura la buca, non prevede quando il cuscinetto si romperà.",
 
-  "downloads.eyebrow": "Download",
+  "downloads.eyebrow": "PDF e codice",
   "downloads.title": "La scheda tecnica",
   "downloads.lede": "Tutto il progetto in poche pagine: metodo, risultati, esame cieco, limiti e fonti.",
   "downloads.enTitle": "Technical sheet",
@@ -297,7 +297,7 @@ export const it: Record<keyof typeof en, string> = {
     "Dataset UNSW di cuscinetti portati a rottura, Mendeley Data, CC BY 4.0. Il profilo della buca è digitalizzato dalla tesi di H. Zhang, Fig. 3-5, CC BY 4.0. Tutti i grafici del sito sono disegnati da noi.",
 
   "footer.made": "Lorenzo Pirini e Sirio Trentin, {year}.",
-  "footer.numbers": "Numeri generati dai risultati della v4 il {generated}. Impronta del codice {codeNow}.",
+  "footer.numbers": "Tutti i numeri sono presi in automatico dai risultati finali del progetto, aggiornati al {generated}.",
   "footer.more": "Altri progetti di Lorenzo",
   "footer.top": "Torna su",
 

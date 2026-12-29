@@ -434,6 +434,27 @@ strong {
   font-weight: 640;
 }
 
+/* Window too narrow for the labels of this language (page.ts): the bar stays on one line */
+.nav--tight .nav__code {
+  padding: 0.45rem;
+}
+
+.nav--tight .nav__code span {
+  display: none;
+}
+
+.nav--compact .nav__sections {
+  display: none;
+}
+
+.nav--compact .nav__subjects {
+  margin-left: auto;
+}
+
+.nav--minimal .nav__code {
+  display: none;
+}
+
 @media (max-width: 860px) {
   .nav {
     column-gap: 0.9rem;
@@ -457,6 +478,14 @@ strong {
   }
   .nav__sections {
     display: none;
+  }
+}
+
+/* Very small phones: tighter spaces so the bar still fits on one line */
+@media (max-width: 340px) {
+  .nav,
+  .nav__subjects {
+    column-gap: 0.55rem;
   }
 }
 

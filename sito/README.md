@@ -64,7 +64,7 @@ Per guardare una pagina mentre la si modifica: `node scripts/guarda.mjs "rig.htm
 - `tests/i18n.test.ts`: inglese e italiano hanno le stesse chiavi e gli stessi segnaposto, e nessun numero resta vuoto.
 - `tests/format.test.ts` e `tests/data.test.ts`: formati dei numeri e forma dei dati.
 - `tests/rig-explode.test.ts`: nella vista esplosa nessun pezzo attraversa un altro, in 100 passi del movimento; a banco aperto restano uniti solo la base con i supporti e l'albero con il suo supporto lato prova.
-- `e2e/`: le pagine si aprono senza errori su PC e telefono, il cambio lingua funziona, i PDF esistono, il sito regge senza 3D e rispetta la stessa politica di sicurezza (CSP) di `vercel.json`.
+- `e2e/`: le pagine si aprono senza errori su PC e telefono, il cambio lingua funziona, i PDF esistono, il sito regge senza 3D e rispetta la stessa politica di sicurezza (CSP) di `vercel.json`. Il menu in alto resta su una riga in tutte e due le lingue, da 360 px (telefono) al PC: quando lo spazio manca, `src/ui/page.ts` riduce prima il bottone GitHub alla sola icona, poi nasconde i link alle sezioni (come sul telefono), infine toglie il bottone GitHub dalla barra (resta in fondo alla pagina e nella sezione «PDF e codice»).
 - `e2e/rig.spec.ts`: i 9 capitoli del banco, le etichette, la finestra "Esplora" (scelta di un pezzo, raggi X, esploso, Esc), le righe della tabella che aprono il pezzo, l'italiano, e che ogni file citato nella tabella esista davvero nella v4.
 
 ## Pubblicare su Vercel (gratis)

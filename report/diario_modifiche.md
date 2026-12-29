@@ -6,6 +6,18 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 29/12/2026 (4) — Frasi più chiare nel sito e menu sempre su una riga
+
+**Cosa** — Piè di pagina del sito e pagina 9 delle schede PDF: «Numeri generati dai risultati della v4 il … Impronta del codice …» diventa «Tutti i numeri sono presi in automatico dai risultati finali del progetto, aggiornati al …» (in inglese «All numbers come automatically from the project's final results, updated on …»). L'impronta del codice resta nella sezione «Metodo» e nel README. Nel menu «Download» diventa «PDF e codice» (EN «PDF & code»), come il titolo della sezione a cui porta. Nel menu italiano i nomi delle pagine sono più corti: «Storia · Banco · Lab». Il menu resta sempre su una riga: se la finestra è stretta il bottone GitHub mostra solo l'icona, poi spariscono i link alle sezioni (come già sul telefono) e, sui telefoni piccoli, il bottone GitHub esce dalla barra (resta in fondo alla pagina e nella sezione «PDF e codice»).
+
+**Perché** — Lorenzo non capiva la frase del piè di pagina né cosa facesse «Download». Controllando il menu è emerso che in italiano andava su due righe tra 861 e circa 1100 px di larghezza e sul telefono, in inglese sui telefoni da 375 px in giù.
+
+**File** — `sito/src/content/en.ts`, `sito/src/content/it.ts`, `sito/src/ui/page.ts`, `sito/src/styles/site.css`, `sito/index.html`, `sito/lab.html`, `sito/e2e/site.spec.ts` (nuova prova del menu), `sito/README.md`, schede PDF rigenerate in `sito/public/downloads/`. Nessuna modifica a `v4/`, `ML/` o ai dati.
+
+**Verifiche** — Tipi, 30 test di unità e build a posto. Le 40 prove nel browser sono passate (3 ripetute da sole, perché il PC aveva pochissima memoria libera). Menu controllato su 3 pagine × 2 lingue × 64 larghezze: una riga da 360 px in su (in italiano a 320 px va ancora a capo). Schede PDF: 9 pagine ciascuna, frase nuova a pagina 9.
+
+**Aperti** — La nuova prova del menu (`sito/e2e/site.spec.ts`, «top bar») è registrata ma non ancora eseguita con Playwright: lanciare `npm run e2e` quando il PC ha memoria libera.
+
 ## 29/12/2026 (3) — Logo, link a GitHub e vista esplosa del banco
 
 **Cosa** — Logo «6205» con il cuscinetto al posto dello zero e l'arco arancione del difetto, ricostruito in vettoriale: nel sito (intestazione, apertura, piè di pagina, icona del browser), nella scheda PDF, nelle anteprime social e nel README; immagine di anteprima per GitHub. Pulsante «GitHub» in ogni pagina, nell'ultima scena del banco e tra i download. Sotto i nomi, al posto della frase, i link: portfolio e LinkedIn di Lorenzo, LinkedIn di Sirio. Vista esplosa del banco rifatta: si smonta lungo l'albero come quello vero e nessun pezzo ne attraversa un altro; il supporto del 6205 ha ora il foro passante e il moncone dell'albero motore appartiene al motore.

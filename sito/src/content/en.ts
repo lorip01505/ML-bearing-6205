@@ -16,7 +16,7 @@ export const en = {
   "nav.results": "Results",
   "nav.exam": "Blind test",
   "nav.method": "Method",
-  "nav.downloads": "Downloads",
+  "nav.downloads": "PDF & code",
   "nav.language": "Language",
   "nav.home": "6205, home",
   "nav.code": "Code on GitHub",
@@ -271,7 +271,7 @@ export const en = {
   "limits.l6": "<strong>The code was reviewed by two AIs</strong>, not yet by a person.",
   "limits.l7": "<strong>Remaining life is out of scope.</strong> The model measures the pit; it doesn't predict when the bearing will fail.",
 
-  "downloads.eyebrow": "Downloads",
+  "downloads.eyebrow": "PDF & code",
   "downloads.title": "The technical sheet",
   "downloads.lede": "The whole project on a few pages: method, results, blind test, limits and sources.",
   "downloads.enTitle": "Technical sheet",
@@ -297,7 +297,7 @@ export const en = {
     "UNSW bearing run-to-failure dataset, Mendeley Data, CC BY 4.0. The pit profile is digitised from H. Zhang's thesis, Fig. 3-5, CC BY 4.0. Every chart on this site is our own drawing.",
 
   "footer.made": "Lorenzo Pirini and Sirio Trentin, {year}.",
-  "footer.numbers": "Numbers generated from the v4 results on {generated}. Code fingerprint {codeNow}.",
+  "footer.numbers": "All numbers come automatically from the project's final results, updated on {generated}.",
   "footer.more": "Also by Lorenzo",
   "footer.top": "Back to the top",
 

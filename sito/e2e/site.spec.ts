@@ -138,3 +138,31 @@ test.describe("generated pages", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("top bar", () => {
+  test("stays on one line in both languages, from phone to desktop", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "one run is enough: the test sets each width itself");
+    for (const path of ["./", "./rig.html", "./lab.html"]) {
+      await page.goto(path);
+      for (const language of ["en", "it"]) {
+        await page.locator(`[data-lang="${language}"]`).click();
+        for (const width of [360, 390, 900, 1000, 1100, 1440]) {
+          await page.setViewportSize({ width, height: 800 });
+          await expect
+            .poll(
+              () =>
+                page.evaluate(() => {
+                  const boxes = [...document.querySelectorAll(".nav > *")]
+                    .map((child) => child.getBoundingClientRect())
+                    .filter((box) => box.width > 0);
+                  const firstLineEnd = Math.min(...boxes.map((box) => box.bottom));
+                  return boxes.some((box) => box.top >= firstLineEnd);
+                }),
+              { message: `${path} ${language} ${width}px: the top bar wraps` },
+            )
+            .toBe(false);
+        }
+      }
+    }
+  });
+});

@@ -1,4 +1,4 @@
-import { apply, initialLang, setLang } from "../engine/i18n";
+import { apply, initialLang, onLangChange, setLang } from "../engine/i18n";
 import type { Lang } from "../engine/format";
 
 /** Language buttons, first translation of the page, nav colour over the sections. */
@@ -48,5 +48,32 @@ export function startPage() {
   }, { passive: true });
   addEventListener("resize", update);
   update();
+  if (nav) keepNavOnOneLine(nav);
   return nav;
+}
+
+/**
+ * Keeps the top bar on one line when the window is too narrow for the labels of the
+ * current language: first the GitHub button keeps only its icon, then the section links
+ * hide (as they already do on phones), then the GitHub button leaves the bar (it stays in
+ * the footer and in the PDF section).
+ */
+function keepNavOnOneLine(nav: HTMLElement) {
+  const wraps = () => {
+    const boxes = [...nav.children]
+      .map((child) => child.getBoundingClientRect())
+      .filter((box) => box.width > 0);
+    const firstLineEnd = Math.min(...boxes.map((box) => box.bottom));
+    return boxes.some((box) => box.top >= firstLineEnd);
+  };
+  const fit = () => {
+    nav.classList.remove("nav--tight", "nav--compact", "nav--minimal");
+    if (wraps()) nav.classList.add("nav--tight");
+    if (wraps()) nav.classList.add("nav--compact");
+    if (wraps()) nav.classList.add("nav--minimal");
+  };
+  fit();
+  addEventListener("resize", fit);
+  onLangChange(fit);
+  document.fonts.ready.then(fit);
 }
