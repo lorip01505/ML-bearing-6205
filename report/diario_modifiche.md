@@ -6,6 +6,16 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 29/12/2026 (3) — Logo, link a GitHub e vista esplosa del banco
+
+**Cosa** — Logo «6205» con il cuscinetto al posto dello zero e l'arco arancione del difetto, ricostruito in vettoriale: nel sito (intestazione, apertura, piè di pagina, icona del browser), nella scheda PDF, nelle anteprime social e nel README; immagine di anteprima per GitHub. Pulsante «GitHub» in ogni pagina, nell'ultima scena del banco e tra i download. Sotto i nomi, al posto della frase, i link: portfolio e LinkedIn di Lorenzo, LinkedIn di Sirio. Vista esplosa del banco rifatta: si smonta lungo l'albero come quello vero e nessun pezzo ne attraversa un altro; il supporto del 6205 ha ora il foro passante e il moncone dell'albero motore appartiene al motore.
+
+**Perché** — Richieste di Lorenzo: un'identità unica per il progetto, un accesso diretto al codice, una vista esplosa chiara (nella versione precedente l'anello dell'encoder attraversava l'albero).
+
+**File** — `sito/`: modello e capitoli del banco, finestra «Esplora», pagine, stili, testi, `vite.config.ts`, logo in `src/brand/` e `public/brand/`, PDF e immagini rigenerati, nuovo test `tests/rig-explode.test.ts`. README e CONTRIBUTORS. Nessuna modifica a `v4/`, `ML/` o ai dati: l'impronta del codice v4 resta la stessa.
+
+**Verifiche** — 30 test di unità (3 nuovi sulla vista esplosa), 40 prove nel browser su PC e telefono, compresa la politica di sicurezza; PDF e immagini controllati a vista.
+
 ## 29/12/2026 — Riordino per la pubblicazione
 
 **Cosa** — Repository preparata per chi la scarica. Nuovi README (pagina di benvenuto con riassunto in inglese), CONTRIBUTING (comandi, verifiche e regole di lavoro, prima nel README), CONTRIBUTORS, CITATION.cff e LICENSE. Tolti dalla versione attuale i piani di lavoro, gli appunti interni, le guide delle prime versioni, il notebook della Fase 4 e una figura di debug: restano nella storia, al tag `archivio-completo`. Articoli, tesi, cataloghi e pagine web di terzi sono stati tolti da tutta la storia Git; i commit restano tutti.

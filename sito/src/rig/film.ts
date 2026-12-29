@@ -7,6 +7,9 @@ import { PART_IDS, type PartId } from "./model";
 import { createRigStage, NO_LOOK, type RigLook, type RigStage, type RigView } from "./stage";
 
 const STUDIO = "#dcdbd5";
+/** With no part chosen, how the explorer overview follows the rig as it opens (mm, and extra distance). */
+const OPEN_OVERVIEW_SHIFT = { x: 230, y: 0, z: -40 };
+const OPEN_OVERVIEW_ZOOM = 0.45;
 
 function shortAngle(from: number, to: number) {
   return Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -512,14 +515,15 @@ function startExplorer(stage: RigStage, canvas: HTMLCanvasElement, hooks: Explor
         const goal = reveal[id] ?? 0;
         shown.ghost[id] = (shown.ghost[id] ?? 0) + (goal - (shown.ghost[id] ?? 0)) * k;
       }
-      // The chosen part keeps the camera on it, also when the rig opens up
-      const offset = selected ? stage.rig.parts[selected].explode : null;
+      // The chosen part keeps the camera on it, also when the rig opens up;
+      // with no part chosen, the overview follows the opened rig, which grows towards the test end
+      const offset = selected ? stage.rig.parts[selected].explode : OPEN_OVERVIEW_SHIFT;
       view.focus = [
-        focusBase[0] + (offset ? offset.x * shown.explode : 0),
-        focusBase[1] + (offset ? offset.y * shown.explode : 0),
-        focusBase[2] + (offset ? offset.z * shown.explode : 0),
+        focusBase[0] + offset.x * shown.explode,
+        focusBase[1] + offset.y * shown.explode,
+        focusBase[2] + offset.z * shown.explode,
       ];
-      stage.setView(view);
+      stage.setView(selected ? view : { ...view, dist: view.dist * (1 + OPEN_OVERVIEW_ZOOM * shown.explode) });
       stage.setLook({
         ghost: shown.ghost,
         xray: shown.xray,

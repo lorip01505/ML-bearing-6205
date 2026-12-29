@@ -863,6 +863,10 @@ button.explorer__tool:hover {
   font-size: 0.9375rem;
 }
 
+.people--compact .person__links {
+  margin-top: 0.8rem;
+}
+
 .flow__links {
   display: flex;
   flex-direction: column;

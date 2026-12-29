@@ -440,9 +440,43 @@
   color: var(--soft);
 }
 
-.people__together {
-  margin-top: 1.4rem;
-  color: var(--soft);
+.person__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--rule-light);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 560;
+  font-stretch: 112%;
+  text-decoration: none;
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.person__link:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.person__link svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.downloads__code {
+  margin-top: clamp(2rem, 4vw, 3rem);
 }
 
 .sources {

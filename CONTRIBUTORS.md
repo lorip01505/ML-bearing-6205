@@ -2,8 +2,8 @@
 
 | Nome | Contatti |
 |---|---|
-| **Lorenzo Pirini** | [rc.lorenzopirini.com](https://rc.lorenzopirini.com) |
-| **Sirio Trentin** | |
+| **Lorenzo Pirini** | [lorenzopirini.com](https://lorenzopirini.com) · [LinkedIn](https://www.linkedin.com/in/lorenzopirini/) |
+| **Sirio Trentin** | [LinkedIn](https://www.linkedin.com/in/sirio-trentin-49ab40280/) |
 
 Abbiamo lavorato insieme a ogni parte del progetto: fisica del cuscinetto, simulazione, dati, machine learning, verifiche, documenti e sito.
 

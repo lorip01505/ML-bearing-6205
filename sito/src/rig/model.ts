@@ -38,6 +38,33 @@ export const TEST_X = 350;
 export const PLATE = { length: 1020, width: 610, thickness: 12.7 };
 export const FLOOR_Y = -50.7;
 
+/**
+ * The exploded view, in millimetres: where each part goes when the rig is fully opened.
+ * It comes apart the way it is assembled, along the shaft: the motor slides off its shaft end,
+ * the coupling opens, the shaft slides out of the encoder and of the drive-end support towards
+ * the test end, the 6205 slides off the shaft end and its housing slides off the 6205 (the housing
+ * has a through bore, as the real one). The two accelerometers leave the housing, the load cell
+ * and the loading system step back along the load, the inverter and the acquisition step aside.
+ * The frame (base, supports), the encoder and the tachometer stay on their posts.
+ * Every part that starts apart stays apart along the whole motion (tests/rig-explode.test.ts).
+ */
+export const EXPLODE: Record<PartId, [number, number, number]> = {
+  base: [0, 0, 0],
+  supports: [0, 0, 0],
+  encoder: [0, 0, 0],
+  tacho: [0, 0, 0],
+  motor: [-150, 0, 0],
+  coupling: [-60, 0, 0],
+  shaft: [300, 0, 0],
+  bearing: [390, 0, 0],
+  housing: [500, 0, 0],
+  accel: [500, 110, 80],
+  loadcell: [0, 0, -120],
+  hydraulic: [0, 0, -240],
+  drive: [-80, 0, -160],
+  daq: [60, 0, 110],
+};
+
 type MaterialKey =
   | "alu"
   | "aluDark"
@@ -113,6 +140,34 @@ function pillowBlock(length: number, height: number, bodyHalf: number, footHalf:
   shape.lineTo(-footHalf, 0);
   const hole = new THREE.Path();
   hole.absarc(0, height, bore, 0, Math.PI * 2, true);
+  shape.holes.push(hole);
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: length - 6,
+    bevelEnabled: true,
+    bevelThickness: 3,
+    bevelSize: 3,
+    bevelSegments: 2,
+    curveSegments: 40,
+  });
+  geometry.translate(0, 0, -(length - 6) / 2);
+  return geometry.rotateY(-Math.PI / 2);
+}
+
+/** Block with rounded edges in the y–z plane and a round bore along x, centred on the axis. */
+function boredBlock(length: number, side: number, corner: number, bore: number) {
+  const h = side / 2;
+  const shape = new THREE.Shape();
+  shape.moveTo(-h + corner, -h);
+  shape.lineTo(h - corner, -h);
+  shape.absarc(h - corner, -h + corner, corner, -Math.PI / 2, 0, false);
+  shape.lineTo(h, h - corner);
+  shape.absarc(h - corner, h - corner, corner, 0, Math.PI / 2, false);
+  shape.lineTo(-h + corner, h);
+  shape.absarc(-h + corner, h - corner, corner, Math.PI / 2, Math.PI, false);
+  shape.lineTo(-h, -h + corner);
+  shape.absarc(-h + corner, -h + corner, corner, Math.PI, Math.PI * 1.5, false);
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, bore, 0, Math.PI * 2, true);
   shape.holes.push(hole);
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: length - 6,
@@ -291,6 +346,8 @@ export function createRig(quality: "high" | "low"): Rig {
     add("motor", cylX(16, 6), "black", [cx - 206, H, 0]);
     add("motor", cylX(98, 16, seg * 2), "paint", [cx + 143, H, 0]);
     add("motor", cylX(42, 14), "alu", [cx + 158, H, 0]);
+    // Motor shaft end, up to the face of the first coupling hub
+    add("motor", cylX(14, 49.5), "steel", [-144.75, H, 0]);
     // Terminal box, lid and gland
     add("motor", box(110, 62, 100, 6), "paint", [cx + 15, H + 128, 0]);
     add("motor", box(116, 7, 106, 3), "paint", [cx + 15, H + 162, 0]);
@@ -311,7 +368,6 @@ export function createRig(quality: "high" | "low"): Rig {
     const nameplate = add("motor", new THREE.PlaneGeometry(84, 36), new THREE.MeshPhysicalMaterial({ map: plate, metalness: 0.6, roughness: 0.4 }), [cx + 10, H + 32, 103]);
     nameplate.castShadow = false;
     parts.motor.anchor.set(cx, H + 170, 0);
-    parts.motor.explode.set(-240, 0, 0);
   }
 
   // --- Inverter (variable frequency drive) and the tachometer display, on a column ----------
@@ -350,21 +406,18 @@ export function createRig(quality: "high" | "low"): Rig {
     const tachoDisplay = add("drive", new THREE.PlaneGeometry(90, 36), new THREE.MeshBasicMaterial({ map: tachoScreen, toneMapped: false }), [cx, 449, cz + 44.5]);
     tachoDisplay.castShadow = false;
     parts.drive.anchor.set(cx, 476, cz + 20);
-    parts.drive.explode.set(-90, 120, -60);
   }
 
   // --- Shaft (rotating) ------------------------------------------------------------------------
   {
     const rotor = spin("shaft");
-    add("shaft", cylX(14, 55), "steel", [-142, 0, 0], rotor);
-    add("shaft", cylX(12.5, 26), "steel", [-48, 0, 0], rotor);
+    add("shaft", cylX(12.5, 25), "steel", [-47.5, 0, 0], rotor);
     add("shaft", cylX(25, 335, seg), "steel", [132.5, 0, 0], rotor);
     add("shaft", cylX(12.5, 74, seg), "steel", [337, 0, 0], rotor);
     add("shaft", cylX(19, 7), "satin", [302, 0, 0], rotor);
     // Reflective strip read by the tachometer
     add("shaft", box(14, 1, 12, 0.4, 1), "alu", [175, 25.2, 0], rotor);
     parts.shaft.anchor.set(150, H + 26, 0);
-    parts.shaft.explode.set(0, 230, 0);
   }
 
   // --- Jaw coupling (rotating) -------------------------------------------------------------------
@@ -383,7 +436,6 @@ export function createRig(quality: "high" | "low"): Rig {
     add("coupling", cylY(3, 8, 12), "black", [-109, 27, 0], rotor);
     add("coupling", cylY(3, 8, 12), "black", [-71, 27, 0], rotor);
     parts.coupling.anchor.set(-90, H + 30, 0);
-    parts.coupling.explode.set(0, 120, 0);
   }
 
   // --- Support bearings: SKF N210 at the drive end, two NSK 7011 at the other end ------------
@@ -433,7 +485,6 @@ export function createRig(quality: "high" | "low"): Rig {
     add("encoder", box(26, 84, 26, 3), "aluDark", [x - 12, 42, 0]);
     add("encoder", box(60, 8, 50, 2), "aluDark", [x - 12, 4, 0]);
     parts.encoder.anchor.set(x, H + 66, 0);
-    parts.encoder.explode.set(0, 330, 0);
   }
 
   // --- Tachometer: optical sensor over a reflective strip, one pulse per revolution ----------
@@ -446,25 +497,24 @@ export function createRig(quality: "high" | "low"): Rig {
     add("tacho", cylY(6, 2, 20), "lens", [x, H + 42.5, 0]);
     add("tacho", box(54, 8, 54, 2), "aluDark", [x, 4, -96]);
     parts.tacho.anchor.set(x, H + 104, -10);
-    parts.tacho.explode.set(0, 360, -60);
   }
 
   // --- Floating housing of the test bearing -----------------------------------------------
   {
     const x = TEST_X;
-    add("housing", box(64, 124, 124, 10, 3), "alu", [x, H, 0]);
+    // Body with a through bore: the 6205 sits in it and slides out along the axis when the rig is opened
+    add("housing", boredBlock(64, 118, 8, 28), "alu", [x, H, 0]);
     add("housing", cylX(46, 8, 56), "satin", [x + 36, H, 0]);
     for (let b = 0; b < 4; b++) {
       const angle = (b / 4) * Math.PI * 2 + Math.PI / 4;
       add("housing", hexX(4.2, 4), "steel", [x + 42, H + 36 * Math.cos(angle), 36 * Math.sin(angle)]);
     }
-    add("housing", ringX(30, 13.5, 6, 48), "aluDark", [x - 35, H, 0]);
+    add("housing", ringX(34, 27.5, 6, 48), "aluDark", [x - 35, H, 0]);
     // Clevis for the loading rod, on the side of the cylinder
     for (const dx of [-15, 15]) add("housing", box(11, 44, 30, 2), "alu", [x + dx, H, -77]);
     add("housing", cylX(5, 44, 20), "steel", [x, H, -80]);
     add("housing", cylY(4, 10, 16), "satin", [x + 18, H + 66, 40]);
     parts.housing.anchor.set(x + 32, H - 62, 62);
-    parts.housing.explode.set(300, 0, 0);
   }
 
   // --- The 6205 inside the housing: the bearing of the story, pit towards the cylinder -------
@@ -486,7 +536,6 @@ export function createRig(quality: "high" | "low"): Rig {
       }
     });
     parts.bearing.anchor.set(TEST_X, H, -25);
-    parts.bearing.explode.set(150, 0, 0);
   }
 
   // --- Two accelerometers on the housing: horizontal (along the load) and vertical ------------
@@ -501,7 +550,6 @@ export function createRig(quality: "high" | "low"): Rig {
   accelerometer([TEST_X - 10, H + 69.5, 12]);
   accelerometer([TEST_X - 10, H + 14, 69.5]);
   parts.accel.anchor.set(TEST_X - 10, H + 80, 40);
-  parts.accel.explode.set(330, 110, 90);
 
   // --- Load cell on the push rod, pinned at both ends -----------------------------------------
   {
@@ -516,7 +564,6 @@ export function createRig(quality: "high" | "low"): Rig {
     add("loadcell", cylZ(7, 22, 24), "satin", [x, H, -164]);
     add("loadcell", eye(), "satin", [x, H, -180]);
     parts.loadcell.anchor.set(x, H + 36, -137);
-    parts.loadcell.explode.set(0, 70, -150);
   }
 
   // --- Hydraulic loading: reaction frame, cylinder, hand pump, oil, gauge, hoses --------------
@@ -589,7 +636,6 @@ export function createRig(quality: "high" | "low"): Rig {
     add("hydraulic", tube([[px + 60, 40, pz + 10], [px + 120, 26, pz + 30], [x - 90, 40, -215], [x - 20, H + 80, -250], [x + 20, H + 56, -255]], 5.5), "rubber");
     add("hydraulic", tube([[px + 60, 56, pz - 10], [px + 140, 60, pz - 34], [x - 80, 90, -250], [x - 4, H + 90, -222], [x + 20, H + 56, -219]], 5.5), "rubber");
     parts.hydraulic.anchor.set(px - 22, 210, pz);
-    parts.hydraulic.explode.set(0, 0, -240);
   }
 
   // --- Data acquisition: every channel at the same sampling rate ----------------------------
@@ -601,8 +647,9 @@ export function createRig(quality: "high" | "low"): Rig {
     for (let i = 0; i < 6; i++) add("daq", cylY(5, 12, 16), "satin", [x - 55 + i * 22, 64, z - 30]);
     add("daq", box(8, 4, 8, 1), "led", [x + 60, 58, z + 34]);
     parts.daq.anchor.set(x, 70, z);
-    parts.daq.explode.set(80, 0, 120);
   }
+
+  for (const id of PART_IDS) parts[id].explode.set(...EXPLODE[id]);
 
   // --- Cables from the sensors to the acquisition --------------------------------------------
   const cables = new THREE.Group();

@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="sito/public/brand/logo-6205-on-dark.svg">
+    <img src="sito/public/brand/logo-6205-on-light.svg" alt="6205" width="380">
+  </picture>
+</p>
+
 # Diagnostica di un cuscinetto SKF 6205 dalle vibrazioni
 
 **Quanto è lungo uno sfaldamento sulla pista esterna? Lo stimiamo solo dalle vibrazioni, con un modello allenato su difetti simulati e verificato su cuscinetti veri.**
@@ -77,7 +84,10 @@ Articoli e tesi non sono inclusi: si scaricano dagli editori. Tre script li legg
 
 ## Autori
 
-**Lorenzo Pirini** e **Sirio Trentin**. Abbiamo lavorato insieme a ogni parte del progetto. Vedi [CONTRIBUTORS.md](CONTRIBUTORS.md).
+- **Lorenzo Pirini** · [portfolio](https://lorenzopirini.com) · [LinkedIn](https://www.linkedin.com/in/lorenzopirini/)
+- **Sirio Trentin** · [LinkedIn](https://www.linkedin.com/in/sirio-trentin-49ab40280/)
+
+Vedi anche [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Come citare
 

@@ -23,7 +23,7 @@
     <a class="skip-link" href="#twin" data-i18n="nav.skipToContent">Skip to content</a>
 
     <header class="nav" data-tone="light">
-      <a class="nav__mark" href="./" data-i18n-attr="aria-label:nav.home">6205</a>
+      <a class="nav__mark" href="./" aria-label="6205" data-i18n-attr="aria-label:nav.home"><!-- logo --></a>
       <nav class="nav__subjects" data-i18n-attr="aria-label:nav.pages">
         <a class="nav__subject" href="./" data-i18n="nav.story">Story</a>
         <a class="nav__subject" href="./rig.html" aria-current="page" data-i18n="nav.rig">Rig</a>
@@ -34,6 +34,7 @@
         <a class="nav__link" href="#flow" data-i18n="rig.flow.eyebrow">Structure</a>
         <button class="nav__link nav__button" type="button" data-action="explore" data-i18n="rig.explore">Explore in 3D</button>
       </nav>
+      <a class="nav__code" href="%VITE_REPO_URL%" target="_blank" rel="noopener" aria-label="Code on GitHub" data-i18n-attr="aria-label:nav.code;title:nav.code"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
       <div class="nav__language" role="group" data-i18n-attr="aria-label:nav.language">
         <button type="button" data-lang="en" aria-pressed="true">EN</button>
         <button type="button" data-lang="it" aria-pressed="false">IT</button>
@@ -177,6 +178,7 @@
               <p class="caption__body" data-i18n="rig.c8.body"></p>
               <div class="caption__actions">
                 <button class="button button--solid" type="button" data-action="explore"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l4.5 2.5v5L6 11 1.5 8.5v-5zM1.5 3.5L6 6l4.5-2.5M6 6v5" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linejoin="round" /></svg><span data-i18n="rig.explore">Explore in 3D</span></button>
+                <a class="button" href="%VITE_REPO_URL%" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span data-i18n="nav.code">Code on GitHub</span></a>
               </div>
             </article>
           </div>
@@ -306,12 +308,23 @@
           <h3 class="title-m wide" data-i18n="team.title"></h3>
           <div>
             <div class="people people--compact">
-              <article class="person"><h3 class="wide">Lorenzo Pirini</h3></article>
-              <article class="person"><h3 class="wide">Sirio Trentin</h3></article>
+              <article class="person">
+                <h3 class="wide">Lorenzo Pirini</h3>
+                <ul class="person__links">
+                  <li><a class="person__link" href="https://lorenzopirini.com" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.4"/><path d="M1.6 8h12.8M8 1.6c1.9 1.9 2.8 4 2.8 6.4S9.9 12.5 8 14.4M8 1.6C6.1 3.5 5.2 5.6 5.2 8s.9 4.5 2.8 6.4"/></g></svg><span>Portfolio</span></a></li>
+                  <li><a class="person__link" href="https://www.linkedin.com/in/lorenzopirini/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg><span>LinkedIn</span></a></li>
+                </ul>
+              </article>
+              <article class="person">
+                <h3 class="wide">Sirio Trentin</h3>
+                <ul class="person__links">
+                  <li><a class="person__link" href="https://www.linkedin.com/in/sirio-trentin-49ab40280/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg><span>LinkedIn</span></a></li>
+                </ul>
+              </article>
             </div>
-            <p class="note people__together" data-i18n="team.together"></p>
           </div>
           <div class="flow__links">
+            <a class="button" href="%VITE_REPO_URL%" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span data-i18n="nav.code">Code on GitHub</span></a>
             <a class="button" href="./"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M11 6H2M6 2L2 6l4 4" stroke="currentColor" stroke-width="1.5" fill="none" /></svg><span data-i18n="rig.flow.back"></span></a>
             <a class="button" href="./lab.html"><span data-i18n="rig.flow.lab"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h9M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.5" fill="none" /></svg></a>
           </div>
@@ -320,7 +333,7 @@
     </main>
 
     <footer class="footer" data-nav="dark">
-      <p class="footer__mark wide" aria-hidden="true">6205</p>
+      <p class="footer__mark" aria-hidden="true"><!-- logo --></p>
       <div class="footer__grid">
         <div>
           <p data-i18n="footer.made"></p>
@@ -331,6 +344,7 @@
           <p><a href="https://rc.lorenzopirini.com" rel="noopener">DATUM-1 · rc.lorenzopirini.com</a></p>
         </div>
         <div>
+          <p><a href="%VITE_REPO_URL%" target="_blank" rel="noopener" data-i18n="nav.code">Code on GitHub</a></p>
           <p><a href="#film" data-i18n="footer.top"></a></p>
           <p><a href="./" data-i18n="nav.story"></a></p>
           <p><a href="./lab.html" data-i18n="nav.lab"></a></p>

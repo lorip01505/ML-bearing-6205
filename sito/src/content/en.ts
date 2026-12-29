@@ -19,6 +19,7 @@ export const en = {
   "nav.downloads": "Downloads",
   "nav.language": "Language",
   "nav.home": "6205, home",
+  "nav.code": "Code on GitHub",
 
   "film.label": "Film in eight chapters",
   "film.watch": "Watch the film",
@@ -280,10 +281,10 @@ export const en = {
   "downloads.meta": "PDF, {pages} pages, {size}",
   "downloads.download": "Download",
   "downloads.open": "Open",
+  "downloads.code": "All the code and reports on GitHub",
 
   "team.eyebrow": "Team",
   "team.title": "Who we are",
-  "team.together": "We worked on every part of the project together.",
   "team.sourcesTitle": "Sources",
   "team.src1": "H. Zhang, P. Borghesani, R. B. Randall, Z. Peng. <em>Mechanical Systems and Signal Processing</em> 166 (2022) 108466.",
   "team.src2": "H. Zhang. <em>Tracking the severity of naturally developed spalls in rolling element bearings</em>. PhD thesis, UNSW Sydney, 2021.",
@@ -363,6 +364,7 @@ export const en = {
   "print.sourcesTitle": "Limits, sources and credits",
   "print.page": "Page",
   "print.site": "Interactive version",
+  "print.code": "Code",
 
   "social.headline": "How long is the damage inside a bearing?",
   "social.sub": "Trained only on physics. Tested blind on real bearings.",

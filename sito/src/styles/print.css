@@ -87,8 +87,7 @@ body.pdf {
 }
 
 .cover__name {
-  font-size: 30pt;
-  line-height: 0.9;
+  height: 11mm;
 }
 
 /* Inner pages */

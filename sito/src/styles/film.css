@@ -27,21 +27,26 @@
   position: absolute;
   inset: 13vh 0 auto;
   z-index: 0;
-  text-align: center;
-  font-size: clamp(7rem, 31vw, 34rem);
-  font-stretch: 125%;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 0.8;
+  display: flex;
+  justify-content: center;
   color: #f3efe6;
-  text-shadow:
-    0 0 24px rgb(255 248 236 / 0.55),
-    0 0 90px rgb(255 240 220 / 0.32),
-    0 0 220px rgb(255 226 196 / 0.2);
   opacity: var(--name, 1);
   transform: translateY(calc((1 - var(--name, 1)) * -6vh)) scale(calc(0.96 + 0.04 * var(--name, 1)));
   pointer-events: none;
   user-select: none;
+}
+
+/* The 6205 logo glowing behind the bearing: its digits only, the 3D bearing is the zero */
+.film__name .logo {
+  width: min(90vw, 118rem);
+  height: auto;
+  filter: drop-shadow(0 0 24px rgb(255 248 236 / 0.55)) drop-shadow(0 0 90px rgb(255 240 220 / 0.32))
+    drop-shadow(0 0 220px rgb(255 226 196 / 0.2));
+}
+
+.film__name .logo__bearing,
+.film__name .logo__spall {
+  display: none;
 }
 
 .film__canvas {
@@ -408,7 +413,9 @@
   }
   .film__name {
     inset: 18vh 0 auto;
-    font-size: 31vw;
+  }
+  .film__name .logo {
+    width: 94vw;
   }
   .caption {
     top: auto;

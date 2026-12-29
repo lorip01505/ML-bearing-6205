@@ -28,7 +28,17 @@ I testi (`src/content/en.ts` e `src/content/it.ts`) usano segnaposto come `{exam
 - `src/rig/chapters.ts`: inquadrature dei 9 capitoli e di ogni pezzo nella finestra "Esplora".
 - `src/rig/film.ts`: scorrimento a capitoli, etichette sui pezzi, finestra "Esplora".
 - `src/rig/stage.ts`: luci da studio, ombre, camera.
+- Vista esplosa: tabella `EXPLODE` in `src/rig/model.ts`. Il banco si smonta come quello vero, lungo l'albero: il motore si sfila dal suo albero, l'albero esce dall'encoder e dal primo supporto, il 6205 si sfila dalla punta dell'albero e il suo supporto (con foro passante) dal 6205. `tests/rig-explode.test.ts` controlla in 100 passi che nessun pezzo ne attraversi un altro.
 - Le rigidezze, i carichi e la frequenza di campionamento vengono da `summary.rig`, cioè dalla v4 (`v4/fisica/cuscinetto.py`) e da un file UNSW.
+
+## Logo
+
+Il logo è «6205» con un cuscinetto al posto dello zero; l'arco arancione è il difetto sulla pista esterna.
+
+- `src/brand/logo-6205.svg`: sorgente. `vite.config.ts` lo scrive dentro le pagine al posto di `<!-- logo -->` (intestazione, apertura, piè di pagina, copertina del PDF, anteprima dei link): compare insieme alla pagina e prende il colore del testo.
+- `public/brand/logo-6205-on-light.svg` e `public/brand/logo-6205-on-dark.svg`: versioni autonome per sfondi chiari e scuri (README, documenti).
+- `public/brand/github-social-preview.png`: immagine 1280 × 640 da caricare su GitHub in **Settings → General → Social preview**.
+- `public/favicon.svg`: icona del browser, il cuscinetto del logo.
 
 ## Comandi
 
@@ -53,6 +63,7 @@ Per guardare una pagina mentre la si modifica: `node scripts/guarda.mjs "rig.htm
 - `tests/numbers.test.ts`: i numeri del sito sono quelli dei JSON della v4. L'esame cieco viene ricalcolato riga per riga da `v4/risultati/esame_finale.csv`. Rigidezze e carichi del banco sono quelli di `v4/fisica/cuscinetto.py`.
 - `tests/i18n.test.ts`: inglese e italiano hanno le stesse chiavi e gli stessi segnaposto, e nessun numero resta vuoto.
 - `tests/format.test.ts` e `tests/data.test.ts`: formati dei numeri e forma dei dati.
+- `tests/rig-explode.test.ts`: nella vista esplosa nessun pezzo attraversa un altro, in 100 passi del movimento; a banco aperto restano uniti solo la base con i supporti e l'albero con il suo supporto lato prova.
 - `e2e/`: le pagine si aprono senza errori su PC e telefono, il cambio lingua funziona, i PDF esistono, il sito regge senza 3D e rispetta la stessa politica di sicurezza (CSP) di `vercel.json`.
 - `e2e/rig.spec.ts`: i 9 capitoli del banco, le etichette, la finestra "Esplora" (scelta di un pezzo, raggi X, esploso, Esc), le righe della tabella che aprono il pezzo, l'italiano, e che ogni file citato nella tabella esista davvero nella v4.
 
@@ -64,6 +75,7 @@ Per guardare una pagina mentre la si modifica: `node scripts/guarda.mjs "rig.htm
 4. **Deploy**. Dopo un minuto il sito è online su un indirizzo `*.vercel.app`.
 5. Per il sottodominio: **Settings → Domains → Add**, scrivi per esempio `bearing.lorenzopirini.com`. Vercel mostra un record **CNAME**: copialo così com'è nel pannello DNS del tuo dominio.
 6. Se il sottodominio è diverso da `bearing.lorenzopirini.com`, cambia `SITE_URL` in `vite.config.ts`, poi rilancia `npm run social`: l'indirizzo compare anche nelle immagini e nel testo del post.
+7. I pulsanti «GitHub» del sito puntano a `REPO_URL` in `vite.config.ts` (ora `https://github.com/lorip01505/diagnostica-AI`). Se la repository ha un altro nome, cambialo lì e rilancia `npm run pdf`: l'indirizzo compare anche nella scheda PDF.
 
 Ogni nuovo commit sul ramo scelto aggiorna il sito da solo.
 

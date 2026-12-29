@@ -1,4 +1,4 @@
-import type { Key } from "../engine/i18n";
+﻿import type { Key } from "../engine/i18n";
 import type { PartId } from "./model";
 import type { RigLook, RigView } from "./stage";
 
@@ -113,8 +113,8 @@ export const RIG_CHAPTERS: RigChapter[] = [
   {
     id: "explore",
     label: "rig.c8.label",
-    view: view([40, 170, 0], -0.72, 0.34, 2600, 0.17, 1.35),
-    look: { explode: 0.6 },
+    view: view([150, 170, -80], 0.38, 0.36, 3150, 0.17, 1.6),
+    look: { explode: 1 },
     spin: 0.2,
     tags: [],
   },

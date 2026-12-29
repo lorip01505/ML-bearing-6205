@@ -19,6 +19,7 @@ export const it: Record<keyof typeof en, string> = {
   "nav.downloads": "Download",
   "nav.language": "Lingua",
   "nav.home": "6205, inizio",
+  "nav.code": "Codice su GitHub",
 
   "film.label": "Film in otto capitoli",
   "film.watch": "Guarda il film",
@@ -280,10 +281,10 @@ export const it: Record<keyof typeof en, string> = {
   "downloads.meta": "PDF, {pages} pagine, {size}",
   "downloads.download": "Scarica",
   "downloads.open": "Apri",
+  "downloads.code": "Tutto il codice e i report su GitHub",
 
   "team.eyebrow": "Squadra",
   "team.title": "Chi siamo",
-  "team.together": "Abbiamo lavorato insieme a ogni parte del progetto.",
   "team.sourcesTitle": "Fonti",
   "team.src1": "H. Zhang, P. Borghesani, R. B. Randall, Z. Peng. <em>Mechanical Systems and Signal Processing</em> 166 (2022) 108466.",
   "team.src2": "H. Zhang. <em>Tracking the severity of naturally developed spalls in rolling element bearings</em>. Tesi di dottorato, UNSW Sydney, 2021.",
@@ -363,6 +364,7 @@ export const it: Record<keyof typeof en, string> = {
   "print.sourcesTitle": "Limiti, fonti e crediti",
   "print.page": "Pagina",
   "print.site": "Versione interattiva",
+  "print.code": "Codice",
 
   "social.headline": "Quanto è lungo il danno dentro un cuscinetto?",
   "social.sub": "Allenato solo sulla fisica. Provato alla cieca su cuscinetti veri.",

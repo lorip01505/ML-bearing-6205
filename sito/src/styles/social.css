@@ -36,19 +36,23 @@
 .card__name {
   position: absolute;
   z-index: 0;
-  left: 40px;
-  top: 34px;
-  font-size: 262px;
-  font-stretch: 125%;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 0.8;
+  left: 231px;
+  top: 30px;
   color: #f3efe6;
-  text-shadow:
-    0 0 18px rgb(255 248 236 / 0.55),
-    0 0 70px rgb(255 240 220 / 0.32),
-    0 0 170px rgb(255 226 196 / 0.2);
   user-select: none;
+}
+
+.card__name .logo {
+  width: 960px;
+  height: auto;
+  filter: drop-shadow(0 0 18px rgb(255 248 236 / 0.55)) drop-shadow(0 0 70px rgb(255 240 220 / 0.32))
+    drop-shadow(0 0 170px rgb(255 226 196 / 0.2));
+}
+
+/* As in the opening of the film: the rendered bearing is the zero */
+.card__name .logo__bearing,
+.card__name .logo__spall {
+  display: none;
 }
 
 .card__eyebrow {

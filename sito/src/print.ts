@@ -69,6 +69,8 @@ async function main() {
   apply();
   const siteUrl = document.getElementById("site-url");
   if (siteUrl) siteUrl.textContent = String(import.meta.env.VITE_SITE_URL ?? "").replace(/^https?:\/\//, "");
+  const repoUrl = document.getElementById("repo-url");
+  if (repoUrl) repoUrl.textContent = String(import.meta.env.VITE_REPO_URL ?? "").replace(/^https?:\/\//, "");
   await document.fonts.ready;
   const png = renderBearing(1600, 1150);
   window.__bearingPng = png;
