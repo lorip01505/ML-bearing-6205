@@ -761,7 +761,7 @@ Sui dati UNSW (solo descrittivo, nessun allenamento) i difetti `< 1,5 mm` e quel
 
 ### 9.1 Controlli di riproducibilità del 22/12/2026
 
-Il [controllo v3.2](../../strumenti/verifica_v32.py) separa la riproducibilità dai criteri di successo del modello. [Comandi e dipendenze](../../README.md#verificare-senza-sovrascrivere).
+Il [controllo v3.2](../../strumenti/verifica_v32.py) separa la riproducibilità dai criteri di successo del modello. [Comandi e dipendenze](../../CONTRIBUTING.md#verificare-senza-sovrascrivere).
 
 - **Origine degli ingressi.** Le [otto impronte](../../ML/v3/ingressi_v32.sha256) corrispondono a `SHA256SUMS.txt` della copia locale D101. Verificate tutte le 30 voci interne del pacchetto. Il protocollo nel progetto è stato poi esteso per D102. I due gruppi ufficiali hanno gli stessi ID nei piani, nei CSV di rilevamento e nei nomi dei MAT.
 - **MATLAB R2025b.** Con `setup_progetto`, parametri ed estrattore risolti nelle cartelle attese. `stato_dataset_v3` riporta 7.000 + 1.050 prove e zero errori nei log. `--matlab` ricopia il primo MAT di ogni fascia (sano e f1–f6) per ciascun gruppo e richiama la funzione originale in una cartella temporanea. Confrontate le celle CSV, comprese le intestazioni, per 7 + 7 righe del rilevatore e 1 + 2 della lunghezza. Coincidono tutte. Il test riguarda l’estrazione dai segnali salvati. Non esegue il modello Simulink.
@@ -793,13 +793,13 @@ Il 22/12/2026 è stata preparata una copia separata dei file interessati prima d
 - [x] Verificati i 45 percorsi MATLAB e il cambio di copia, incluse le cache. Su 1.120 prove v2, 19 feature per prova, differenza massima zero. Su 14 MAT v3, i quattro estratti CSV coincidono con il riferimento.
 - [x] Superati i 16 test Python. Gli otto CSV hanno le impronte attese. La replica produce sette CSV/JSON invariati a parità di fine riga.
 - [x] Creato un pacchetto in copia, controllate le impronte ed eseguiti i sette comandi della guida in una cartella vuota. Rigenerate le quattro figure. Il pacchetto storico resta invariato.
-- [x] Revisione indipendente delle destinazioni e delle importazioni Python. Aggiunti i percorsi MATLAB per le prove facoltative nella [guida](../../README.md#dove-lavorare) e corretto il commento di avvio della costruzione del modello sperimentale.
+- [x] Revisione indipendente delle destinazioni e delle importazioni Python. Aggiunti i percorsi MATLAB per le prove facoltative nella [guida](../../CONTRIBUTING.md#dove-lavorare) e corretto il commento di avvio della costruzione del modello sperimentale.
 
 Le verifiche riguardano i percorsi e la ripetibilità. Non comprendono nuove simulazioni, una nuova stima della precisione o la riesecuzione di ogni esperimento storico.
 
 ### 9.5 Controlli Git locali
 
-Il 23/12/2026 è stato introdotto un [controllo locale](../../README.md#controlli-git-locali) prima del commit. Il controllo legge gli oggetti dell'indice Git. Una modifica esclusa dal commit non può correggere in apparenza una misura errata che si sta salvando. Per le prove numeriche si copiano i file necessari in una cartella temporanea. Gli strumenti usano dati di riferimento già noti e non eseguono simulazioni di produzione.
+Il 23/12/2026 è stato introdotto un [controllo locale](../../CONTRIBUTING.md#controlli-git-locali) prima del commit. Il controllo legge gli oggetti dell'indice Git. Una modifica esclusa dal commit non può correggere in apparenza una misura errata che si sta salvando. Per le prove numeriche si copiano i file necessari in una cartella temporanea. Gli strumenti usano dati di riferimento già noti e non eseguono simulazioni di produzione.
 
 - [x] Provati in repository temporanei il caso valido, la rimozione di una destinazione, un collegamento interrotto, una modifica parziale e un valore errato nel README. L'installatore conserva un pre-commit preesistente diverso. Nessun commit di prova.
 - [x] Il [controllo scientifico](../../strumenti/scienza_indice.py) ricostruisce dalle 326 registrazioni le mediane causali, gli abbinamenti con le 36 misure UNSW entro 15.000 giri, gli errori per gruppo e le medie ponderate delle sei fasce del simulato. L'esito D87.3 resta negativo e coerente con i dati. Il revisore ha confermato 1,398638 mm su 23 misure e 31/36 per D100. I test includono denominatori errati e la distinzione tra allarme sopra 3,5 mm e a 3,5 mm esatti.

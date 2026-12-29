@@ -22,3 +22,7 @@ sito/node_modules/
 sito/dist/
 sito/test-results/
 sito/playwright-report/
+
+# Documenti di terzi: solo in locale, si scaricano dagli editori
+report/documentazione/*.pdf
+report/documentazione/*.html

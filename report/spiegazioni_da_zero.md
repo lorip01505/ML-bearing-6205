@@ -45,7 +45,7 @@
 **La catena.**
 
 ```
- FISICA                 SIMULINK                 DATI                    ML (collega)
+ FISICA                 SIMULINK                 DATI                    ML         
  albero, cuscinetti ──► modello_sano       ──►  180 file .mat      ──►  feature (Fase 3)
  difetto                modello_guasto          segnale + etichette      classificazione, RUL (Fase 4)
         ▲                                               ▲                         │

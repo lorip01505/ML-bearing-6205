@@ -6,13 +6,21 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 ---
 
+## 29/12/2026 — Riordino per la pubblicazione
+
+**Cosa** — Repository preparata per chi la scarica. Nuovi README (pagina di benvenuto con riassunto in inglese), CONTRIBUTING (comandi, verifiche e regole di lavoro, prima nel README), CONTRIBUTORS, CITATION.cff e LICENSE. Tolti dalla versione attuale i piani di lavoro, gli appunti interni, le guide delle prime versioni, il notebook della Fase 4 e una figura di debug: restano nella storia, al tag `archivio-completo`. Articoli, tesi, cataloghi e pagine web di terzi sono stati tolti da tutta la storia Git; i commit restano tutti.
+
+**Perché** — Pubblicare il progetto in modo chiaro, senza materiale riservato o di terzi.
+
+**File** — README, CONTRIBUTING, CONTRIBUTORS, CITATION.cff, LICENSE, `.gitignore`, appendice A del report, collegamenti nel diario, nelle note di Fase 6, nell'analisi v3.2 e nella guida `ML/v3/`. Nessuna modifica al codice della v4: l'impronta dell'esame resta la stessa.
+
 ## 29/12/2026 — Sito di conclusione del progetto
 
 **Cosa** — Nuova cartella `sito/`: racconto in inglese con bottone per l'italiano, film in 3D a capitoli, laboratorio con ogni registrazione, scheda tecnica PDF in due lingue, anteprima dei link, immagini e testo per LinkedIn. Stile del sito `rc.lorenzopirini.com`. Crediti: Lorenzo Pirini e Sirio Trentin.
 
 **Perché** — Concludere il progetto con un racconto pubblicabile sul sottodominio di Lorenzo.
 
-**File** — [Guida del sito](../sito/README.md), [piano](../planning/2026-12-28-sito.md), riga nel README, `.gitignore`. I numeri arrivano dalla v4 tramite `sito/scripts/esporta_dati.py`, in sola lettura. Nessuna modifica a `v4/`, `ML/`, ai dati o al report: l'impronta del codice v4 resta quella pubblicata.
+**File** — [Guida del sito](../sito/README.md), piano interno (tag `archivio-completo`), riga nel README, `.gitignore`. I numeri arrivano dalla v4 tramite `sito/scripts/esporta_dati.py`, in sola lettura. Nessuna modifica a `v4/`, `ML/`, ai dati o al report: l'impronta del codice v4 resta quella pubblicata.
 
 **Verifiche** — Test dei numeri contro i JSON della v4, con l'esame ricalcolato riga per riga dal CSV; test dei testi nelle due lingue; prove nel browser su PC e telefono, senza 3D e con la politica di sicurezza di Vercel; PDF di otto pagine controllati a vista.
 
@@ -40,7 +48,7 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 **Perché** — Intercettare file privati e incoerenze anche nei commit parziali. Conservare la possibilità di documentare correttamente un obiettivo scientifico mancato.
 
-**File** — [Guida](../README.md#controlli-git-locali), [note di Fase 6](note_tecniche/fase6_note_tecniche.md#95-controlli-git-locali), [piano](../planning/2026-12-22-controlli-locali.md), stato, strumenti e relativi test. Nessuna modifica al modello, ai dati o ai risultati di riferimento.
+**File** — [Guida](../CONTRIBUTING.md#controlli-git-locali), [note di Fase 6](note_tecniche/fase6_note_tecniche.md#95-controlli-git-locali), piano interno (tag `archivio-completo`), stato, strumenti e relativi test. Nessuna modifica al modello, ai dati o ai risultati di riferimento.
 
 ## 22/12/2026 (4) — Riordino di script, report e verifiche ML
 
@@ -48,7 +56,7 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 
 **Perché** — Ridurre le possibilità di usare uno script storico nella versione corrente e rendere più facili da trovare i documenti per l’esame.
 
-**File** — [Mappa del progetto](../README.md#dove-lavorare), [prove in copia](note_tecniche/fase6_note_tecniche.md#94-riordino-delle-cartelle), `setup_progetto.m`, strumenti e pacchetto. Il riferimento locale precedente al riordino è `795dc0b`. Le cartelle dati e modello rimangono al loro posto.
+**File** — [Mappa del progetto](../CONTRIBUTING.md#dove-lavorare), [prove in copia](note_tecniche/fase6_note_tecniche.md#94-riordino-delle-cartelle), `setup_progetto.m`, strumenti e pacchetto. Il riferimento locale precedente al riordino è `795dc0b`. Le cartelle dati e modello rimangono al loro posto.
 
 ## 22/12/2026 (3) — Percorsi MATLAB e dati della v3.2
 
@@ -258,7 +266,7 @@ Registro cronologico di tutto ciò che cambia nel progetto: modelli, parametri, 
 ## 06/12/2026 (7) — Zip per la release `dati-v3`
 
 **Cosa**
-- Preparato `C:\Users\lorip\Documents\LOLLO\release_dati-v3\dati.zip` (2,7 MB, 35 file): tabelle delle feature v3, piani, log, feature CWRU/UNSW/test cieco, dimensioni UNSW, con `dati/LEGGIMI_dati-v3.md`. Zip verificato.
+- Preparato `release_dati-v3/dati.zip` (fuori dal repository) (2,7 MB, 35 file): tabelle delle feature v3, piani, log, feature CWRU/UNSW/test cieco, dimensioni UNSW, con `dati/LEGGIMI_dati-v3.md`. Zip verificato.
 - Esclusi:
   - simulazioni grezze (11,3 GB): si rifanno dai piani;
   - dati grezzi UNSW (13 GB): non nostri, si scaricano dalla fonte;
@@ -781,7 +789,7 @@ Scelta dell'utente: togliere il RUL e verificare se la rete allenata sul modello
 ## 04/11/2026 — File per il collega e promemoria sull'articolo di Zhang
 
 **Cosa**
-- Preparata la cartella `C:\Users\lorip\Documents\LOLLO\da_mandare_al_collega_04-11-2026\` (fuori dal repository) con le due tabelle `test_carico_740N` / `test_carico_1480N` e un LEGGIMI: cosa sono, come usarle, risultati già trovati, cose da decidere.
+- Preparata la cartella `da_mandare_al_collega_04-11-2026/` (fuori dal repository) con le due tabelle `test_carico_740N` / `test_carico_1480N` e un LEGGIMI: cosa sono, come usarle, risultati già trovati, cose da decidere.
 - **Promemoria**: prima di rendere pubblico il repository va tolto `report/documentazione/Articolo Zhang 108466.pdf`. È un articolo Elsevier a pagamento, in git dal commit 829bceb, quindi va tolto anche dalla storia. La tesi di Zhang e l'articolo KAIST sono CC BY e possono restare. Scritto anche in `STATO_PROGETTO.md` §5.
 
 **Perché**
@@ -1000,7 +1008,7 @@ Richiesta dell'utente di controllare il notebook; i pesi D47 non convincevano l'
 - Prima delle simulazioni, **verifica del passo del solutore** per i colpi più corti (s = 0,1 a 4000 rpm: 13,6 µs, 2,7 passi): con 5 µs contro 1 µs le feature cambiano al massimo dello 0,08 %. Il passo resta 5 µs.
 - 272 simulazioni in 5 processi paralleli (~40 min), nessun errore. Indici, feature ed esportazioni rifatti per i tre gruppi e verificati: le 180 prove di `dati-v1` hanno feature identiche; s = 0,1 è sotto il rumore nel segnale grezzo ma l'inviluppo lo separa dai sani di almeno 14 volte.
 - Script: `genera_dataset.m` con i gruppi; `costruisci_tabella_feature.m` ed `esporta_ml_ready.m` diventano funzioni con il gruppo come argomento (calcoli invariati, controlli adattati); nuovo `verifica_passo_colpi_corti.m`.
-- `dati.zip` (496 MB) per la release `dati-v2`, fuori dal repository in `C:\Users\lorip\Documents\LOLLO\release_dati-v2\`; README aggiornato con la nuova release e le cartelle.
+- `dati.zip` (496 MB) per la release `dati-v2`, fuori dal repository in `release_dati-v2/`; README aggiornato con la nuova release e le cartelle.
 - **ML**: il notebook del collega (`ML/Reg_Class.ipynb`, ridge) replicato in MATLAB su tutti i fold: RMSE medio 0,027 contro 0,086 del riferimento bagged trees (`dati-v1`). Nuova copia `ML/Reg_Class_pesi_livelli.ipynb` con i pesi D47 e l'errore per livello di severità (l'originale non è toccato). Python non è installato sul PC: il notebook nuovo non è stato eseguito qui, ma contiene i valori attesi per controllarlo.
 
 **Perché**

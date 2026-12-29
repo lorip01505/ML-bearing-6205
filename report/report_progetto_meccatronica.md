@@ -415,9 +415,9 @@ Il primo tentativo si è fermato prima di produrre stime per un errore di lettur
 
 ## 11. Prossimi passi
 
-1. Revisione finale della pipeline pulita `ML/v3/` da parte del collega (`ML/v3/LEGGIMI.md`).
+1. Revisione finale della pipeline pulita `ML/v3/` (`ML/v3/LEGGIMI.md`).
 2. Per una verifica futura della lunghezza, acquisire misure su altri cuscinetti e tenere un campione separato per l'esame. Per approfondire la sottostima fra 2 e 3,5 mm, documentare la forma del bordo e l'estensione del foro iniziale.
-3. Rimozione di `report/documentazione/Articolo Zhang 108466.pdf` dal tracciamento e dalla storia Git prima di un'eventuale pubblicazione.
+3. Fatto il 29/12/2026: articoli, tesi, cataloghi e pagine web di terzi sono stati tolti dalla repository e da tutta la storia Git. Si scaricano dagli editori (vedi il README).
 
 ---
 
@@ -428,10 +428,11 @@ Il primo tentativo si è fermato prima di produrre stime per un errore di lettur
 | `setup_progetto.m` | Da lanciare all'inizio di ogni sessione MATLAB (imposta il path e la cache) |
 | `modello/` | v3 attiva: `parametri_v3.m`, `build_modello_v3.m` → `modello_v3.slx`; riferimento v1/v2: `modello_sano.slx`, `modello_guasto.slx`, `params_*.m`, `build_modello_*.m` |
 | `script/` | v3 attiva: `profilo_difetto.m`, `simula_prova_v3.m`, `salva_prova_v3.m`, `piano_dataset_v3.m`, `crea_piani_v3.m`, `genera_dataset_v3.m`, `lancia_notte_v3.m`, `stato_dataset_v3.m`, `acquisizione.m`, `fondo_reale_v3.m`, `estrai_feature_v3.m`, `lunghezza_da_spostamento.m`, `costruisci_tabella_v3.m`, `costruisci_feature_reali_v3.m`, `costruisci_feature_cwru_cieco_v3.m`, `figure_v3.py`, analisi UNSW (`analisi_unsw.m`, `rigidezza_carico_unsw.m`, `confronto_unsw_modello.m`, `risonanze_banchi_reali.m`, `digitalizza_unsw.py`); più script di riferimento v1/v2 |
-| `ML/` | `v3/`: rilevatore v3.2 e confronto storico della lunghezza. `classification.ipynb`: riferimento storico Fase 4 (`dati-v2`) |
+| `ML/` | `v3/`: rilevatore v3.2 e confronto storico della lunghezza. Il notebook storico della Fase 4 (`dati-v2`) è al tag `archivio-completo` |
 | `v4/` | Modello fisico, estrazione delle due misure, stima di lunghezza e allarme, risultati e riferimenti ottici |
 | `dati/` | File generati (fuori da git, distribuiti via GitHub Releases): `dataset_v3/` (8.050 prove + tabelle `feature_*.csv` e `feature_*_lunghezza.csv`), `cwru/`, `cwru_esteso/` (CWRU 1–3 hp), `unsw/` (Test 1–3 + `dimensioni_misurate.csv`), `fondo_reale_hust/`, più `dataset/` v2 |
-| `report/` | Questo report, `registro_decisioni.md`, `diario_modifiche.md`, `limiti_del_modello.md`, `spiegazioni_da_zero.md`, `guida_modello_sano.md`, `note_tecniche/`, `documentazione/`, `upgrade_futuri/`, `figure/` |
-| `planning/` | Piani operativi delle fasi 0–5 e `piano_risimulazione.md` |
-| `_archivio/` | Versioni archiviate (mai cancellate), inclusi `v3_pre_pulizia_20261209/` (RUL, vecchi risultati, bozza `handoff_proposta_CWRU.md`) |
-| `_cache/` | File temporanei di Simulink (ignorati da git) |
+| `report/` | Questo report, `registro_decisioni.md`, `diario_modifiche.md`, `limiti_del_modello.md`, `spiegazioni_da_zero.md`, `note_tecniche/`, `analisi_v32/`, `documentazione/` (scheda del 6205), `upgrade_futuri/`, `figure/` |
+| `sito/` | Sito del progetto: racconto in 3D, banco prova, laboratorio, scheda tecnica PDF |
+| `strumenti/` | Verifiche automatiche dei numeri, dei collegamenti e dei file prima del commit |
+| `_archivio/` | Solo in locale, fuori da Git: versioni archiviate (mai cancellate) |
+| `_cache/` | Solo in locale: file temporanei di Simulink (ignorati da git) |

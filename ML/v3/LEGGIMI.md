@@ -42,7 +42,7 @@ Le tabelle le scrive MATLAB con la stessa catena per simulato e reale (`script/c
 | [lunghezza](verifica/lunghezza/) | Calibrazione e bande di errore |
 | [rumore](verifica/rumore/) | Fondi, coppie e spettri |
 
-Eseguire gli script dalla radice usando il percorso completo. Il [protocollo](verifica/PROTOCOLLO.md) e il [generatore del pacchetto](verifica/pacchetto.py) restano in `ML/v3/verifica/`. Il [notebook v2](../storico/classification.ipynb) resta disponibile per riprodurre il lavoro precedente.
+Eseguire gli script dalla radice usando il percorso completo. Il [protocollo](verifica/PROTOCOLLO.md) e il [generatore del pacchetto](verifica/pacchetto.py) restano in `ML/v3/verifica/`. Il notebook v2 della Fase 4 (`ML/storico/classification.ipynb`) è nella storia Git, al tag `archivio-completo`.
 
 ## Uso
 
