@@ -1,28 +1,29 @@
-dati/
+# Dati: fuori da Git, istruzioni in dati/README.md
+dati/*
+!dati/README.md
+
+# Sito: ha una repository sua (lorip01505/diagnostica-AI-sito)
+sito/
+
+# Generati: si rifanno dagli script
+__pycache__/
+v4/fisica/tabella_contatto.mat
+
+# Documenti di terzi: solo in locale, si scaricano dagli editori (TERZE-PARTI.md)
+report/documentazione/
+report/storico/
+
+# File locali di lavoro, non pubblicati
 _cache/
 _archivio/
-STATO_PROGETTO.md
-/REGOLE_PROGETTO.md
-LEGGIMI_PER_CLAUDE.md
-CLAUDE.md
-.claude/
+planning/
+graphify-out/
+/scratch/
 /.agents/
 /.codex/
-/scratch/
+.claude/
 AGENTS.md
-__pycache__/
-report/documentazione/Articolo Zhang 108466.pdf
-graphify-out/
-/report/storico/handoff_per_claude_v3.1.md
-v4/fisica/tabella_contatto.mat
-!/.gitattributes
-
-# Sito: librerie, build e risultati dei test (si rigenerano)
-sito/node_modules/
-sito/dist/
-sito/test-results/
-sito/playwright-report/
-
-# Documenti di terzi: solo in locale, si scaricano dagli editori
-report/documentazione/*.pdf
-report/documentazione/*.html
+CLAUDE.md
+LEGGIMI_PER_CLAUDE.md
+/REGOLE_PROGETTO.md
+STATO_PROGETTO.md

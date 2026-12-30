@@ -1,0 +1,12 @@
+# Python 3.13: versioni usate per i risultati della v3.2 e della v4
+#   python -m pip install -r requirements.txt
+numpy==2.5.4
+pandas==3.1.0
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+matplotlib==3.11.2
+
+# Facoltative: solo per rileggere figure e PDF di articoli e tesi (v4/riferimento, verifiche della v3.2)
+pillow==13.0.0
+pymupdf==1.28.2

@@ -1,2 +1,2 @@
-graphify-out/graph.json merge=graphify
+# La v4 si conserva byte per byte: la sua impronta dipende dai file esatti
 v4/** -text
